@@ -1,0 +1,26 @@
+# Contributing
+
+The quickest useful contribution is a small **synthetic graph** that demonstrates a missing field or a wrong classification. A report needs the node class names, relevant numeric inputs, expected status and ComfyUI versions. Replace identifying fields with invented values. Please keep raw workflows, prompts, error logs, private paths and generated media out of public issues.
+
+## Local development
+
+Use Node 24, npm and Chrome or Playwright Chromium. End users do not need these tools.
+
+```sh
+npm ci --ignore-scripts --no-fund --no-audit
+npm run check
+npm run e2e
+```
+
+Set `BROWSER_CHANNEL=chrome` to use an installed Chrome. If no supported browser is present, install a Playwright Chromium build with `npx playwright install chromium`. The browser fixture listens on loopback only and serves an explicit list of test assets.
+
+- `src/collector.ts` pairs websocket starts with terminal events and reads matching history.
+- `src/capture.ts` interprets only recognized classes, numeric inputs and output file shapes.
+- `src/records.ts` defines the shared receipt projection and versioned links.
+- `src/Panel.tsx`, `src/Ticket.tsx` and `src/Share.tsx` implement the bilingual interface.
+- `src/site.tsx` is the static viewer. `src/art.ts` draws cards on a local canvas.
+- `web/renderslip.js` is the only file ComfyUI needs from the web build. Commit its regenerated version after edits. The build also writes the standalone viewer under `dist/`.
+
+When adding support for a node, include tests for fresh execution, caching, an ambiguous case and privacy. Leave uncertain values empty. Preserve old link field order. A new incompatible encoding needs a new prefix and a decoder for the old one.
+
+`npm run format` formats project sources. `npm run package` builds and checks the runtime ZIP with Python 3.10+. After a build, `npm run gallery` recreates the README artwork from the running demo with Chrome and FFmpeg. Use the guide in [docs/testing.md](docs/testing.md) for a real ComfyUI smoke check.

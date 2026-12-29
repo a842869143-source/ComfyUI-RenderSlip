@@ -1,0 +1,37 @@
+# Release checks
+
+## A real ComfyUI queue
+
+The initial release was exercised on Windows in an isolated CPU-only installation of [ComfyUI v0.50.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0), frontend 1.62.3, Python 3.12 and a fresh Chrome profile. Templates and embedded help were unnecessary for this test. The extension loaded from its actual `custom_nodes` folder. The browser used the native ticket icon and submitted jobs through ComfyUI's queue.
+
+| Input or change | Expected and observed receipt |
+| --- | --- |
+| Empty Image, Create Video, Save Video | Media export |
+| Same job submitted again | Cache reused, no elapsed value |
+| Empty Image, Save Image | Media export |
+| Native KSampler with a CPU fixture, 4 steps, MP4 output | Sampling run |
+| Same sampled job submitted again | Cache reused, no elapsed value |
+| Change to 7 steps with cached upstream nodes | New sampling run |
+| Raise a test runtime exception | Failed |
+| Simulate an out-of-memory exception type | Out of memory |
+| Simulate an interruption | Interrupted |
+
+The test fixture provides a tiny untrained CPU filter to ComfyUI's own sampler and maps the latent result to display pixels. It is separate from this plugin. No trained checkpoint, GPU benchmark or real memory exhaustion was required. A browser file check and ffprobe both reported **320 × 192 and 2 seconds**. The H.264 test file contained 24 frames at 12 fps. The panel also survived unmounting, reopening, switching languages, selecting older results and previewing a share.
+
+The [RenderSlip v0.4.0](https://github.com/a842869143-source/renderslip/releases/tag/v0.4.0) link decoder, validator and JSON importer were used locally against 46 device IDs × 4 model families × 5 input types. This checks serialization, not the performance of these devices. WanVideoWrapper and VideoHelperSuite field shapes were checked against upstream code and synthetic fixtures. The release did not run a large Wan, LTX, HunyuanVideo or MiniMax checkpoint.
+
+## Reproduce the smoke test without a checkpoint
+
+1. Install the release in a disposable ComfyUI environment. Restart the server and refresh the browser.
+2. Open the ticket icon. Use a new output prefix for a short test. Connect **Empty Image → Create Video → Save Video**. Set 320 × 192, batch size 24, 12 fps, MP4 and H.264 if those options are available.
+3. Queue it once. Expect **Media export** and a 2-second workflow estimate. Queue it again unchanged. With the normal cache still intact, expect **Cache reused** and no new timing.
+4. Change a parameter to force a fresh save. Use **Compare** and then **Share pair**. Scan the PNG or copy the link into a separate browser. Confirm the settings match.
+5. Test **Pause capture**, then clear the receipts in **Settings**. The files and ComfyUI history should still exist.
+
+For a model-backed workflow, include a recognized sampler and one saved output. Check a successful clip locally before sending the result to the main app. A repeated run with only the save path changed may reuse the sampler. Try a new seed to force fresh sampling.
+
+## Automated coverage
+
+Run `npm run check` and `npm run e2e` as described in [CONTRIBUTING.md](../CONTRIBUTING.md). These tests use a controlled event source. They cover timing evidence, cache decisions, device identification, redaction, interrupted requests, queue races, session retention, parser bounds, media correction, CSV separation, copy and download flows, clipboard-safe test doubles and responsive rendering.
+
+A separate QR decoder checks the generated PNG against the original link. Browser tests execute the shipped JavaScript in a shadow root and check the static viewer in English and Chinese. Automated accessibility checks are a baseline and do not cover every assistive technology.

@@ -1,0 +1,31 @@
+name: Report a missing or incorrect field
+description: Help us recognize another video workflow without disclosing the graph.
+title: "[Capture] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public issue. Remove prompts, seeds, file names, paths, media and credentials.
+        Please leave out complete workflows, histories, logs and raw screenshots.
+  - type: input
+    id: build
+    attributes:
+      label: Versions
+      placeholder: ComfyUI, frontend and RenderSlip versions
+    validations:
+      required: true
+  - type: input
+    id: nodes
+    attributes:
+      label: Relevant node class names in order
+      placeholder: WanImageToVideo → KSampler → VAEDecode → CreateVideo → SaveVideo
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+      description: Include only the field in question and approximate numeric values. Did you change the seed or repeat a cached run?
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+[project]
+name = "comfyui-renderslip"
+version = "1.0.0"
+description = "ComfyUI sidebar for local run receipts, cache-aware comparisons and privacy-reviewed sharing."
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/a842869143-source/ComfyUI-RenderSlip"
+Documentation = "https://github.com/a842869143-source/ComfyUI-RenderSlip#readme"

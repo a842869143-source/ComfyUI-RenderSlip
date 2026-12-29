@@ -1,0 +1,348 @@
+import { blank, bounds, num, hardware, clean } from './records.ts'
+import type { Slip, Family, Kind, Status, Task } from './records.ts'
+type Dict = Record<string, unknown>
+export const isObject = (v: unknown): v is Dict => !!v && typeof v === 'object' && !Array.isArray(v)
+const object = (v: unknown): Dict => (isObject(v) ? v : {})
+const list = (v: unknown) => (Array.isArray(v) ? v : [])
+const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 350) : '')
+type Device = Pick<Slip, 'device' | 'vram' | 'ram'>
+const gib = (n: unknown) => (typeof n === 'number' ? num(Math.round(n / 1073741824), 4096) : 0)
+export function machine(raw: unknown): Device {
+  const info = object(raw)
+  const d = object(list(info.devices)[0]),
+    kind = str(d.type)
+  const ram = gib(object(info.system).ram_total)
+  if (kind === 'cpu' || kind === 'mps')
+    return { device: kind === 'cpu' ? 'cpu' : 'apple', vram: 0, ram }
+  const vram = gib(d.vram_total)
+  const name = str(d.name)
+    .replace(/^(?:cuda|hip|xpu):\d+\s+/i, '')
+    .replace(/\s+:\s+.*$/, '')
+    .replace(/^(?:NVIDIA\s+)?(?:GeForce\s+)?/i, '')
+    .replace(/^AMD Radeon\s+/i, '')
+    .replace(/\s+GPU$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const norm = (v: string) => v.toLowerCase().replace(/[™®]|\(r\)|\(tm\)|[\s-]/gi, '')
+  const hits = Object.keys(hardware).filter(
+    (id) =>
+      !['hidden', 'unknown', 'apple', 'cpu', 'cuda', 'intel', 'amd'].includes(id) &&
+      norm(hardware[id]) === norm(name),
+  )
+  let device =
+    hits.length === 1
+      ? hits[0]
+      : hits.find(
+          (k) =>
+            (
+              ({
+                '3080': 10,
+                '3080-12': 12,
+                '4060ti': 8,
+                '4060ti16': 16,
+                '5060ti': 16,
+                '5060ti8': 8,
+              }) as Record<string, number>
+            )[k] === vram,
+        )
+  if (!device)
+    device =
+      /radeon|amd/i.test(str(d.name)) || kind === 'hip'
+        ? 'amd'
+        : /intel/i.test(name) || kind === 'xpu'
+          ? 'intel'
+          : kind === 'cuda'
+            ? 'cuda'
+            : 'unknown'
+  return { device, vram, ram }
+}
+export const idOK = (id: unknown): id is string =>
+  typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id)
+export interface Signal {
+  id: string
+  start: number
+  end: number
+  event: string
+  oom: boolean
+  cached: string[]
+}
+export const terminal = ['execution_success', 'execution_interrupted', 'execution_error']
+export function isOOM(data: Dict) {
+  return /(^|\.)(?:OutOfMemoryError|CUDAOutOfMemoryError|OOMError)$/.test(str(data.exception_type))
+}
+function clock(a: unknown, b: unknown) {
+  return typeof a === 'number' &&
+    typeof b === 'number' &&
+    a > 0 &&
+    Number.isSafeInteger(a) &&
+    Number.isSafeInteger(b)
+    ? num(b - a, bounds.ms)
+    : 0
+}
+function terminalStatus(event: string, oom: boolean): Status {
+  return event === 'execution_interrupted'
+    ? 'cancelled'
+    : event === 'execution_error'
+      ? oom
+        ? 'oom'
+        : 'failed'
+      : 'review'
+}
+export function missing(s: Signal, device: Device): Slip {
+  return clean({
+    ...blank,
+    ...device,
+    status: terminalStatus(s.event, s.oom),
+    ms: clock(s.start, s.end),
+    cached: num(s.cached.length, bounds.cached),
+  })
+}
+type GraphNode = { id: string; type: string; inputs: Dict }
+type Attachment = { kind: Kind; id: string; fps: number }
+const pickOne = (numbers: number[]) => {
+  const values = new Set(numbers.filter(Boolean))
+  return values.size === 1 ? [...values][0] : 0
+}
+function family(nodes: GraphNode[]): Family {
+  // Match only built-in families and restricted loader keys. No filename leaves this scope.
+  const choices = new Set<Family>()
+  for (const { type, inputs } of nodes) {
+    const identifiers = [type]
+    if (/(?:Checkpoint|UNET|DiffusionModel|Model)Loader|LoaderSimple/i.test(type)) {
+      for (const key of ['unet_name', 'ckpt_name', 'model_name', 'model']) {
+        const stem = str(inputs[key]).split(/[\\/]/).pop() || ''
+        identifiers.push(stem)
+      }
+    }
+    for (const key of identifiers) {
+      if (
+        /^(?:wan(?:[\s._-]?2|video|image|first|camera|animate|character|track|i2v|vace|t2v)|wan[-_])/i.test(
+          key,
+        )
+      )
+        choices.add('wan')
+      else if (/^(?:ltx[-_.]?v|ltx[-_.]?2|ltxvideo)/i.test(key)) choices.add('ltx')
+      else if (/^hunyuan[-_]?video|^hy[-_]?video/i.test(key)) choices.add('hy')
+      else if (/^(?:minimax[-_]?h3|pi[-_]?h3|fasth3|h3video)/i.test(key)) choices.add('h3')
+      else if (/^(?:flux[._\d-]|fluxguidance)/i.test(key)) choices.add('flux')
+      else if (/^(?:sd[-_]?xl|stable[-_]?diffusion[-_]?xl)/i.test(key)) choices.add('sdxl')
+      else if (/^(?:sd[-_]?[123]|stable[-_]?diffusion[-_][123]|v1-5-pruned)/i.test(key))
+        choices.add('sd')
+      else if (/^qwen[-_]?image/i.test(key)) choices.add('qwen')
+      else if (/^cosmos/i.test(key)) choices.add('cosmos')
+      else if (/^cogvideo/i.test(key)) choices.add('cog')
+      else if (/^z[-_]?image/i.test(key)) choices.add('zimage')
+    }
+  }
+  return choices.size === 1 ? [...choices][0] : 'other'
+}
+function collectFiles(outputs: unknown): Attachment[] {
+  const files: Attachment[] = []
+  for (const [id, payload] of Object.entries(object(outputs))) {
+    const result = object(payload)
+    const seen = new Set<string>()
+    for (const key of ['videos', 'gifs', 'images']) {
+      for (const x of list(result[key])) {
+        if (!isObject(x) || x.type !== 'output' || typeof x.filename !== 'string') continue
+        const unique = str(x.subfolder) + '/' + x.filename
+        if (seen.has(unique)) continue
+        seen.add(unique)
+        const path = x.filename.slice(-12)
+        const animated = list(result.animated)[0] === true || result.animated === true
+        const isVideo =
+          /\.(?:mp4|webm|mov|mkv|avi|m4v|gif)$/i.test(path) ||
+          (/\.(webp|png|avif)$/i.test(path) &&
+            (animated || (key === 'gifs' && x.format !== 'image/png')))
+        if (isVideo || /\.(?:png|jpe?g|avif|jxl|webp|tiff?|bmp|exr)$/i.test(path))
+          files.push({
+            id,
+            kind: isVideo ? 'video' : 'image',
+            fps: isVideo ? num(x.frame_rate, bounds.fps, true) : 0,
+          })
+      }
+    }
+  }
+  return files
+}
+function ancestry(graph: Dict, roots: string[]): GraphNode[] {
+  const queue = [...roots]
+  const seen = new Set<string>()
+  const result: GraphNode[] = []
+  while (queue.length) {
+    const id = queue.pop()!
+    if (seen.has(id) || !Object.hasOwn(graph, id)) continue
+    seen.add(id)
+    const node = object(graph[id]),
+      type = str(node.class_type)
+    if (!type) continue
+    const inputs = object(node.inputs)
+    result.push({ id, type, inputs })
+    for (const input of Object.values(inputs))
+      if (
+        Array.isArray(input) &&
+        input.length === 2 &&
+        Number.isInteger(input[1]) &&
+        ['string', 'number'].includes(typeof input[0])
+      )
+        queue.push(String(input[0]))
+  }
+  return result
+}
+function mediaType(nodes: GraphNode[]): Kind {
+  if (
+    nodes.some((n) => /Video|VHS_|AnimateDiff|SaveAnimated|LTXV|HunyuanVideo|CogVideo/i.test(n.type))
+  )
+    return 'video'
+  return nodes.some((n) => /SaveImage|LatentImage|ImageScale|EmptyImage/i.test(n.type))
+    ? 'image'
+    : 'other'
+}
+const dimension =
+  /^(?:Empty.*(?:LatentImage|LatentVideo|VideoLatent|Video|Latent|Image)|.*(?:ImageToVideo|TextToVideo|FirstLastFrameToVideo|LatentVideo)|ImageScale|VHS_LoadVideo|H3.*Video)/i
+const sampler =
+  /^(?:KSampler(?:Advanced|SelectSteps|With.*)?|SamplerCustom(?:Advanced)?|WanVideoSampler.*|.*KSampler(?:Advanced)?|.*VideoSampler|.*H3Sampler|SamplerDPMAdaptive|FluxSampler|.*UltimateSDUpscale)$/i
+const isVideoMaker =
+  /CreateVideo|VHS_VideoCombine|VideoCombine|SaveAnimated|SaveWebm|SaveVideo|LTXVConditioning|VideoToAnimated/i
+const frameChanging =
+  /interpolat|rife|vfi|frame.?blend|frame.?duplic|Video.?Trim|TrimVideo|PingPong|VideoSlice|ImageFromBatch|ImageBatch|FrameRate|RepeatImageBatch|SelectEvery/i
+const resize =
+  /Upscale|Crop|PadImage|ImageResize|Rescale|LatentResize|ResizeImage|ResizeVideo|ExtendVideo|Rotate|ScaleBy|Composite|Outpaint/i
+function params(nodes: GraphNode[], kind: Kind, multiple: boolean) {
+  const samplers = nodes.filter((n) => sampler.test(n.type))
+  const sizes = nodes.filter((n) => dimension.test(n.type))
+  const producers = nodes.filter((n) => isVideoMaker.test(n.type))
+  const field = (nodes: GraphNode[], keys: string[], max: number, frac = false) =>
+    pickOne(nodes.flatMap((n) => keys.map((k) => num(n.inputs[k], max, frac))))
+  const dims = !multiple && !nodes.some((n) => resize.test(n.type))
+  const width = dims ? field(sizes, ['width'], bounds.width) : 0
+  const height = dims ? field(sizes, ['height'], bounds.height) : 0
+  const steps =
+    samplers.length === 1
+      ? field(
+          [
+            ...samplers,
+            ...nodes.filter((n) => /^(?:Basic|Karras|Exponential|LTXV)Scheduler$/.test(n.type)),
+          ],
+          ['steps'],
+          bounds.steps,
+        )
+      : 0
+  const isClip = kind === 'video' && !multiple
+  const fps = isClip ? field(producers, ['fps', 'frame_rate'], bounds.fps, true) : 0
+  const changed = nodes.some(
+    (n) =>
+      frameChanging.test(n.type) ||
+      n.inputs.extra_latents != null ||
+      n.inputs.add_cond_latents != null ||
+      n.inputs.pingpong === true ||
+      !!num(n.inputs.loop_count, 1000),
+  )
+  const frames =
+    isClip && !changed
+      ? field(sizes, ['length', 'num_frames', 'frames'], bounds.frames) ||
+        field(
+          sizes.filter((n) => n.type === 'EmptyImage'),
+          ['batch_size'],
+          bounds.frames,
+        )
+      : 0
+  const duration = fps && frames ? num(frames / fps, bounds.duration, true) : 0
+  const task: Task =
+    kind !== 'video'
+      ? 'other'
+      : nodes.some(
+            (n) =>
+              /FirstLastFrameToVideo/i.test(n.type) ||
+              (n.inputs.start_image != null && n.inputs.end_image != null),
+          )
+        ? 'flf'
+        : nodes.some(
+              (n) =>
+                /ImageToVideo|WanI2V/i.test(n.type) &&
+                ['start_image', 'image', 'init_image', 'start_frame'].some(
+                  (k) => n.inputs[k] != null,
+                ),
+            )
+          ? 'i2v'
+          : nodes.some((n) => /TextToVideo|T2V/i.test(n.type))
+            ? 't2v'
+            : 'other'
+  return { samplers, task, width, height, frames, fps, duration, steps }
+}
+// Read one completed history item, never the live graph (which may already have changed).
+export function capture(data: unknown, signal: Signal, device: Device, client?: string): Slip | null {
+  if (!idOK(signal.id) || !isObject(data) || !Object.hasOwn(data, signal.id)) return null
+  const job = object(data[signal.id]),
+    prompt = list(job.prompt),
+    graph = object(prompt[2])
+  if (prompt[1] !== signal.id || Object.keys(graph).length > 50000) return null
+  const owner = object(prompt[3]).client_id
+  if (client && typeof owner === 'string' && owner !== client) return null
+  const history = object(job.status)
+  const messages = list(history.messages).filter(
+    (m) => Array.isArray(m) && isObject(m[1]) && m[1].prompt_id === signal.id,
+  )
+  const start = messages.find((m) => m[0] === 'execution_start')?.[1],
+    end = messages.find((m) => terminal.includes(m[0]))
+  if (!start || !end || end[0] !== signal.event || !terminal.includes(signal.event)) return null
+  if (signal.start && start.timestamp && signal.start !== start.timestamp) return null
+  if (signal.end && end[1].timestamp && signal.end !== end[1].timestamp) return null
+  const ms = clock(start.timestamp, end[1].timestamp)
+  const cache = messages.find((m) => m[0] === 'execution_cached')?.[1]
+  const cached = new Set<string>(
+    (Array.isArray(cache?.nodes) ? cache.nodes : signal.cached).map(String),
+  )
+  const outputs = collectFiles(job.outputs)
+  // If both a poster and video were saved, inspect the branch that wrote video.
+  const selected = outputs.some((x) => x.kind === 'video')
+    ? outputs.filter((x) => x.kind === 'video')
+    : outputs
+  const roots = selected.length
+    ? [...new Set(selected.map((x) => x.id))]
+    : list(prompt[4]).map(String)
+  const nodes = ancestry(graph, roots.length ? roots : Object.keys(graph))
+  const kind = selected[0]?.kind || mediaType(nodes)
+  const { samplers, ...fields } = params(nodes, kind, roots.length > 1)
+  // VideoHelperSuite records the resolved frame rate even when a graph link supplies it.
+  if (selected.length === 1 && selected[0].fps && kind === 'video') {
+    fields.fps = selected[0].fps
+    fields.duration = fields.frames ? num(fields.frames / fields.fps, bounds.duration, true) : 0
+  }
+  const details = {
+    ...blank,
+    ...device,
+    ...fields,
+    ms,
+    kind,
+    family: family(nodes),
+    cached: num(cached.size, bounds.cached),
+    samplers: num(samplers.length, bounds.samplers),
+    files: num(selected.length, bounds.files),
+  }
+  if (signal.event !== 'execution_success') {
+    return clean({ ...details, status: terminalStatus(signal.event, isOOM(end[1]) || signal.oom) })
+  }
+  const complete = history.completed === true && history.status_str === 'success'
+  const cachedSample = samplers.some((n) => cached.has(n.id))
+  const cachedOutput = roots.some((id) => cached.has(id))
+  if (
+    complete &&
+    ((!!samplers.length && samplers.every((n) => cached.has(n.id))) ||
+      (roots.length > 0 && roots.every((id) => cached.has(id))))
+  ) {
+    return clean({ ...details, status: 'cached', ms: 0 })
+  }
+  // Require explicit evidence of cache state and a single identifiable output path.
+  const fresh =
+    complete &&
+    ms > 0 &&
+    Array.isArray(cache?.nodes) &&
+    !cachedOutput &&
+    !cachedSample &&
+    roots.length === 1 &&
+    selected.length === outputs.length &&
+    !!details.files &&
+    nodes.some((n) => n.id === roots[0])
+  const status: Status = !fresh ? 'review' : samplers.length ? 'sampled' : 'exported'
+  return clean({ ...details, status })
+}
