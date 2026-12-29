@@ -1,0 +1,13 @@
+# The Registry extracts this archive directly into the extension directory.
+# Keep the bundled frontend, license notices and bilingual quick start only.
+**
+!__init__.py
+!pyproject.toml
+!LICENSE
+!NOTICE
+!web/
+web/**
+!web/renderslip.js
+!docs/
+docs/**
+!docs/quickstart.md

@@ -5,7 +5,9 @@
 <a id="start"></a>
 ## Start
 
-Extract the ZIP directly into `ComfyUI/custom_nodes`. Check that the web file is exactly one plugin folder below `custom_nodes`.
+**ComfyUI Manager** — Search for **RenderSlip** by `a842869143-source`. With Comfy CLI, use `comfy node install renderslip`. If this guide is already in your Manager installation, skip to step 1. Keep just one installation active.
+
+**GitHub ZIP** — Extract the release ZIP into `ComfyUI/custom_nodes`. The file layout below is for manual installs. Manager may name the plugin directory `renderslip`.
 
 ```text
 ComfyUI/
@@ -29,7 +31,9 @@ To update a Git install, run `git pull --ff-only` in this plugin directory and r
 <a id="zh"></a>
 ## 中文快速开始
 
-把 ZIP 解压到 `ComfyUI/custom_nodes`。目录层级请对照上图。插件目录下应直接看到 `__init__.py` 和 `web`。没有额外的 Python 依赖。
+**管理器安装**　在 ComfyUI Manager 搜索 **RenderSlip**，核对发布者 `a842869143-source`。使用 Comfy CLI 可执行 `comfy node install renderslip`。如果已经通过管理器安装，请直接从第 1 步开始，确保只启用一份插件。
+
+**手动安装**　把 GitHub Release 的 ZIP 解压到 `ComfyUI/custom_nodes`。上图是手动安装的目录结构，管理器安装的目录名可能为 `renderslip`。插件没有额外的 Python 依赖。
 
 1. 重启 ComfyUI 服务并刷新浏览器，点击侧栏的票根图标。点「中」可切换中文。
 2. 点「体验示例与对比」。也可以用「空图像 → 保存图像」执行一个不需要模型的真实任务。再次命中缓存时会分开标记。

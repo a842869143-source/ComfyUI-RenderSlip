@@ -1,7 +1,7 @@
 [project]
-name = "comfyui-renderslip"
+name = "renderslip"
 version = "1.0.1"
-description = "ComfyUI sidebar for local run receipts, cache-aware comparisons and privacy-reviewed sharing."
+description = "Automatically record workflow timings in the ComfyUI sidebar. Spot cache hits, compare two runs and share a receipt without prompts or files."
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
 dependencies = []
@@ -9,3 +9,11 @@ dependencies = []
 [project.urls]
 Repository = "https://github.com/a842869143-source/ComfyUI-RenderSlip"
 Documentation = "https://github.com/a842869143-source/ComfyUI-RenderSlip#readme"
+Homepage = "https://a842869143-source.github.io/ComfyUI-RenderSlip/"
+"Bug Tracker" = "https://github.com/a842869143-source/ComfyUI-RenderSlip/issues"
+
+[tool.comfy]
+PublisherId = "a842869143-source"
+DisplayName = "RenderSlip"
+Icon = "https://raw.githubusercontent.com/a842869143-source/ComfyUI-RenderSlip/main/site/icon.svg"
+Banner = "https://raw.githubusercontent.com/a842869143-source/ComfyUI-RenderSlip/main/docs/media/registry-banner.png"
