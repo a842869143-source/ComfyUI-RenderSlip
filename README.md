@@ -1,6 +1,7 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en"><strong>Live demo</strong></a> &ensp;·&ensp;
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#compare">Compare two runs</a> &ensp;·&ensp;
+  <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
   <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">Download ZIP</a> &ensp;·&ensp;
   <a href="README.zh-CN.md">简体中文</a>
 </p>
@@ -24,7 +25,11 @@
 
 ## Install
 
-[Download the runtime ZIP](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip) and extract it into `ComfyUI/custom_nodes/`. Or run this from that directory.
+Choose **one** install method. If you already installed RenderSlip manually, keep just one copy enabled.
+
+- **ComfyUI Manager** — Search for [RenderSlip](https://registry.comfy.org/nodes/renderslip) and check the publisher `a842869143-source`. With Comfy CLI, run `comfy node install renderslip`.
+- **ZIP** — If the version is missing from Manager, [download the runtime ZIP](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip) and extract it into `ComfyUI/custom_nodes/`.
+- **Git** — Run the following command from `ComfyUI/custom_nodes/`.
 
 ```sh
 git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git

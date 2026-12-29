@@ -1,6 +1,7 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh"><strong>打开示例</strong></a> &ensp;·&ensp;
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">对比演示</a> &ensp;·&ensp;
+  <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
   <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">下载插件</a> &ensp;·&ensp;
   <a href="README.md">English</a>
 </p>
@@ -25,7 +26,11 @@
 <a id="install"></a>
 ## 安装
 
-[下载插件 ZIP](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip)，解压到 `ComfyUI/custom_nodes/`。也可以进入这个目录后执行下面的命令。
+安装方式**三选一**。如果之前手动安装过，请确保只启用一份插件。
+
+- **ComfyUI Manager**　在管理器搜索 [RenderSlip](https://registry.comfy.org/nodes/renderslip)，核对发布者 `a842869143-source`。使用 Comfy CLI 可执行 `comfy node install renderslip`。
+- **ZIP**　如果管理器中还没有所需版本，可以[下载插件 ZIP](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip)，解压到 `ComfyUI/custom_nodes/`。
+- **Git**　进入 `ComfyUI/custom_nodes/` 后执行下面的命令。
 
 ```sh
 git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
