@@ -160,7 +160,13 @@ test('RenderSlip handoff requires an eligible checked single video and exact sup
   assert.equal(toPlatform(demoA), null)
   assert.equal(Object.keys(supported).length, 46)
   for (const device of Object.keys(supported)) {
-    const row = { ...demoA, device, vram: platformMemory[device] || 0, confirmed: true }
+    const row = {
+      ...demoA,
+      family: 'wan22',
+      device,
+      vram: platformMemory[device] || 0,
+      confirmed: true,
+    }
     const data = toPlatform(row)
     assert.equal(data.schema, 'renderslip/v1')
     assert.equal(data.run.gpu, device)
@@ -171,7 +177,7 @@ test('RenderSlip handoff requires an eligible checked single video and exact sup
     assert.match(platformURL(row, 'zh'), /renderslip\/\?lang=zh#s1=/)
   }
   for (const device of Object.keys(hardware).filter((k) => !Object.hasOwn(supported, k)))
-    assert.equal(toPlatform({ ...demoA, device, confirmed: true }), null)
+    assert.equal(toPlatform({ ...demoA, family: 'wan22', device, confirmed: true }), null)
   for (const diff of [
     { kind: 'image' },
     { files: 2 },
@@ -182,7 +188,7 @@ test('RenderSlip handoff requires an eligible checked single video and exact sup
     { height: 0 },
     { width: 0 },
   ]) {
-    assert.equal(toPlatform({ ...demoA, confirmed: true, ...diff }), null)
+    assert.equal(toPlatform({ ...demoA, family: 'wan22', confirmed: true, ...diff }), null)
   }
 })
 test('no A/B timing delta for incompatible execution types, non-timed results or demo cache hits', () => {
@@ -229,4 +235,15 @@ test('CSV keeps chronological order, hardware redaction and non-sampling times o
   assert.equal(values[0][9], '')
   assert.equal(values[0][10], '')
   assert.match(csv(rows, false), /RTX 4060 Laptop/)
+})
+test('legacy generic Wan and Wan 2.1 remain shareable without turning into a Wan 2.2 submission', () => {
+  for (const family of ['wan', 'wan21']) {
+    const row = { ...demoA, confirmed: true, family }
+    assert.equal(unpack(pack(row)).family, family)
+    assert.equal(platformURL(row, 'en'), null)
+    assert.equal(toPlatform(row), null)
+    assert.equal(readShared(shareURL([row], 'zh'))[0].family, family)
+  }
+  assert.equal(toPlatform({ ...demoA, confirmed: true, family: 'wan22' }).run.family, 'wan')
+  assert.equal(toPlatform({ ...demoA, confirmed: false, family: 'wan22' }), null)
 })

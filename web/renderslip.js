@@ -1,4 +1,4 @@
-/*! RenderSlip for ComfyUI v1.0.0 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
+/*! RenderSlip for ComfyUI v1.0.1 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
 import { app } from '../../scripts/app.js'
 import { api } from '../../scripts/api.js'
 
@@ -406,7 +406,9 @@ var hardware = {
 };
 var families = {
   wan: "Wan",
-  ltx: "LTX-Video",
+  wan21: "Wan 2.1",
+  wan22: "Wan 2.2",
+  ltx: "LTX",
   hy: "HunyuanVideo",
   h3: "MiniMax H3",
   flux: "FLUX",
@@ -600,12 +602,13 @@ function realTimeFactor(r3) {
 }
 function toPlatform(input) {
   const r3 = clean(input);
-  if (!isSample(r3) || !r3.confirmed || r3.kind !== "video" || r3.files !== 1 || !r3.width || !r3.height || !r3.duration || !Object.hasOwn(supported, r3.device) || platformMemory[r3.device] !== null && r3.vram !== platformMemory[r3.device] || !["wan", "h3", "hy", "ltx"].includes(r3.family))
+  if (!isSample(r3) || !r3.confirmed || r3.kind !== "video" || r3.files !== 1 || !r3.width || !r3.height || !r3.duration || !Object.hasOwn(supported, r3.device) || platformMemory[r3.device] !== null && r3.vram !== platformMemory[r3.device] || !["wan22", "h3", "hy", "ltx"].includes(r3.family))
     return null;
   const run = {
     gpu: r3.device,
     ram: r3.ram,
-    family: r3.family,
+    // RenderSlip v0.4 resolves the generic key to the specific Wan 2.2 release.
+    family: r3.family === "wan22" ? "wan" : r3.family,
     task: r3.task,
     mode: "unspecified",
     engine: "ComfyUI",
@@ -693,12 +696,16 @@ var pickOne = (numbers) => {
 };
 function family(nodes) {
   const choices = /* @__PURE__ */ new Set();
+  const wanVersions = /* @__PURE__ */ new Set();
   for (const { type, inputs } of nodes) {
     const identifiers = [type];
     if (/(?:Checkpoint|UNET|DiffusionModel|Model)Loader|LoaderSimple/i.test(type)) {
       for (const key of ["unet_name", "ckpt_name", "model_name", "model"]) {
         const stem = str(inputs[key]).split(/[\\/]/).pop() || "";
         identifiers.push(stem);
+        const version = /^wan(?:video)?[\s._-]?v?2[._-]?([0-9])(?!\d)/i.exec(stem);
+        if (version)
+          wanVersions.add(version[1] === "2" ? "wan22" : version[1] === "1" ? "wan21" : "wan");
       }
     }
     for (const key of identifiers) {
@@ -719,6 +726,7 @@ function family(nodes) {
       else if (/^z[-_]?image/i.test(key)) choices.add("zimage");
     }
   }
+  if (choices.size === 1 && choices.has("wan") && wanVersions.size === 1) return [...wanVersions][0];
   return choices.size === 1 ? [...choices][0] : "other";
 }
 function collectFiles(outputs) {
@@ -2783,10 +2791,14 @@ function Check({
               {
                 value: draft.family,
                 onChange: (e3) => change({ family: e3.currentTarget.value }),
-                children: Object.entries(families).map(([id, name]) => /* @__PURE__ */ a3("option", { value: id, children: id === "other" ? t3("Other or unknown", "其他或未知") : name }, id))
+                children: Object.entries(families).map(([id, name]) => /* @__PURE__ */ a3("option", { value: id, children: id === "other" ? t3("Other or unknown", "其他或未知") : id === "wan" ? t3("Wan (version unknown)", "Wan（版本未注明）") : name }, id))
               }
             )
           ] }),
+          clip && draft.family.startsWith("wan") && /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+            "Check the Wan version. The main app accepts 2.2 only. Other versions can still be compared and shared here.",
+            "请核对 Wan 版本。主站只接收 2.2。其他版本仍可在这里对比和分享。"
+          ) }),
           clip && /* @__PURE__ */ a3("label", { children: [
             t3("Input", "输入方式"),
             /* @__PURE__ */ a3(
@@ -3056,7 +3068,10 @@ function Share({
           ]
         }
       ),
-      !appURL && !demo && !site2 && rows.length === 1 && isSample(row) && row.kind === "video" && /* @__PURE__ */ a3("p", { class: "hint", children: row.confirmed ? t3(
+      !appURL && !demo && !site2 && rows.length === 1 && isSample(row) && row.kind === "video" && /* @__PURE__ */ a3("p", { class: "hint", children: row.family === "wan" || row.family === "wan21" ? t3(
+        "RenderSlip only accepts Wan 2.2. Check the version before opening a run there.",
+        "主站目前仅收录 Wan 2.2，请先核对模型版本。当前票根可独立分享。"
+      ) : row.confirmed ? t3(
         "The main app needs a supported device, model, video size and duration. This receipt still works on its own.",
         "主站需要支持的设备和模型、完整的画面尺寸和时长。此票根可独立分享。"
       ) : t3(

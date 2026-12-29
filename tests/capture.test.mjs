@@ -21,7 +21,7 @@ test('video capture uses history, actual job timing, and the output ancestry', (
   assert.deepEqual(run(j), {
     status: 'sampled',
     kind: 'video',
-    family: 'wan',
+    family: 'wan22',
     task: 'i2v',
     device: '4060l',
     vram: 8,
@@ -247,4 +247,22 @@ test('WanVideoWrapper and VideoHelperSuite keep resolved output frame rate and d
   assert.equal(run(j).duration, 0)
   j.item.outputs['9'].gifs[0].type = 'temp'
   assert.equal(run(j).status, 'review')
+})
+test('Wan versions use explicit loader hints and fall back to generic when conflicting', () => {
+  for (const [stem, expected] of [
+    ['Wan2.1-i2v.safetensors', 'wan21'],
+    ['wan_2_2_fp8.safetensors', 'wan22'],
+    ['wan2.25.safetensors', 'wan'],
+    ['wanvideo.safetensors', 'wan'],
+    ['wan2.5.safetensors', 'wan'],
+    ['unknown.safetensors', 'wan'],
+  ]) {
+    const j = job()
+    j.graph['1'].inputs.unet_name = stem
+    assert.equal(run(j).family, expected)
+  }
+  const j = job()
+  j.graph['11'] = { class_type: 'UNETLoader', inputs: { unet_name: 'wan2.1-i2v.safetensors' } }
+  j.graph['4'].inputs.other_model = ['11', 0]
+  assert.equal(run(j).family, 'wan')
 })

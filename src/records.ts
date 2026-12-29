@@ -140,7 +140,9 @@ export const hardware: Record<string, string> = {
 }
 export const families = {
   wan: 'Wan',
-  ltx: 'LTX-Video',
+  wan21: 'Wan 2.1',
+  wan22: 'Wan 2.2',
+  ltx: 'LTX',
   hy: 'HunyuanVideo',
   h3: 'MiniMax H3',
   flux: 'FLUX',
@@ -411,14 +413,15 @@ export function toPlatform(input: Slip) {
     !r.duration ||
     !Object.hasOwn(supported, r.device) ||
     (platformMemory[r.device] !== null && r.vram !== platformMemory[r.device]) ||
-    !['wan', 'h3', 'hy', 'ltx'].includes(r.family)
+    !['wan22', 'h3', 'hy', 'ltx'].includes(r.family)
   )
     return null
   // The core app accepts only catalogued combinations. Never substitute a desktop for a laptop.
   const run = {
     gpu: r.device,
     ram: r.ram,
-    family: r.family,
+    // RenderSlip v0.4 resolves the generic key to the specific Wan 2.2 release.
+    family: r.family === 'wan22' ? 'wan' : r.family,
     task: r.task,
     mode: 'unspecified',
     engine: 'ComfyUI',

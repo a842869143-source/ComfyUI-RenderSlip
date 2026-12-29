@@ -29,6 +29,8 @@ Dimensions, steps, family and input mode are estimates from recognized classes o
 
 **Device** means the first ComfyUI-reported device with total memory rounded to GiB. The UI uses the common GPU label “GB”. It is not a multi-GPU attribution. A laptop model is never silently converted to the desktop product. Unknown names use a generic device class. A mismatch with the [RenderSlip](https://a842869143-source.github.io/renderslip/) catalog prevents main-app transfer, but the independent receipt still works.
 
+Since v1.0.1, a Wan receipt distinguishes a generic family, Wan 2.1 and Wan 2.2. A restricted loader name can suggest a version. Multiple conflicting hints keep it generic. The main RenderSlip v0.4.0 catalog interprets its Wan family key as 2.2, so only a user-checked 2.2 video is eligible. Older generic links still open in this viewer. Confirm the version in the extension before transferring. LTX remains a broad family.
+
 ## Data and sharing
 
 - Session storage holds up to 30 projected receipts and this tab's language, pause and hardware preferences. Browser session restoration may retain tab data. If storage is blocked, the extension falls back to memory. Clearing the plugin does not clear existing ComfyUI history, media, downloads, browser history or links already sent.

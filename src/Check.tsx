@@ -122,11 +122,23 @@ export function Check({
           >
             {Object.entries(families).map(([id, name]) => (
               <option value={id} key={id}>
-                {id === 'other' ? t('Other or unknown', '其他或未知') : name}
+                {id === 'other'
+                  ? t('Other or unknown', '其他或未知')
+                  : id === 'wan'
+                    ? t('Wan (version unknown)', 'Wan（版本未注明）')
+                    : name}
               </option>
             ))}
           </select>
         </label>
+        {clip && draft.family.startsWith('wan') && (
+          <p class="hint">
+            {t(
+              'Check the Wan version. The main app accepts 2.2 only. Other versions can still be compared and shared here.',
+              '请核对 Wan 版本。主站只接收 2.2。其他版本仍可在这里对比和分享。',
+            )}
+          </p>
+        )}
         {clip && (
           <label>
             {t('Input', '输入方式')}

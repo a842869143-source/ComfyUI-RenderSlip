@@ -223,13 +223,11 @@ test('public viewer accepts a local file, compares and shares without contacting
   await page.goto('/?lang=en' + new URL(shareURL([demoA], 'en')).hash)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ComfyUI run receipt')
   await button(page, 'Compare yours').click()
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'local.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(receiptJSON([demoB])),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'local.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(receiptJSON([demoB])),
+  })
   await expect(page.locator('.delta')).toHaveText('B took 1m 27s less')
   expect(page.url()).not.toContain('#v1=')
   expect(await qr(page)).toEqual(shareURL([demoA, demoB], 'en'))
@@ -315,4 +313,25 @@ test('CSV export freezes the preview, redacts hardware and excludes new arrivals
   await expect(button(page, 'Save CSV · 0')).toBeDisabled()
   await button(page, 'Back').click()
   await expect(page.locator('.runlist li')).toHaveCount(3)
+})
+test('older and unknown Wan versions stay local to this format after author review', async ({
+  page,
+}) => {
+  await host(page)
+  await run(page)
+  await button(page, 'Check output').click()
+  await expect(page.getByLabel('Model family')).toHaveValue('wan22')
+  await page.getByLabel('Model family').selectOption('wan21')
+  await page.getByRole('checkbox').check()
+  await button(page, 'Save to this tab').click()
+  await button(page, 'Share').click()
+  await expect(page.getByRole('link', { name: 'Open in RenderSlip' })).toHaveCount(0)
+  const link = await qr(page)
+  expect(decodeURL(new URL(link).hash)?.[0].family).toBe('wan21')
+  await page.goto('/?lang=en' + new URL(link).hash)
+  await expect(page.getByRole('link', { name: 'Open in RenderSlip' })).toHaveCount(0)
+  await expect(page.locator('.readout')).toContainText('Wan 2.1')
+  await page.goto('/?lang=en' + new URL(shareURL([{ ...demoA, confirmed: true }], 'en')).hash)
+  await expect(page.locator('.readout')).toContainText('Wan')
+  await expect(page.getByRole('link', { name: 'Open in RenderSlip' })).toHaveCount(0)
 })

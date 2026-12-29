@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-renderslip"
-version = "1.0.0"
+version = "1.0.1"
 description = "ComfyUI sidebar for local run receipts, cache-aware comparisons and privacy-reviewed sharing."
 license = {file = "LICENSE"}
 requires-python = ">=3.10"

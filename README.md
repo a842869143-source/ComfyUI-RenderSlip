@@ -68,7 +68,7 @@ The plugin requests **one matching history entry** and device stats from your cu
 
 Receipt links hold the values after `#`. The [static viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/) parses them locally. Anyone with a link, QR code or file can read those values. Receipts are self-reported and editable. Treat them as context for a retest.
 
-For a supported, user-checked video, **Open in RenderSlip** transfers the result into the [RenderSlip video benchmark app](https://a842869143-source.github.io/renderslip/). Offline users can download its separate v1 JSON. Neither action publishes a benchmark.
+For a supported, user-checked video, **Open in RenderSlip** transfers the result into the [RenderSlip video benchmark app](https://a842869143-source.github.io/renderslip/). Offline users can download its separate v1 JSON. Neither action publishes a benchmark. For Wan, the main app supports **2.2**. Other or unknown versions can still be shared here. Use v1.0.1 or newer for this version check.
 
 ## Compatibility and contributions
 

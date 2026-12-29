@@ -20,6 +20,12 @@ The test fixture provides a tiny untrained CPU filter to ComfyUI's own sampler a
 
 The [RenderSlip v0.4.0](https://github.com/a842869143-source/renderslip/releases/tag/v0.4.0) link decoder, validator and JSON importer were used locally against 46 device IDs × 4 model families × 5 input types. This checks serialization, not the performance of these devices. WanVideoWrapper and VideoHelperSuite field shapes were checked against upstream code and synthetic fixtures. The release did not run a large Wan, LTX, HunyuanVideo or MiniMax checkpoint.
 
+## Version 1.0.1
+
+The runtime ZIP was unpacked into a fresh ComfyUI base directory. The nine cases above passed again. Three more queued jobs passed synthetic model-name hints for Wan 2.1, Wan 2.2 and an unspecified Wan release through a local CPU fixture. Each produced its expected label. These are classification checks only.
+
+Two isolated browser clients then interleaved eight jobs on one server with the panels closed. Each received only its own four results, in order. A simulated interruption on one side did not add a receipt on the other. The main app's decoder and file importer also accepted all 920 supported combinations after the patch, using only confirmed Wan 2.2 records for its Wan category.
+
 ## Reproduce the smoke test without a checkpoint
 
 1. Install the release in a disposable ComfyUI environment. Restart the server and refresh the browser.

@@ -226,15 +226,20 @@ export function Share({
         )}
         {!appURL && !demo && !site && rows.length === 1 && isSample(row) && row.kind === 'video' && (
           <p class="hint">
-            {row.confirmed
+            {row.family === 'wan' || row.family === 'wan21'
               ? t(
-                  'The main app needs a supported device, model, video size and duration. This receipt still works on its own.',
-                  '主站需要支持的设备和模型、完整的画面尺寸和时长。此票根可独立分享。',
+                  'RenderSlip only accepts Wan 2.2. Check the version before opening a run there.',
+                  '主站目前仅收录 Wan 2.2，请先核对模型版本。当前票根可独立分享。',
                 )
-              : t(
-                  'Check the output first to transfer a supported run to RenderSlip.',
-                  '核对输出后，符合条件的记录可带入 RenderSlip 主站。',
-                )}
+              : row.confirmed
+                ? t(
+                    'The main app needs a supported device, model, video size and duration. This receipt still works on its own.',
+                    '主站需要支持的设备和模型、完整的画面尺寸和时长。此票根可独立分享。',
+                  )
+                : t(
+                    'Check the output first to transfer a supported run to RenderSlip.',
+                    '核对输出后，符合条件的记录可带入 RenderSlip 主站。',
+                  )}
           </p>
         )}
         {children}

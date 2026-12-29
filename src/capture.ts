@@ -106,12 +106,18 @@ const pickOne = (numbers: number[]) => {
 function family(nodes: GraphNode[]): Family {
   // Match only built-in families and restricted loader keys. No filename leaves this scope.
   const choices = new Set<Family>()
+  const wanVersions = new Set<'wan21' | 'wan22' | 'wan'>()
   for (const { type, inputs } of nodes) {
     const identifiers = [type]
     if (/(?:Checkpoint|UNET|DiffusionModel|Model)Loader|LoaderSimple/i.test(type)) {
       for (const key of ['unet_name', 'ckpt_name', 'model_name', 'model']) {
         const stem = str(inputs[key]).split(/[\\/]/).pop() || ''
         identifiers.push(stem)
+        // Only a versioned model name is evidence. The conditioning node alone
+        // is often shared across releases.
+        const version = /^wan(?:video)?[\s._-]?v?2[._-]?([0-9])(?!\d)/i.exec(stem)
+        if (version)
+          wanVersions.add(version[1] === '2' ? 'wan22' : version[1] === '1' ? 'wan21' : 'wan')
       }
     }
     for (const key of identifiers) {
@@ -134,6 +140,7 @@ function family(nodes: GraphNode[]): Family {
       else if (/^z[-_]?image/i.test(key)) choices.add('zimage')
     }
   }
+  if (choices.size === 1 && choices.has('wan') && wanVersions.size === 1) return [...wanVersions][0]
   return choices.size === 1 ? [...choices][0] : 'other'
 }
 function collectFiles(outputs: unknown): Attachment[] {

@@ -69,7 +69,7 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 
 分享数值放在链接的 `#` 后，[静态查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)在浏览器里解析。拥有链接、二维码或文件的人都能读取相应内容。票根由用户自报，可以编辑，适合作为复测线索。
 
-符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。
+符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。主站目前仅支持 Wan 2.2。其他版本或版本未知的结果仍可在插件内分享。请使用 v1.0.1 或更新版本进行这项版本核对。
 
 ## 兼容性与反馈
 
