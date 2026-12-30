@@ -91,3 +91,16 @@ test('the exact PNG is returned only for the current preview, including late pri
   callback(null)
   await assert.rejects(empty, /Unavailable/)
 })
+test('a stalled, superseded preview never calls the synchronous encoder', async () => {
+  let renders = 0
+  const data = {
+    toBlob() {},
+    toDataURL() {
+      renders++
+      return 'data:image/png;base64,AA=='
+    },
+  }
+  const task = previewPNG(data, () => false)
+  await assert.rejects(task, /outdated/)
+  assert.equal(renders, 0)
+})

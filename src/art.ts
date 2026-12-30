@@ -156,10 +156,36 @@ function label(c: Ctx, r: Slip, x: number, width: number, l: Lang, large: boolea
 // canvas while an earlier export still has the original pixels queued.
 export function previewPNG(canvas: HTMLCanvasElement, current: () => boolean) {
   return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => {
+    let done = false
+    function finish(blob: Blob | null) {
+      if (done) return
+      done = true
+      clearTimeout(slow)
       if (blob && current()) resolve(blob)
       else reject(Error('Unavailable or outdated preview'))
-    }, 'image/png')
+    }
+    // Some browsers defer toBlob until an idle frame. For a stalled callback,
+    // encode this fixed-size local canvas once, only while the preview is still current.
+    const slow = setTimeout(() => {
+      if (done) return
+      if (!current()) return finish(null)
+      try {
+        const data = canvas.toDataURL('image/png')
+        const prefix = 'data:image/png;base64,'
+        if (!data.startsWith(prefix)) return finish(null)
+        const bytes = atob(data.slice(prefix.length))
+        const raw = new Uint8Array(bytes.length)
+        for (let i = 0; i < bytes.length; i++) raw[i] = bytes.charCodeAt(i)
+        finish(new Blob([raw], { type: 'image/png' }))
+      } catch {
+        finish(null)
+      }
+    }, 1000)
+    try {
+      canvas.toBlob(finish, 'image/png')
+    } catch {
+      finish(null)
+    }
   })
 }
 export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo = false) {

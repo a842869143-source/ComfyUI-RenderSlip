@@ -173,16 +173,12 @@ for (const action of ['Save PNG', 'Copy image']) {
   test(action + ' drops pixels encoded before the privacy change', async ({ page }) => {
     await shareRun(page)
     await page.locator('canvas.print').evaluate((canvas: HTMLCanvasElement) => {
-      const encode = canvas.toBlob.bind(canvas)
-      canvas.toBlob = (done, type, quality) => {
-        encode(
-          (blob) => {
-            if (!blob) throw Error('PNG fixture failed')
-            window.receiptTest.release = () => done(blob)
-          },
-          type,
-          quality,
-        )
+      // Hold delivery deterministically. Do not wait for an idle browser frame
+      // before changing privacy, which is the condition under test.
+      canvas.toBlob = (done) => {
+        const bytes = atob(canvas.toDataURL().split(',')[1])
+        const png = new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], { type: 'image/png' })
+        window.receiptTest.release = () => done(png)
       }
     })
     await button(page, action).click()
@@ -214,4 +210,24 @@ test('real A/B links preserve the visible order and redaction across reloads', a
   expect(text).toContain('| Field | A | B |')
   expect(text).toContain('](' + hidden + ')')
   expect(text).not.toMatch(sensitive)
+})
+test('a stalled PNG callback still produces one current export and ignores late completion', async ({
+  page,
+}) => {
+  await shareRun(page)
+  await page.getByLabel('Hide device and memory').check()
+  const link = await qr(page)
+  await page.locator('canvas.print').evaluate((el: HTMLCanvasElement) => {
+    el.toBlob = (done) => {
+      window.receiptTest.release = () => done(new Blob(['late']))
+    }
+  })
+  await button(page, 'Copy image').click()
+  await expect(page.locator('.share-tools .announce')).toHaveText('Image copied')
+  await page.evaluate(() => window.receiptTest.release!())
+  expect(await qr(page, true)).toBe(link)
+  await button(page, 'Save PNG').click()
+  await expect.poll(() => page.evaluate(() => window.receiptTest.downloads)).toBe(1)
+  await page.evaluate(() => window.receiptTest.release!())
+  expect(await page.evaluate(() => window.receiptTest.downloads)).toBe(1)
 })

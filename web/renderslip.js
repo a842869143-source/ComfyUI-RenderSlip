@@ -2547,10 +2547,34 @@ function label(c3, r3, x3, width, l3, large, exact2 = false) {
 }
 function previewPNG(canvas, current) {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
+    let done = false;
+    function finish(blob) {
+      if (done) return;
+      done = true;
+      clearTimeout(slow);
       if (blob && current()) resolve(blob);
       else reject(Error("Unavailable or outdated preview"));
-    }, "image/png");
+    }
+    const slow = setTimeout(() => {
+      if (done) return;
+      if (!current()) return finish(null);
+      try {
+        const data = canvas.toDataURL("image/png");
+        const prefix = "data:image/png;base64,";
+        if (!data.startsWith(prefix)) return finish(null);
+        const bytes = atob(data.slice(prefix.length));
+        const raw = new Uint8Array(bytes.length);
+        for (let i3 = 0; i3 < bytes.length; i3++) raw[i3] = bytes.charCodeAt(i3);
+        finish(new Blob([raw], { type: "image/png" }));
+      } catch {
+        finish(null);
+      }
+    }, 1e3);
+    try {
+      canvas.toBlob(finish, "image/png");
+    } catch {
+      finish(null);
+    }
   });
 }
 function paint(canvas, rows, lang, demo = false) {
