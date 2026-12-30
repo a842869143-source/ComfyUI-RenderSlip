@@ -1,4 +1,4 @@
-/*! RenderSlip for ComfyUI v1.0.1 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
+/*! RenderSlip for ComfyUI v1.1.0 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
 import { app } from '../../scripts/app.js'
 import { api } from '../../scripts/api.js'
 
@@ -522,7 +522,7 @@ function pack(r3) {
   ].join("~");
 }
 function unpack(value) {
-  if (typeof value !== "string" || value.length > 220 || !/^[a-z0-9~.]+$/.test(value)) return null;
+  if (typeof value !== "string" || value.length > 220 || !/^[a-z0-9~.-]+$/.test(value)) return null;
   const [status, kind, device, family2, task, origin, confirmed, ...rest] = value.split("~");
   if (rest.length !== numericKeys.length || rest.some((x3) => !/^\d{1,9}(\.\d{1,3})?$/.test(x3)))
     return null;
@@ -638,6 +638,253 @@ function receiptJSON(rows) {
   return JSON.stringify({ schema: "renderslip-capture/v1", runs: rows.map(clean) }, null, 2);
 }
 
+// src/format.ts
+var tr = (lang) => (en, zh) => lang === "zh" ? zh : en;
+var taskLabels = {
+  t2v: ["Text to video", "文生视频"],
+  i2v: ["Image to video", "图生视频"],
+  flf: ["First and last frames", "首尾帧"],
+  ref: ["Reference to video", "参考生视频"],
+  other: ["Unspecified", "未注明"]
+};
+var inputLabel = (r3, l3) => taskLabels[r3.task][l3 === "zh" ? 1 : 0];
+var originLabel = (r3, l3) => {
+  const t3 = tr(l3);
+  return r3.origin === "file" ? t3("File metadata", "文件信息") : r3.origin === "edited" ? t3("User edited", "手动修订") : t3("Workflow estimate", "工作流推断");
+};
+var setting = (r3, l3) => [
+  size(r3),
+  r3.kind === "video" ? mediaLabel(r3, l3) : "",
+  r3.steps ? r3.steps + tr(l3)(" steps", " 步") : ""
+].filter((x3) => x3 && x3 !== "—").join(" · ") || mediaLabel(r3, l3);
+var shortOutput = (r3, l3) => r3.files > 1 ? r3.files + tr(l3)(" files", " 个文件") : r3.kind === "image" ? tr(l3)("Image", "图片") : mediaLabel(r3, l3);
+var scale = (v3) => v3 < 0.01 ? "<0.01" : Number(v3.toFixed(v3 < 10 ? 2 : 1)).toLocaleString("en-US");
+var timing = (r3, l3) => r3.ms && isTimed(r3) ? duration(r3.ms, l3) : result(r3, l3);
+var clockText = (ms) => {
+  if (!ms) return "—";
+  if (ms < 6e4) return (ms / 1e3).toFixed(ms < 100 || ms > 59994 ? 3 : 2) + "s";
+  const seconds = Math.floor(ms / 1e3), h3 = Math.floor(seconds / 3600);
+  const pad = (n2) => String(n2).padStart(2, "0");
+  return (h3 ? h3 + ":" : "") + (h3 ? pad(Math.floor(seconds / 60) % 60) : pad(Math.floor(seconds / 60))) + ":" + pad(seconds % 60);
+};
+var classification = (r3, l3) => {
+  const t3 = tr(l3);
+  if (r3.status === "cached")
+    return t3(
+      "The output or every recognized sampler was cached. Excluded from timing and sharing.",
+      "输出节点或所有已识别的采样器复用了缓存。这条记录不计时，也不参与分享。"
+    );
+  if (r3.status === "review")
+    return t3(
+      "No clear saved output, incomplete history, or mixed cache. Try a fresh run with one Save node.",
+      "未能确认单一保存结果、历史不完整或部分采样命中缓存。请用一个保存节点重新运行。"
+    );
+  if (r3.status === "cancelled")
+    return t3(
+      "The run was interrupted. Time until interruption is separate from generation time.",
+      "任务被中断。中断前用时不计入成功生成。"
+    );
+  if (r3.status === "oom")
+    return t3(
+      "Memory ran out. The event does not distinguish system memory from VRAM.",
+      "内存不足。仅凭报错类型无法确定是内存还是显存。"
+    );
+  if (r3.status === "failed")
+    return t3(
+      "The job failed. Error text was discarded for privacy.",
+      "执行失败。为保护隐私，未保留错误原文。"
+    );
+  if (r3.status === "exported")
+    return t3(
+      "No known sampler on this branch. Time covers processing and export only.",
+      "在输出分支未识别到采样器。仅记录处理与导出耗时。"
+    );
+  if (r3.files > 1)
+    return t3("Batch timing covers all saved outputs.", "这次计时包含批量保存的全部结果。");
+  if (r3.confirmed) return t3("Output checked by the person who ran it.", "运行者已核对输出。");
+  return t3(
+    "Check the actual output before submitting a video result.",
+    "填写视频实测前，请核对实际输出。"
+  );
+};
+var demoA = clean({
+  ...blank,
+  status: "sampled",
+  kind: "video",
+  device: "4060l",
+  vram: 8,
+  ram: 32,
+  family: "wan",
+  task: "i2v",
+  ms: 268400,
+  width: 832,
+  height: 480,
+  frames: 81,
+  fps: 16,
+  duration: 5.063,
+  steps: 20,
+  cached: 3,
+  samplers: 1,
+  files: 1
+});
+var demoB = clean({ ...demoA, steps: 12, ms: 181350, cached: 4 });
+var linkFor = (rows, lang, demo) => demo ? site + "?lang=" + lang + (rows.length === 2 ? "#compare" : "#demo") : shareURL(rows, lang);
+function delta(rows, l3) {
+  const [a4, b] = rows;
+  const t3 = tr(l3);
+  if (!a4 || !b || !isTimed(a4) || !isTimed(b) || a4.kind !== b.kind || a4.status !== b.status || a4.files !== b.files)
+    return "";
+  const diff = b.ms - a4.ms;
+  if (!diff) return t3("Equal elapsed time", "两次用时相同");
+  return t3("B took ", "B ") + (diff < 0 ? t3("", "少用 ") : t3("", "多用 ")) + duration(Math.abs(diff), l3) + t3(diff < 0 ? " less" : " more", "");
+}
+function clipboardText(rows, l3, demo) {
+  const t3 = tr(l3);
+  return [
+    demo ? t3("RenderSlip · Example", "RenderSlip · 示例") : t3("RenderSlip · ComfyUI runs", "RenderSlip · ComfyUI 实测"),
+    ...rows.map(
+      (r3, i3) => [
+        rows.length === 2 ? i3 ? "B" : "A" : "",
+        modelLabel(r3, l3),
+        gpuLabel(r3, l3),
+        setting(r3, l3),
+        result(r3, l3),
+        isTimed(r3) ? duration(r3.ms, l3) : "",
+        originLabel(r3, l3)
+      ].filter(Boolean).join(" / ")
+    ),
+    delta(rows, l3),
+    linkFor(rows, l3, demo)
+  ].filter(Boolean).join("\n");
+}
+function readReceipt(raw) {
+  if (raw.length > 16384) return null;
+  try {
+    const doc = JSON.parse(raw);
+    if (doc?.schema !== "renderslip-capture/v1" || !Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 2)
+      return null;
+    const rows = doc.runs.map(clean);
+    return rows.every(canShare) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+function readShared(value) {
+  const raw = value.trim();
+  if (raw.length > 16384) return null;
+  if (raw.startsWith("{")) return readReceipt(raw);
+  if (raw.startsWith("#v1=")) return decodeURL(raw);
+  if (!raw.startsWith(site)) return null;
+  try {
+    const url = new URL(raw);
+    const canonical = new URL(site);
+    if (url.origin !== canonical.origin || url.pathname !== canonical.pathname) return null;
+    return decodeURL(url.hash);
+  } catch {
+    return null;
+  }
+}
+function metricLabel(r3, l3) {
+  const t3 = tr(l3);
+  if (isSample(r3)) return t3("Execution time", "执行用时");
+  if (r3.status === "exported") return t3("Processing time", "处理用时");
+  return t3("Run status", "执行状态");
+}
+
+// src/journal.ts
+var limit = 30;
+var journalLimit = 12e3;
+var emptyQuery = { text: "", filter: "all", sort: "recent" };
+function matches(row, filter) {
+  switch (filter) {
+    case "all":
+      return true;
+    case "checked":
+      return row.confirmed && isSample(row);
+    case "stopped":
+      return isFailed(row);
+    case "video":
+    case "image":
+      return row.kind === filter;
+    default:
+      return row.status === filter;
+  }
+}
+function terms(r3, l3) {
+  return [
+    modelLabel(r3, l3),
+    gpuLabel(r3, l3),
+    inputLabel(r3, l3),
+    setting(r3, l3),
+    result(r3, l3),
+    mediaLabel(r3, l3)
+  ];
+}
+function normalize(value) {
+  return value.normalize("NFKC").toLowerCase().replace(/(\d)\s*[x×*]\s*(?=\d)/g, "$1x").replace(/\s+/g, " ").trim();
+}
+function filterRows(rows, query) {
+  const tokens = normalize(query.text).split(" ").filter(Boolean);
+  const matched = rows.filter(({ slip: r3 }) => {
+    if (!matches(r3, query.filter)) return false;
+    if (!tokens.length) return true;
+    const fields = [
+      r3.status,
+      r3.family,
+      r3.task,
+      r3.device,
+      r3.kind,
+      ...terms(r3, "en"),
+      ...terms(r3, "zh")
+    ];
+    const text2 = fields.map((field) => {
+      const word = normalize(field);
+      return word + " " + word.replaceAll(" ", "");
+    }).join(" ");
+    return tokens.every((key) => text2.includes(key));
+  });
+  if (query.sort === "oldest") return matched.reverse();
+  if (query.sort === "fastest") {
+    const value = (e3) => isSample(e3.slip) ? e3.slip.ms : Infinity;
+    return matched.sort((a4, b) => value(a4) - value(b));
+  }
+  return matched;
+}
+function alignedWindow(rows, query) {
+  return filterRows(rows, { ...query, sort: "recent" });
+}
+var schema = "renderslip-session/v1";
+function writeJournal(rows, hide) {
+  if (!rows.length || rows.length > limit) throw Error("Invalid session size");
+  return JSON.stringify({ schema, runs: rows.map((r3) => pack(redact(r3, hide))) }, null, 2);
+}
+function readJournal(text2) {
+  if (!text2 || text2.length > journalLimit) return null;
+  try {
+    const doc = JSON.parse(text2);
+    if (doc?.schema !== schema || Object.keys(doc).length !== 2 || !Array.isArray(doc.runs) || doc.runs.length === 0 || doc.runs.length > limit)
+      return null;
+    const runs = [];
+    for (const wire of doc.runs) {
+      const row = unpack(wire);
+      if (!row) return null;
+      runs.push(row);
+    }
+    return runs;
+  } catch {
+    return null;
+  }
+}
+function entries(rows) {
+  return rows.map((slip, i3) => ({ slip, key: rows.length - i3 }));
+}
+function firstAndLast(rows, indices) {
+  if (indices.length < 2) return null;
+  const a4 = rows[indices[indices.length - 1]], b = rows[indices[0]];
+  if (!a4 || !b || a4.key === b.key || !isSample(a4.slip) || !isSample(b.slip)) return null;
+  return [a4, b];
+}
+
 // src/capture.ts
 var isObject = (v3) => !!v3 && typeof v3 === "object" && !Array.isArray(v3);
 var object = (v3) => isObject(v3) ? v3 : {};
@@ -651,10 +898,11 @@ function machine(raw) {
   if (kind === "cpu" || kind === "mps")
     return { device: kind === "cpu" ? "cpu" : "apple", vram: 0, ram };
   const vram = gib(d3.vram_total);
-  const name = str(d3.name).replace(/^(?:cuda|hip|xpu):\d+\s+/i, "").replace(/\s+:\s+.*$/, "").replace(/^(?:NVIDIA\s+)?(?:GeForce\s+)?/i, "").replace(/^AMD Radeon\s+/i, "").replace(/\s+GPU$/i, "").replace(/\s+/g, " ").trim();
+  const name = str(d3.name).replace(/^(?:cuda|hip|xpu):\d+\s+/i, "").replace(/\s+:\s+.*$/, "").replace(/^(?:NVIDIA\s+)?(?:GeForce\s+)?/i, "").replace(/\s+GPU$/i, "").replace(/\s+/g, " ").trim();
   const norm = (v3) => v3.toLowerCase().replace(/[™®]|\(r\)|\(tm\)|[\s-]/gi, "");
+  const label2 = norm(name).replace(/^amdradeon(?=rx)/, "").replace(/^(?:amd)?radeon8060s(?:graphics)?$/, "radeon8060s");
   const hits = Object.keys(hardware).filter(
-    (id) => !["hidden", "unknown", "apple", "cpu", "cuda", "intel", "amd"].includes(id) && norm(hardware[id]) === norm(name)
+    (id) => !["hidden", "unknown", "apple", "cpu", "cuda", "intel", "amd"].includes(id) && norm(hardware[id]) === label2
   );
   let device = hits.length === 1 ? hits[0] : hits.find(
     (k2) => ({
@@ -754,6 +1002,9 @@ function collectFiles(outputs) {
   }
   return files;
 }
+function sourceId(input) {
+  return Array.isArray(input) && input.length === 2 && Number.isInteger(input[1]) && input[1] >= 0 && (typeof input[0] === "string" || Number.isSafeInteger(input[0])) ? String(input[0]) : null;
+}
 function ancestry(graph, roots) {
   const queue = [...roots];
   const seen = /* @__PURE__ */ new Set();
@@ -766,9 +1017,10 @@ function ancestry(graph, roots) {
     if (!type) continue;
     const inputs = object(node.inputs);
     result2.push({ id, type, inputs });
-    for (const input of Object.values(inputs))
-      if (Array.isArray(input) && input.length === 2 && Number.isInteger(input[1]) && ["string", "number"].includes(typeof input[0]))
-        queue.push(String(input[0]));
+    for (const input of Object.values(inputs)) {
+      const parent = sourceId(input);
+      if (parent) queue.push(parent);
+    }
   }
   return result2;
 }
@@ -777,11 +1029,41 @@ function mediaType(nodes) {
     return "video";
   return nodes.some((n2) => /SaveImage|LatentImage|ImageScale|EmptyImage/i.test(n2.type)) ? "image" : "other";
 }
-var dimension = /^(?:Empty.*(?:LatentImage|LatentVideo|VideoLatent|Video|Latent|Image)|.*(?:ImageToVideo|TextToVideo|FirstLastFrameToVideo|LatentVideo)|ImageScale|VHS_LoadVideo|H3.*Video)/i;
-var sampler = /^(?:KSampler(?:Advanced|SelectSteps|With.*)?|SamplerCustom(?:Advanced)?|WanVideoSampler.*|.*KSampler(?:Advanced)?|.*VideoSampler|.*H3Sampler|SamplerDPMAdaptive|FluxSampler|.*UltimateSDUpscale)$/i;
-var isVideoMaker = /CreateVideo|VHS_VideoCombine|VideoCombine|SaveAnimated|SaveWebm|SaveVideo|LTXVConditioning|VideoToAnimated/i;
-var frameChanging = /interpolat|rife|vfi|frame.?blend|frame.?duplic|Video.?Trim|TrimVideo|PingPong|VideoSlice|ImageFromBatch|ImageBatch|FrameRate|RepeatImageBatch|SelectEvery/i;
+var dimension = /^(?:Empty.*(?:LatentImage|LatentVideo|VideoLatent|Video|Latent|Image)|.*(?:ImageToVideo|TextToVideo|FirstLastFrameToVideo|LatentVideo)|WanVideoEmptyEmbeds|LTXVImgToVideo|ImageScale|VHS_LoadVideo|H3.*Video)/i;
+var sampler = /^(?:KSampler(?:Advanced|SelectSteps|With.*)?|SamplerCustom(?:Advanced)?|WanVideoSampler(?:FromSettings|v2)?|.*KSampler(?:Advanced)?|.*VideoSampler|.*H3Sampler|FluxSampler|.*UltimateSDUpscale)$/i;
+var scheduler = /^(?:(?:Basic|Karras|Exponential|Polyexponential|Laplace|SDTurbo|BetaSampling|VP|LTXV)Scheduler|WanVideoScheduler(?:v2)?)$/i;
+var isVideoMaker = /CreateVideo|VHS_VideoCombine|VideoCombine|SaveAnimated|SaveWebm|SaveVideo|VideoToAnimated/i;
+var frameChanging = /interpolat|rife|vfi|frame.?blend|frame.?duplic|Video.?Trim|TrimVideo|PingPong|Video.?Slice|ConcatenateVideo|ImageFromBatch|ImageBatch|FrameRate|RepeatImageBatch|SelectEvery|VHS_(?:Merge|Split|Duplicate|Select)(?:Latents|Images|Masks)/i;
 var resize = /Upscale|Crop|PadImage|ImageResize|Rescale|LatentResize|ResizeImage|ResizeVideo|ExtendVideo|Rotate|ScaleBy|Composite|Outpaint/i;
+function configuredSteps(nodes, sampler2) {
+  const linked = (input) => {
+    const id = sourceId(input);
+    return id ? nodes.find((n2) => n2.id === id) : void 0;
+  };
+  const config = linked(sampler2.inputs.sampler_inputs);
+  const source = sampler2.type === "WanVideoSamplerFromSettings" && config?.type === "WanVideoSamplerSettings" ? config : sampler2;
+  const schedule = linked(source.inputs.sigmas) ?? linked(source.inputs.scheduler);
+  return pickOne([
+    num(source.inputs.steps, bounds.steps),
+    schedule && scheduler.test(schedule.type) ? num(schedule.inputs.steps, bounds.steps) : 0
+  ]);
+}
+function configuredFrames(sizes, producers) {
+  const lengths = [];
+  for (const { type, inputs } of sizes) {
+    for (const key of ["length", "num_frames", "frames"]) {
+      if (!Object.hasOwn(inputs, key)) continue;
+      const frames = num(inputs[key], bounds.frames);
+      if (!frames || inputs.batch_size != null && inputs.batch_size !== 1) return 0;
+      lengths.push(type === "WanVideoImageToVideoEncode" ? frames - (frames - 1) % 4 : frames);
+    }
+  }
+  if (lengths.length) return pickOne(lengths);
+  const sources = new Set(producers.map((n2) => sourceId(n2.inputs.images)));
+  return pickOne(
+    sizes.filter((n2) => n2.type === "EmptyImage" && sources.has(n2.id)).map((n2) => num(n2.inputs.batch_size, bounds.frames))
+  );
+}
 function params(nodes, kind, multiple) {
   const samplers = nodes.filter((n2) => sampler.test(n2.type));
   const sizes = nodes.filter((n2) => dimension.test(n2.type));
@@ -790,29 +1072,16 @@ function params(nodes, kind, multiple) {
   const dims = !multiple && !nodes.some((n2) => resize.test(n2.type));
   const width = dims ? field(sizes, ["width"], bounds.width) : 0;
   const height = dims ? field(sizes, ["height"], bounds.height) : 0;
-  const steps = samplers.length === 1 ? field(
-    [
-      ...samplers,
-      ...nodes.filter((n2) => /^(?:Basic|Karras|Exponential|LTXV)Scheduler$/.test(n2.type))
-    ],
-    ["steps"],
-    bounds.steps
-  ) : 0;
+  const steps = samplers.length === 1 ? configuredSteps(nodes, samplers[0]) : 0;
   const isClip = kind === "video" && !multiple;
   const fps = isClip ? field(producers, ["fps", "frame_rate"], bounds.fps, true) : 0;
   const changed = nodes.some(
-    (n2) => frameChanging.test(n2.type) || n2.inputs.extra_latents != null || n2.inputs.add_cond_latents != null || n2.inputs.pingpong === true || !!num(n2.inputs.loop_count, 1e3)
+    (n2) => frameChanging.test(n2.type) || n2.inputs.extra_latents != null || n2.inputs.add_cond_latents != null || n2.inputs.meta_batch != null || n2.inputs.audio != null && (n2.inputs.trim_to_audio === true || n2.inputs.trim_to_audio === "True" || Array.isArray(n2.inputs.trim_to_audio)) || n2.inputs.pingpong === true || Array.isArray(n2.inputs.pingpong) || Array.isArray(n2.inputs.loop_count) || !!num(n2.inputs.loop_count, 1e3)
   );
-  const frames = isClip && !changed ? field(sizes, ["length", "num_frames", "frames"], bounds.frames) || field(
-    sizes.filter((n2) => n2.type === "EmptyImage"),
-    ["batch_size"],
-    bounds.frames
-  ) : 0;
+  const frames = isClip && !changed ? configuredFrames(sizes, producers) : 0;
   const duration2 = fps && frames ? num(frames / fps, bounds.duration, true) : 0;
-  const task = kind !== "video" ? "other" : nodes.some(
-    (n2) => /FirstLastFrameToVideo/i.test(n2.type) || n2.inputs.start_image != null && n2.inputs.end_image != null
-  ) ? "flf" : nodes.some(
-    (n2) => /ImageToVideo|WanI2V/i.test(n2.type) && ["start_image", "image", "init_image", "start_frame"].some(
+  const task = kind !== "video" ? "other" : nodes.some((n2) => n2.inputs.start_image != null && n2.inputs.end_image != null) ? "flf" : nodes.some(
+    (n2) => /ImageToVideo|ImgToVideo|WanI2V|FirstLastFrameToVideo/i.test(n2.type) && ["start_image", "end_image", "image", "init_image", "start_frame"].some(
       (k2) => n2.inputs[k2] != null
     )
   ) ? "i2v" : nodes.some((n2) => /TextToVideo|T2V/i.test(n2.type)) ? "t2v" : "other";
@@ -826,17 +1095,20 @@ function capture(data, signal, device, client) {
   if (client && typeof owner === "string" && owner !== client) return null;
   const history = object(job.status);
   const messages = list(history.messages).filter(
-    (m3) => Array.isArray(m3) && isObject(m3[1]) && m3[1].prompt_id === signal.id
+    (m3) => Array.isArray(m3) && isObject(m3[1]) && m3[1].prompt_id === signal.id && (m3[0] === "execution_start" || m3[0] === "execution_cached" || terminal.includes(m3[0]))
   );
-  const start = messages.find((m3) => m3[0] === "execution_start")?.[1], end = messages.find((m3) => terminal.includes(m3[0]));
-  if (!start || !end || end[0] !== signal.event || !terminal.includes(signal.event)) return null;
+  const timeline = messages.filter((m3) => m3[0] !== "execution_cached");
+  if (timeline.length !== 2 || timeline[0][0] !== "execution_start" || timeline[1][0] !== signal.event || !terminal.includes(signal.event))
+    return null;
+  const start = timeline[0][1], end = timeline[1];
   if (signal.start && start.timestamp && signal.start !== start.timestamp) return null;
   if (signal.end && end[1].timestamp && signal.end !== end[1].timestamp) return null;
   const ms = clock(start.timestamp, end[1].timestamp);
-  const cache = messages.find((m3) => m3[0] === "execution_cached")?.[1];
-  const cached = new Set(
-    (Array.isArray(cache?.nodes) ? cache.nodes : signal.cached).map(String)
+  const cache = messages.length === 3 && messages[1][0] === "execution_cached" ? messages[1][1] : null;
+  const evidence = Array.isArray(cache?.nodes) && (cache.timestamp == null || Number.isSafeInteger(cache.timestamp) && cache.timestamp >= start.timestamp && cache.timestamp <= end[1].timestamp) && cache.nodes.length <= bounds.cached && cache.nodes.every(
+    (id) => typeof id === "string" && id.length > 0 || Number.isSafeInteger(id)
   );
+  const cached = evidence ? new Set(cache.nodes.map(String)) : new Set(signal.cached);
   const outputs = collectFiles(job.outputs);
   const selected = outputs.some((x3) => x3.kind === "video") ? outputs.filter((x3) => x3.kind === "video") : outputs;
   const roots = selected.length ? [...new Set(selected.map((x3) => x3.id))] : list(prompt[4]).map(String);
@@ -864,21 +1136,29 @@ function capture(data, signal, device, client) {
   const complete = history.completed === true && history.status_str === "success";
   const cachedSample = samplers.some((n2) => cached.has(n2.id));
   const cachedOutput = roots.some((id) => cached.has(id));
-  if (complete && (!!samplers.length && samplers.every((n2) => cached.has(n2.id)) || roots.length > 0 && roots.every((id) => cached.has(id)))) {
+  if (complete && evidence && (!!samplers.length && samplers.every((n2) => cached.has(n2.id)) || roots.length > 0 && roots.every((id) => cached.has(id)))) {
     return clean({ ...details, status: "cached", ms: 0 });
   }
-  const fresh = complete && ms > 0 && Array.isArray(cache?.nodes) && !cachedOutput && !cachedSample && roots.length === 1 && selected.length === outputs.length && !!details.files && nodes.some((n2) => n2.id === roots[0]);
+  const fresh = complete && ms > 0 && evidence && signal.cached.every((id) => cached.has(id)) && !cachedOutput && !cachedSample && roots.length === 1 && selected.length === outputs.length && !!details.files && nodes.some((n2) => n2.id === roots[0]);
   const status = !fresh ? "review" : samplers.length ? "sampled" : "exported";
   return clean({ ...details, status });
 }
 
 // src/collector.ts
-var progress = ["execution_start", "execution_cached", ...terminal];
+var events = [
+  "execution_start",
+  "execution_cached",
+  "executing",
+  "progress",
+  "progress_state",
+  ...terminal
+];
+var elapsed = (job) => Math.max(0, Math.floor(performance.now() - job.started));
 var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 var timestamp = (x3) => typeof x3 === "number" && Number.isSafeInteger(x3) && x3 > 0 ? x3 : 0;
-var limit = 8 * 1024 * 1024;
+var limit2 = 8 * 1024 * 1024;
 async function boundedJSON(resp) {
-  if (!resp.ok || !resp.body || Number(resp.headers.get("content-length")) > limit) {
+  if (!resp.ok || !resp.body || Number(resp.headers.get("content-length")) > limit2) {
     await resp.body?.cancel();
     return null;
   }
@@ -890,7 +1170,7 @@ async function boundedJSON(resp) {
       const { value, done } = await reader.read();
       if (done) break;
       n2 += value.byteLength;
-      if (n2 > limit) {
+      if (n2 > limit2) {
         await reader.cancel();
         return null;
       }
@@ -917,13 +1197,27 @@ var Collector = class {
     this.onCount = onCount;
     this.retry = retry;
   }
+  // The panel can read this on demand. No interval or storage writes run in the
+  // collector, and the local clock is never used to construct a receipt.
+  get live() {
+    const job = Array.from(this.active.values()).at(-1);
+    if (job)
+      return {
+        phase: "running",
+        elapsedMs: elapsed(job),
+        step: job.progress?.step ?? 0,
+        total: job.progress?.total ?? 0
+      };
+    const last = Array.from(this.finishing.values()).at(-1);
+    return last ? { phase: "finalizing", elapsedMs: last.elapsedMs, step: 0, total: 0 } : null;
+  }
   count() {
     this.onCount(this.active.size + this.finishing.size);
   }
   start() {
     if (this.listening) return;
     this.listening = true;
-    for (const type of progress) this.api.addEventListener(type, this.event);
+    for (const type of events) this.api.addEventListener(type, this.event);
     this.api.addEventListener("reconnecting", this.disconnect);
   }
   disconnect = () => {
@@ -931,7 +1225,7 @@ var Collector = class {
     this.count();
   };
   reset() {
-    for (const controller of this.finishing.values()) controller.abort();
+    for (const { controller } of this.finishing.values()) controller.abort();
     this.finishing.clear();
     this.active.clear();
     this.done.clear();
@@ -940,13 +1234,18 @@ var Collector = class {
   stop() {
     if (!this.listening) return;
     this.listening = false;
-    for (const type of progress) this.api.removeEventListener(type, this.event);
+    for (const type of events) this.api.removeEventListener(type, this.event);
     this.api.removeEventListener("reconnecting", this.disconnect);
     this.reset();
   }
   event = (e3) => {
     const d3 = e3.detail;
-    if (!this.listening || !isObject(d3) || !idOK(d3.prompt_id)) return;
+    if (!this.listening) return;
+    if (e3.type === "executing" && !isObject(d3)) {
+      if (this.active.size === 1) this.active.values().next().value.progress = null;
+      return;
+    }
+    if (!isObject(d3) || !idOK(d3.prompt_id)) return;
     const id = d3.prompt_id;
     if (this.done.has(id) || this.finishing.has(id)) return;
     if (e3.type === "execution_start") {
@@ -954,18 +1253,43 @@ var Collector = class {
       this.active.set(id, {
         signal: { id, start: timestamp(d3.timestamp), end: 0, event: "", oom: false, cached: [] },
         seq: ++this.seq,
-        client: this.api.clientId
+        client: this.api.clientId,
+        started: performance.now(),
+        progress: null
       });
       this.count();
       return;
     }
     const job = this.active.get(id);
     if (!job) return;
+    if (e3.type === "progress") {
+      const { value, max, node } = d3;
+      job.progress = typeof value === "number" && Number.isFinite(value) && value >= 0 && typeof max === "number" && Number.isFinite(max) && max > 0 && value <= max ? {
+        step: value,
+        total: max,
+        node: typeof node === "string" && node.length <= 256 ? node : void 0
+      } : null;
+      return;
+    }
+    if (e3.type === "executing") {
+      job.progress = null;
+      return;
+    }
+    if (e3.type === "progress_state") {
+      const node = job.progress?.node;
+      if (node && isObject(d3.nodes)) {
+        const current = Object.hasOwn(d3.nodes, node) ? d3.nodes[node] : null;
+        if (!isObject(current) || current.state !== "running") job.progress = null;
+      }
+      return;
+    }
     if (e3.type === "execution_cached") {
       if (Array.isArray(d3.nodes)) job.signal.cached = d3.nodes.slice(0, 5e4).filter(idOK);
       return;
     }
     if (!terminal.includes(e3.type)) return;
+    if (e3.type === "execution_error" && d3.exception_type === "ExecutionBlocked" && d3.timestamp == null)
+      return;
     this.active.delete(id);
     job.signal.end = timestamp(d3.timestamp);
     job.signal.event = e3.type;
@@ -978,10 +1302,10 @@ var Collector = class {
       return;
     }
     const controller = new AbortController();
-    this.finishing.set(id, controller);
+    this.finishing.set(id, { controller, elapsedMs: elapsed(job) });
     this.count();
     void this.finish(job, controller).finally(() => {
-      if (this.finishing.get(id) === controller) {
+      if (this.finishing.get(id)?.controller === controller) {
         this.finishing.delete(id);
         this.count();
       }
@@ -1038,7 +1362,7 @@ var Collector = class {
 
 // src/session.ts
 var storageKey = "renderslip.session.v1";
-var keep = 30;
+var keep = limit;
 var Session = class {
   rows = [];
   lang;
@@ -1046,6 +1370,10 @@ var Session = class {
   count = 0;
   memoryOnly = false;
   hide = false;
+  baseline = null;
+  get live() {
+    return this.collector.live;
+  }
   collector;
   storage;
   listeners = /* @__PURE__ */ new Set();
@@ -1058,7 +1386,9 @@ var Session = class {
     this.collector = new Collector(
       api2,
       (r3, n2) => {
-        this.rows = [{ key: n2, slip: clean(r3) }, ...this.rows].sort((a4, b) => b.key - a4.key).slice(0, keep);
+        const next = [{ key: n2, slip: clean(r3) }, ...this.rows].sort((a4, b) => b.key - a4.key);
+        if (next.length > keep) next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1);
+        this.rows = next;
         this.notify(true);
       },
       (n2) => {
@@ -1077,9 +1407,12 @@ var Session = class {
       this.paused = p3?.paused === true;
       this.hide = p3?.hide === true;
       if (Array.isArray(p3?.rows))
-        for (const wire of p3.rows.slice(0, keep)) {
+        for (const [index, wire] of p3.rows.slice(0, keep).entries()) {
           const slip = unpack(wire);
-          if (slip) this.rows.push({ key: --this.serial, slip });
+          if (!slip) continue;
+          const key = --this.serial;
+          this.rows.push({ key, slip });
+          if (p3.baseline === index && isTimed(slip)) this.baseline = key;
         }
     } catch {
       this.memoryOnly = true;
@@ -1094,6 +1427,7 @@ var Session = class {
             lang: this.lang,
             paused: this.paused,
             hide: this.hide,
+            baseline: this.rows.findIndex((r3) => r3.key === this.baseline),
             rows: this.rows.map((x3) => pack(x3.slip))
           })
         );
@@ -1128,17 +1462,26 @@ var Session = class {
     this.hide = hide;
     this.notify(true);
   }
+  pin(key) {
+    if (key !== null && !this.rows.some((e3) => e3.key === key && isTimed(e3.slip))) return;
+    this.baseline = key;
+    this.notify(true);
+  }
   clear() {
+    this.baseline = null;
     this.rows = [];
     this.collector.reset();
     this.notify(true);
   }
   remove(key) {
+    if (this.baseline === key) this.baseline = null;
     this.rows = this.rows.filter((r3) => r3.key !== key);
     this.notify(true);
   }
   update(key, slip) {
-    this.rows = this.rows.map((x3) => x3.key === key ? { key, slip: clean(slip) } : x3);
+    const row = clean(slip);
+    if (key === this.baseline && !isTimed(row)) this.baseline = null;
+    this.rows = this.rows.map((x3) => x3.key === key ? { key, slip: row } : x3);
     this.notify(true);
   }
   dispose() {
@@ -1295,158 +1638,6 @@ function D2(n2, t3) {
   return "function" == typeof t3 ? t3(n2) : t3;
 }
 
-// src/format.ts
-var tr = (lang) => (en, zh) => lang === "zh" ? zh : en;
-var taskLabels = {
-  t2v: ["Text to video", "文生视频"],
-  i2v: ["Image to video", "图生视频"],
-  flf: ["First and last frames", "首尾帧"],
-  ref: ["Reference to video", "参考生视频"],
-  other: ["Unspecified", "未注明"]
-};
-var inputLabel = (r3, l3) => taskLabels[r3.task][l3 === "zh" ? 1 : 0];
-var originLabel = (r3, l3) => {
-  const t3 = tr(l3);
-  return r3.origin === "file" ? t3("File metadata", "文件信息") : r3.origin === "edited" ? t3("User edited", "手动修订") : t3("Workflow estimate", "工作流推断");
-};
-var setting = (r3, l3) => [
-  size(r3),
-  r3.kind === "video" ? mediaLabel(r3, l3) : "",
-  r3.steps ? r3.steps + tr(l3)(" steps", " 步") : ""
-].filter((x3) => x3 && x3 !== "—").join(" · ") || mediaLabel(r3, l3);
-var shortOutput = (r3, l3) => r3.files > 1 ? r3.files + tr(l3)(" files", " 个文件") : r3.kind === "image" ? tr(l3)("Image", "图片") : mediaLabel(r3, l3);
-var scale = (v3) => v3 < 0.01 ? "<0.01" : Number(v3.toFixed(v3 < 10 ? 2 : 1)).toLocaleString("en-US");
-var timing = (r3, l3) => r3.ms && isTimed(r3) ? duration(r3.ms, l3) : result(r3, l3);
-var clockText = (ms) => {
-  if (!ms) return "—";
-  if (ms < 6e4) return (ms / 1e3).toFixed(ms < 100 || ms > 59994 ? 3 : 2) + "s";
-  const seconds = Math.floor(ms / 1e3), h3 = Math.floor(seconds / 3600);
-  const pad = (n2) => String(n2).padStart(2, "0");
-  return (h3 ? h3 + ":" : "") + (h3 ? pad(Math.floor(seconds / 60) % 60) : pad(Math.floor(seconds / 60))) + ":" + pad(seconds % 60);
-};
-var classification = (r3, l3) => {
-  const t3 = tr(l3);
-  if (r3.status === "cached")
-    return t3(
-      "The output or every recognized sampler was cached. Excluded from timing and sharing.",
-      "输出节点或所有已识别的采样器复用了缓存。这条记录不计时，也不参与分享。"
-    );
-  if (r3.status === "review")
-    return t3(
-      "No clear saved output, incomplete history, or mixed cache. Try a fresh run with one Save node.",
-      "未能确认单一保存结果、历史不完整或部分采样命中缓存。请用一个保存节点重新运行。"
-    );
-  if (r3.status === "cancelled")
-    return t3(
-      "The run was interrupted. Time until interruption is separate from generation time.",
-      "任务被中断。中断前用时不计入成功生成。"
-    );
-  if (r3.status === "oom")
-    return t3(
-      "Memory ran out. The event does not distinguish system memory from VRAM.",
-      "内存不足。仅凭报错类型无法确定是内存还是显存。"
-    );
-  if (r3.status === "failed")
-    return t3(
-      "The job failed. Error text was discarded for privacy.",
-      "执行失败。为保护隐私，未保留错误原文。"
-    );
-  if (r3.status === "exported")
-    return t3(
-      "No known sampler on this branch. Time covers processing and export only.",
-      "在输出分支未识别到采样器。仅记录处理与导出耗时。"
-    );
-  if (r3.files > 1)
-    return t3("Batch timing covers all saved outputs.", "这次计时包含批量保存的全部结果。");
-  if (r3.confirmed) return t3("Output checked by the person who ran it.", "运行者已核对输出。");
-  return t3(
-    "Check the actual output before submitting a video result.",
-    "填写视频实测前，请核对实际输出。"
-  );
-};
-var demoA = clean({
-  ...blank,
-  status: "sampled",
-  kind: "video",
-  device: "4060l",
-  vram: 8,
-  ram: 32,
-  family: "wan",
-  task: "i2v",
-  ms: 268400,
-  width: 832,
-  height: 480,
-  frames: 81,
-  fps: 16,
-  duration: 5.063,
-  steps: 20,
-  cached: 3,
-  samplers: 1,
-  files: 1
-});
-var demoB = clean({ ...demoA, steps: 12, ms: 181350, cached: 4 });
-var linkFor = (rows, lang, demo) => demo ? site + "?lang=" + lang + (rows.length === 2 ? "#compare" : "#demo") : shareURL(rows, lang);
-function delta(rows, l3) {
-  const [a4, b] = rows;
-  const t3 = tr(l3);
-  if (!a4 || !b || !isTimed(a4) || !isTimed(b) || a4.kind !== b.kind || a4.status !== b.status) return "";
-  const diff = b.ms - a4.ms;
-  if (!diff) return t3("Equal elapsed time", "两次用时相同");
-  return t3("B took ", "B ") + (diff < 0 ? t3("", "少用 ") : t3("", "多用 ")) + duration(Math.abs(diff), l3) + t3(diff < 0 ? " less" : " more", "");
-}
-function clipboardText(rows, l3, demo) {
-  const t3 = tr(l3);
-  return [
-    demo ? t3("RenderSlip · Example", "RenderSlip · 示例") : t3("RenderSlip · ComfyUI runs", "RenderSlip · ComfyUI 实测"),
-    ...rows.map(
-      (r3, i3) => [
-        rows.length === 2 ? i3 ? "B" : "A" : "",
-        modelLabel(r3, l3),
-        gpuLabel(r3, l3),
-        setting(r3, l3),
-        result(r3, l3),
-        isTimed(r3) ? duration(r3.ms, l3) : "",
-        originLabel(r3, l3)
-      ].filter(Boolean).join(" / ")
-    ),
-    delta(rows, l3),
-    linkFor(rows, l3, demo)
-  ].filter(Boolean).join("\n");
-}
-function readReceipt(raw) {
-  if (raw.length > 16384) return null;
-  try {
-    const doc = JSON.parse(raw);
-    if (doc?.schema !== "renderslip-capture/v1" || !Array.isArray(doc.runs) || !doc.runs.length || doc.runs.length > 2)
-      return null;
-    const rows = doc.runs.map(clean);
-    return rows.every(canShare) ? rows : null;
-  } catch {
-    return null;
-  }
-}
-function readShared(value) {
-  const raw = value.trim();
-  if (raw.length > 16384) return null;
-  if (raw.startsWith("{")) return readReceipt(raw);
-  if (raw.startsWith("#v1=")) return decodeURL(raw);
-  if (!raw.startsWith(site)) return null;
-  try {
-    const url = new URL(raw);
-    const canonical = new URL(site);
-    if (url.origin !== canonical.origin || url.pathname !== canonical.pathname) return null;
-    return decodeURL(url.hash);
-  } catch {
-    return null;
-  }
-}
-function metricLabel(r3, l3) {
-  const t3 = tr(l3);
-  if (isSample(r3)) return t3("Execution time", "执行用时");
-  if (r3.status === "exported") return t3("Processing time", "处理用时");
-  return t3("Run status", "执行状态");
-}
-
 // site/icon.svg
 var icon_default = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">\n<path d="M3 9a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7a4 4 0 0 0 0 8v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-7a4 4 0 0 0 0-8Z" fill="#ee5625"/>\n<path d="M27 6v28" stroke="#ffdbbd" stroke-width="2" stroke-dasharray="2 4"/>\n<path fill="#fff" d="M13 13.8q0-1.5 1.3-.7L23 19q1.4 1 0 2l-8.7 5.9q-1.3.8-1.3-.7Z"/>\n</svg>\n';
 
@@ -1463,6 +1654,16 @@ function a3(t3, e3, n2, u3, a4, i3) {
 
 // src/icons.tsx
 var paths = {
+  pin: "m15 3 6 6-3 1-4 5v4l-9-9h4l5-4 1-3ZM9 15l-6 6",
+  chart: "M3 19.5h18M6 15.5v-5m6 5v-12m6 12V7",
+  list: "M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1",
+  timer: "M9 2h6m-3 0v3m7 2 1.5-1.5M12 9v4l3 2m5-2a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z",
+  search: "M17 10.3a6.7 6.7 0 1 1-13.4 0 6.7 6.7 0 1 1 13.4 0ZM15.1 15.1l5.3 5.3",
+  sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.3 1.3m11.4 11.4L19 19M5 19l1.3-1.3M18 6l1-1M16.4 12a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 1 1 8.8 0Z",
+  moon: "M20.7 14.3A9 9 0 0 1 9.7 3.4a9 9 0 1 0 11 10.9Z",
+  folder: "M3 7v-2a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18",
+  info: "M12 11v5m0-9v.25M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
+  enter: "M20 5v11H4m5-5-5 5 5 5",
   next: "M9 5l7 7-7 7",
   back: "M20 12H4m7-7-7 7 7 7",
   close: "M5 5l14 14M5 19 19 5",
@@ -1496,9 +1697,9 @@ function Icon({ name, size: size2 = 17 }) {
       viewBox: "0 0 24 24",
       fill: "none",
       stroke: "currentColor",
-      strokeWidth: "1.8",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
+      "stroke-width": "1.8",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
       children: /* @__PURE__ */ a3("path", { d: paths[name] })
     }
@@ -1512,6 +1713,95 @@ function Brand() {
     /* @__PURE__ */ a3(Mark, {}),
     "RenderSlip"
   ] });
+}
+
+// src/analysis.ts
+var conditions = [
+  ["media", ["kind"]],
+  ["model", ["family"]],
+  ["task", ["task"]],
+  ["hardware", ["device", "vram", "ram"]],
+  ["size", ["width", "height"]],
+  ["video", ["duration", "frames", "fps"]],
+  ["sampling", ["steps", "samplers"]],
+  ["cache", ["cached"]],
+  ["evidence", ["origin", "confirmed"]]
+];
+var groupFields = conditions.flatMap(([, fields]) => fields);
+function missingFields(r3) {
+  const fields = [];
+  if (r3.device === "unknown") fields.push("device");
+  if (r3.device === "hidden") fields.push("hidden");
+  if (r3.family === "other") fields.push("model");
+  if (!r3.width || !r3.height) fields.push("size");
+  if (!r3.steps) fields.push("steps");
+  if (r3.kind === "video") {
+    if (!r3.duration) fields.push("length");
+    if (r3.task === "other") fields.push("input");
+  }
+  return fields;
+}
+function candidate(row) {
+  let r3;
+  try {
+    r3 = clean(row);
+  } catch {
+    return "incomplete";
+  }
+  if (!isSample(r3)) return "not-sampled";
+  if (r3.files !== 1) return "multiple-files";
+  if (missingFields(r3).length) return "incomplete";
+  return r3;
+}
+function compareEvidence(first, second) {
+  const a4 = candidate(first);
+  const b = candidate(second);
+  const reasons = [];
+  if (typeof a4 === "string" || typeof b === "string") {
+    if (typeof a4 === "string") reasons.push(a4);
+    if (typeof b === "string" && b !== a4) reasons.push(b);
+    return { comparable: false, deltaMs: null, percent: null, reasons };
+  }
+  for (const [reason, fields] of conditions) {
+    if (fields.some((field) => a4[field] !== b[field])) reasons.push(reason);
+  }
+  if (a4.kind !== b.kind) return { comparable: false, deltaMs: null, percent: null, reasons };
+  const deltaMs = b.ms - a4.ms;
+  return { comparable: !reasons.length, deltaMs, percent: 100 * deltaMs / a4.ms, reasons };
+}
+function analyze(rows) {
+  const buckets = /* @__PURE__ */ new Map();
+  const groups = [];
+  let eligible = 0;
+  let singles = 0;
+  rows.forEach((row, index) => {
+    const r3 = candidate(row);
+    if (typeof r3 === "string") return;
+    eligible++;
+    const key = JSON.stringify(groupFields.map((field) => r3[field]));
+    const bucket = buckets.get(key);
+    if (bucket) {
+      bucket.indices.push(index);
+      bucket.times.push(r3.ms);
+    } else buckets.set(key, { indices: [index], times: [r3.ms] });
+  });
+  for (const { indices, times } of buckets.values()) {
+    const count = times.length;
+    if (count < 2) {
+      singles++;
+      continue;
+    }
+    times.sort((a4, b) => a4 - b);
+    const middle = Math.floor(count / 2);
+    groups.push({
+      indices,
+      count,
+      medianMs: count % 2 ? times[middle] : (times[middle - 1] + times[middle]) / 2,
+      fastestMs: times[0],
+      slowestMs: times[count - 1]
+    });
+  }
+  return { total: rows.length, eligible, excluded: rows.length - eligible, singles, groups };
 }
 
 // node_modules/uqr/dist/index.mjs
@@ -2246,14 +2536,22 @@ function qr(c3, url) {
     for (let x3 = 0; x3 < n2; x3++)
       if (grid[y3][x3]) c3.fillRect(left + x3 * cell, top + y3 * cell, cell, cell);
 }
-function label(c3, r3, x3, width, l3, large) {
+function label(c3, r3, x3, width, l3, large, exact2 = false) {
   const t3 = tr(l3);
   const timed = isTimed(r3);
-  const metric = timed ? clockText(r3.ms) : result(r3, l3);
+  const metric = timed ? exact2 ? r3.ms / 1e3 + "s" : clockText(r3.ms) : result(r3, l3);
   const d3 = r3.ms >= 36e5 ? "HH:MM:SS" : "MM:SS";
-  const info = timed ? metricLabel(r3, l3) + (r3.ms >= 6e4 ? "   /   " + d3 : "") : r3.ms && isFailed(r3) ? t3("Stopped after ", "停止于 ") + duration(r3.ms, l3) : metricLabel(r3, l3);
+  const info = timed ? metricLabel(r3, l3) + (metric.includes(":") ? "   /   " + d3 : "") : r3.ms && isFailed(r3) ? t3("Stopped after ", "停止前用时 ") + duration(r3.ms, l3) : metricLabel(r3, l3);
   text(c3, info, x3, 191, width, 30, fog, 500);
   text(c3, metric, x3 - 4, 366, width, large ? 186 : 142, paper, 700, "left", timed ? -6 : -2);
+}
+function previewPNG(canvas, current) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob && current()) resolve(blob);
+      else reject(Error("Unavailable or outdated preview"));
+    }, "image/png");
+  });
 }
 function paint(canvas, rows, lang, demo = false) {
   const t3 = tr(lang), [a4, b] = rows;
@@ -2287,23 +2585,13 @@ function paint(canvas, rows, lang, demo = false) {
   c3.restore();
   logo(c3);
   const tag = demo ? t3("SAMPLE DATA", "演示数据") : t3("SELF-REPORTED", "用户自报");
-  text(
-    c3,
-    "COMFYUI   /   " + (b ? "A + B" : "01") + "     •     " + tag,
-    1376,
-    82,
-    845,
-    24,
-    b || demo ? "#ffb28d" : fog,
-    600,
-    "right",
-    1.6
-  );
+  text(c3, "COMFYUI     /     " + tag, 1376, 82, 845, 24, demo ? "#ffb28d" : fog, 600, "right", 1.6);
   if (b) {
+    const precise = isTimed(a4) && isTimed(b) && a4.ms !== b.ms && clockText(a4.ms) === clockText(b.ms);
     for (const [i3, r3] of rows.entries()) {
       const x3 = 64 + i3 * 685;
       text(c3, i3 ? "B" : "A", x3, 195, 50, 38, orange, 700);
-      label(c3, r3, x3 + 60, 570, lang, false);
+      label(c3, r3, x3 + 60, 570, lang, false, precise);
     }
     line(c3, 713, 159, 713, 369, "#3e525c");
   } else {
@@ -2314,9 +2602,10 @@ function paint(canvas, rows, lang, demo = false) {
     text(c3, k2, 65, y3, 171, 26, muted, 500);
     text(c3, v3, 262, y3, 790, 38, ink, 650, "left", -0.8);
   };
+  const source = (r3) => isFailed(r3) ? t3("Event log", "事件记录") : originLabel(r3, lang);
   if (b) {
     const diff = delta(rows, lang);
-    text(c3, diff || t3("Run comparison", "两次执行对比"), 64, 504, 980, 45, ink, 700, "left", -1);
+    text(c3, diff || t3("Settings comparison", "参数对比"), 64, 504, 980, 45, ink, 700, "left", -1);
     for (const [i3, r3] of rows.entries()) {
       const y3 = 565 + 108 * i3;
       text(c3, i3 ? "B" : "A", 65, y3 + 16, 58, 36, "#bc4318", 700);
@@ -2332,15 +2621,16 @@ function paint(canvas, rows, lang, demo = false) {
         "left",
         -0.6
       );
-      text(c3, setting(r3, lang) + "   ·   " + originLabel(r3, lang), 130, y3 + 42, 920, 27, muted, 500);
+      const batch = r3.files > 1 ? "   ·   " + r3.files + t3(" files", " 个文件") : "";
+      text(c3, setting(r3, lang) + batch + "   ·   " + source(r3), 130, y3 + 42, 920, 27, muted, 500);
       if (!i3) line(c3, 65, y3 + 64, 1040, y3 + 64, "#deded7");
     }
     text(
       c3,
-      t3(
+      diff ? t3(
         "Raw elapsed times. Settings and cache state may differ.",
         "原始用时对比。两次的设置和缓存状态可能不同。"
-      ),
+      ) : t3("No elapsed time comparison for these runs.", "这两条记录不计算用时差。"),
       65,
       774,
       970,
@@ -2359,14 +2649,15 @@ function paint(canvas, rows, lang, demo = false) {
     line(c3, 65, 715, 1040, 715, "#d8dcd6");
     const footer = [
       result(a4, lang),
-      originLabel(a4, lang),
+      source(a4),
       a4.confirmed ? t3("User checked", "已核对") : a4.files > 1 ? a4.files + t3(" files", " 个文件") : "",
       a4.cached ? a4.cached + t3(" cached nodes", " 个节点命中缓存") : ""
     ].filter(Boolean);
     text(c3, footer.join("    ·    "), 65, 769, 982, 26, muted, 500);
   }
   qr(c3, url);
-  text(c3, t3("Open receipt", "扫码看详情"), 1270, 765, 280, 25, ink, 600, "center");
+  const scan = demo ? t3("Open sample", "扫码看示例") : b ? t3("Open comparison", "扫码看对比") : t3("Open receipt", "扫码看详情");
+  text(c3, scan, 1270, 765, 280, 25, ink, 600, "center");
   for (const x3 of [0, w2]) {
     c3.fillStyle = "#f6f5ef";
     c3.beginPath();
@@ -2374,6 +2665,89 @@ function paint(canvas, rows, lang, demo = false) {
     c3.fill();
   }
   return url;
+}
+function paintRepeats(canvas, rows, lang, hide, demo = false) {
+  const t3 = tr(lang), w2 = 1440, h3 = 810, fold = 456;
+  canvas.width = w2;
+  canvas.height = h3;
+  const ctx = canvas.getContext("2d");
+  const [group] = analyze(rows).groups;
+  if (!ctx || !group || group.count !== rows.length) return false;
+  const c3 = ctx;
+  const r3 = redact(rows[0], hide);
+  const ordered = rows.map((row) => row.ms).reverse();
+  const seconds = (n2) => n2 / 1e3 + t3(" s", " 秒");
+  c3.fillStyle = paper;
+  c3.fillRect(0, 0, w2, h3);
+  c3.fillStyle = ink;
+  c3.fillRect(0, 0, w2, fold);
+  logo(c3);
+  const tag = demo ? t3("SAMPLE DATA", "示例数据") : t3("SELF-REPORTED", "用户自报");
+  text(c3, "COMFYUI     /     " + tag, w2 - 62, 83, 670, 24, "#ffaf84", 700, "right", 1.1);
+  const label2 = t3("Median time", "用时中位数") + "   /   " + ordered.length + t3(" runs", " 次复测");
+  text(c3, label2, 63, 184, 535, 31, fog, 540);
+  text(c3, seconds(group.medianMs), 58, 314, 530, 115, paper, 710, "left", -3);
+  const { fastestMs: lo, slowestMs: hi } = group;
+  const low = seconds(lo), high = seconds(hi);
+  text(c3, low + "   –   " + high, 65, 393, 528, 33, fog, 540);
+  const x0 = 772, x1 = w2 - 82, y0 = 160, y1 = 351;
+  const x3 = (i3) => x0 + i3 * (x1 - x0) / (ordered.length - 1);
+  const y3 = (n2) => hi === lo ? (y0 + y1) / 2 : y1 - (n2 - lo) * (y1 - y0) / (hi - lo);
+  const range = lo === hi ? [lo] : [lo, hi];
+  for (const n2 of range) {
+    text(c3, seconds(n2), x0 - 28, y3(n2) + 9, 126, 25, fog, 500, "right");
+    if (n2 !== group.medianMs) line(c3, x0 - 6, y3(n2), x1 + 6, y3(n2), "#38505b");
+  }
+  line(c3, x0 - 6, y3(group.medianMs), x1 + 6, y3(group.medianMs), "#b1c8cd", true);
+  c3.lineWidth = 5;
+  c3.strokeStyle = orange;
+  c3.lineJoin = "round";
+  c3.beginPath();
+  ordered.forEach((n2, i3) => i3 ? c3.lineTo(x3(i3), y3(n2)) : c3.moveTo(x3(i3), y3(n2)));
+  c3.stroke();
+  for (const [i3, n2] of ordered.entries()) {
+    c3.beginPath();
+    c3.arc(x3(i3), y3(n2), ordered.length > 18 ? 5 : 9, 0, Math.PI * 2);
+    c3.fillStyle = i3 === ordered.length - 1 ? orange : ink;
+    c3.fill();
+    c3.lineWidth = ordered.length > 18 ? 3 : 4;
+    c3.strokeStyle = i3 === ordered.length - 1 ? paper : orange;
+    c3.stroke();
+  }
+  text(c3, t3("First", "最早"), x0 - 6, 410, 160, 24, fog, 550);
+  text(c3, t3("Latest", "最新"), x1 + 6, 410, 160, 24, fog, 550, "right");
+  line(c3, 986, 401, 1040, 401, "#b1c8cd", true);
+  text(c3, t3("Median", "中位数"), 1053, 410, 142, 24, fog, 550);
+  const fields = [
+    [
+      t3("Model", "模型"),
+      [modelLabel(r3, lang), r3.kind === "video" ? inputLabel(r3, lang) : t3("Image", "图片")].join(
+        "   /   "
+      )
+    ],
+    [t3("Device", "设备"), gpuLabel(r3, lang)],
+    [t3("Settings", "参数"), setting(r3, lang)]
+  ];
+  for (const [i3, [key, val]] of fields.entries()) {
+    text(c3, key, 66, 538 + i3 * 70, 175, 28, muted, 520);
+    text(c3, val, 258, 540 + i3 * 70, 1115, 39, ink, 660, "left", -0.65);
+  }
+  line(c3, 65, 718, 1375, 718, "#d8dcd6");
+  const source = [
+    originLabel(r3, lang),
+    r3.confirmed ? t3("User checked", "已核对") : "",
+    r3.cached + t3(r3.cached === 1 ? " cache hit" : " cache hits", " 个缓存节点"),
+    t3("Queue excluded", "不含排队")
+  ].filter(Boolean).join("    ·    ");
+  text(c3, source, 65, 770, 934, 26, muted, 510);
+  text(c3, t3("Repeat runs", "同条件复测"), 1375, 770, 340, 28, "#a4380e", 650, "right");
+  for (const x4 of [0, w2]) {
+    c3.fillStyle = "#f3f4ef";
+    c3.beginPath();
+    c3.arc(x4, fold, 19, 0, Math.PI * 2);
+    c3.fill();
+  }
+  return true;
 }
 
 // src/Ticket.tsx
@@ -2406,7 +2780,11 @@ function detailRows(r3, l3) {
     [t3("Until stopped", "停止前用时"), isFailed(r3) && r3.ms ? duration(r3.ms, l3) : "—"]
   ];
 }
-function DataTable({ rows, lang }) {
+function DataTable({
+  rows,
+  lang,
+  diffOnly = false
+}) {
   const t3 = tr(lang);
   const a4 = detailRows(rows[0], lang);
   const b = rows[1] ? detailRows(rows[1], lang) : null;
@@ -2421,6 +2799,7 @@ function DataTable({ rows, lang }) {
     /* @__PURE__ */ a3("tbody", { children: order.map((i3) => {
       const [k2, v3] = a4[i3];
       const other = b?.[i3][1];
+      if (diffOnly && b && v3 === other) return null;
       if (v3 === "—" && (!other || other === "—")) return null;
       return /* @__PURE__ */ a3("tr", { class: b && v3 !== other ? "diff" : "", children: [
         /* @__PURE__ */ a3("th", { scope: "row", children: k2 }),
@@ -2497,10 +2876,33 @@ function Ticket({ row: r3, lang: l3, demo = false }) {
     ] })
   ] });
 }
+function reasonText(items, l3) {
+  const t3 = tr(l3);
+  const labels = {
+    "not-sampled": t3("No successful sampling pair", "两条不都是成功采样"),
+    "multiple-files": t3("Batch output", "批量输出"),
+    incomplete: t3("Missing or hidden fields", "部分条件缺失或已隐藏"),
+    media: t3("Output type", "输出类型"),
+    model: t3("Model", "模型系列"),
+    task: t3("Input type", "输入方式"),
+    hardware: t3("Hardware", "硬件"),
+    size: t3("Dimensions", "画面尺寸"),
+    video: t3("Video length or rate", "视频规格"),
+    sampling: t3("Sampling settings", "采样参数"),
+    cache: t3("Cache count", "缓存数"),
+    evidence: t3("Source or review", "来源或核对状态")
+  };
+  return items.map((x3) => labels[x3]).join(l3 === "zh" ? "、" : ", ");
+}
 function Comparison({ rows, lang: l3 }) {
   const t3 = tr(l3);
   const diff = delta(rows, l3);
   const max = Math.max(...rows.map((r3) => r3.ms));
+  const { comparable, reasons, percent } = compareEvidence(rows[0], rows[1]);
+  const a4 = detailRows(rows[0], l3);
+  const n2 = detailRows(rows[1], l3).filter(([, value], i3) => a4[i3][1] !== value).length;
+  const [only, showOnly] = s2(true);
+  const change = percent === null || !percent ? "" : Math.abs(percent) < 0.1 ? "< 0.1%" : (percent > 0 ? "+" : "−") + Math.abs(percent).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
   return /* @__PURE__ */ a3("div", { class: "comp", children: [
     /* @__PURE__ */ a3("div", { class: "bars", children: rows.map((r3, i3) => /* @__PURE__ */ a3("div", { children: [
       /* @__PURE__ */ a3("div", { children: [
@@ -2510,15 +2912,38 @@ function Comparison({ rows, lang: l3 }) {
       ] }),
       diff && /* @__PURE__ */ a3("span", { class: "bar", children: /* @__PURE__ */ a3("span", { style: { width: r3.ms / max * 100 + "%" } }) })
     ] }, i3)) }),
-    diff && /* @__PURE__ */ a3("strong", { class: "delta", children: diff }),
-    /* @__PURE__ */ a3("p", { class: "hint", children: diff ? t3(
-      "Raw times only. Different settings, hardware and cache can affect the result.",
-      "参数、硬件和缓存都会影响用时。"
-    ) : t3(
-      "Different job types or unsuccessful runs. Timing comparison is off.",
-      "任务类型不同或有未完成的任务，不计算用时差。"
-    ) }),
-    /* @__PURE__ */ a3(DataTable, { rows, lang: l3 })
+    diff && /* @__PURE__ */ a3("div", { class: "delta-line", children: [
+      /* @__PURE__ */ a3("strong", { class: "delta", children: diff }),
+      change && /* @__PURE__ */ a3("span", { class: "percent", title: t3("Elapsed time relative to A", "用时相对 A 的变化"), children: change })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "judgement" + (comparable ? " match" : ""), children: [
+      /* @__PURE__ */ a3(Icon, { name: comparable ? "check" : "info", size: 16 }),
+      /* @__PURE__ */ a3("span", { children: comparable ? t3(
+        "Recorded settings match. This does not establish identical workflows.",
+        "已记录的条件一致，仍无法确认工作流完全相同。"
+      ) : !diff ? t3(
+        "Timing comparison is off. Verify the output type, file count and run status.",
+        "输出类型、文件数或运行状态不适合直接计算用时差。"
+      ) : t3(
+        "Raw time only. Check these conditions before interpreting the gap. ",
+        "仅比较实际用时，判断原因前请核对"
+      ) + reasonText(reasons, l3) + (l3 === "zh" ? "。" : "") })
+    ] }),
+    n2 > 0 ? /* @__PURE__ */ a3("div", { class: "compare-controls", children: [
+      /* @__PURE__ */ a3("strong", { children: l3 === "zh" ? n2 + " 项不同" : n2 + (n2 === 1 ? " difference" : " differences") }),
+      /* @__PURE__ */ a3("label", { class: "choice", children: [
+        /* @__PURE__ */ a3(
+          "input",
+          {
+            type: "checkbox",
+            checked: only,
+            onChange: (e3) => showOnly(e3.currentTarget.checked)
+          }
+        ),
+        t3("Changes only", "只看差异")
+      ] })
+    ] }) : /* @__PURE__ */ a3("p", { class: "hint", children: t3("All displayed fields match.", "两条记录显示的字段相同。") }),
+    /* @__PURE__ */ a3(DataTable, { rows, lang: l3, diffOnly: only && n2 > 0 })
   ] });
 }
 function Evidence({ row, lang, demo = false }) {
@@ -2539,17 +2964,928 @@ function Evidence({ row, lang, demo = false }) {
   ] });
 }
 
+// src/repeatText.ts
+function repeatMarkdown(rows, l3, hide) {
+  const { groups } = analyze(rows);
+  const group = groups[0];
+  if (groups.length !== 1 || group.count !== rows.length) return null;
+  const t3 = tr(l3);
+  const r3 = redact(rows[0], hide);
+  const unit = t3(" s", " 秒");
+  const output = [
+    size(r3),
+    mediaLabel(r3, l3),
+    r3.kind === "video" && r3.frames && r3.frames + t3(" frames", " 帧"),
+    r3.kind === "video" && r3.fps && r3.fps + t3(" fps", " 帧/秒")
+  ].filter(Boolean).join(" · ");
+  const fields = [
+    [t3("Model", "模型"), modelLabel(r3, l3) + (r3.task === "other" ? "" : " · " + inputLabel(r3, l3))],
+    [t3("Output", "输出"), output],
+    [
+      t3("Device", "设备"),
+      gpuLabel(r3, l3) + (r3.ram ? t3(" · System RAM ", " · 系统内存 ") + r3.ram + " GB" : "")
+    ],
+    [t3("Steps", "采样步数"), r3.steps],
+    [t3("Samplers", "采样器数"), r3.samplers],
+    [t3("Cache hits", "缓存节点数"), r3.cached],
+    [
+      t3("Source", "参数来源"),
+      originLabel(r3, l3) + (r3.confirmed ? t3(" · Checked", " · 已核对") : t3(" · Unchecked", " · 未核对"))
+    ],
+    [t3("Samples", "样本数"), group.count],
+    [t3("Median", "用时中位数"), group.medianMs / 1e3 + unit],
+    [t3("Range", "用时范围"), group.fastestMs / 1e3 + "–" + group.slowestMs / 1e3 + unit]
+  ];
+  const times = group.indices.map((i3) => rows[i3].ms / 1e3).reverse();
+  return [
+    t3(
+      "**RenderSlip · ComfyUI repeat runs** · Self-reported",
+      "**RenderSlip · ComfyUI 复测** · 用户自报"
+    ),
+    "",
+    t3("| Field | Value |", "| 字段 | 数值 |"),
+    "| --- | --- |",
+    ...fields.map(([key, value]) => "| " + key + " | " + value + " |"),
+    "",
+    t3("**Elapsed seconds, oldest first** ", "**原始用时（秒，从早到晚）** ") + times.join(" · "),
+    "",
+    t3(
+      "Times exclude queueing. Recorded settings match, but workflows and cached nodes may differ.",
+      "用时不含排队。记录的条件一致，实际工作流和命中缓存的节点仍可能不同。"
+    )
+  ].join("\n");
+}
+
+// src/shareText.ts
+function markdown(input, lang, demo = false) {
+  if (!input.length || input.length > 2) throw Error("Expected one or two receipts");
+  const rows = input.map(clean);
+  if (!rows.every(canShare)) throw Error("Nothing to share");
+  const t3 = tr(lang);
+  const pair = rows.length === 2;
+  const label2 = demo ? t3("Sample data", "示例数据") : t3("Self-reported", "用户自报");
+  const field = t3("Field", "字段");
+  const lines = [
+    "**RenderSlip · ComfyUI** · " + label2,
+    "",
+    pair ? "| " + field + " | A | B |" : "| " + field + " | " + t3("Value", "数值") + " |",
+    pair ? "| --- | --- | --- |" : "| --- | --- |"
+  ];
+  const add = (name, value) => {
+    const cells = rows.map(value);
+    if (cells.some(Boolean))
+      lines.push("| " + [name, ...cells.map((s3) => s3 || "—")].join(" | ") + " |");
+  };
+  const seconds = (r3) => r3.ms / 1e3 + t3(" s", " 秒");
+  add(t3("Status", "状态"), (r3) => result(r3, lang));
+  add(t3("Elapsed", "执行用时"), (r3) => isTimed(r3) ? seconds(r3) : "");
+  add(t3("Until stopped", "停止前用时"), (r3) => isFailed(r3) && r3.ms ? seconds(r3) : "");
+  add(
+    t3("Model", "模型"),
+    (r3) => [modelLabel(r3, lang), r3.task !== "other" && inputLabel(r3, lang)].filter(Boolean).join(" · ")
+  );
+  add(t3("Device", "设备"), (r3) => gpuLabel(r3, lang));
+  add(t3("Settings", "参数"), (r3) => setting(r3, lang));
+  if (rows.some((r3) => r3.files > 1)) add(t3("Saved files", "保存文件数"), (r3) => String(r3.files));
+  add(t3("Cache hits", "缓存节点数"), (r3) => String(r3.cached));
+  add(
+    t3("Output", "输出依据"),
+    (r3) => isTimed(r3) ? originLabel(r3, lang) + (r3.confirmed ? t3(" · Checked", " · 已核对") : "") : ""
+  );
+  const difference = delta(rows, lang);
+  if (difference)
+    lines.push("", difference + t3(". Settings and cache may differ.", "。设置和缓存状态可能不同。"));
+  const action = demo ? t3("Open sample", "查看示例") : pair ? t3("Open comparison", "查看对比") : t3("Open receipt", "查看票根");
+  lines.push("", "[" + action + "](" + linkFor(rows, lang, demo) + ")");
+  return lines.join("\n");
+}
+
+// src/Share.tsx
+function save(blob, name) {
+  const a4 = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a4.href = url;
+  a4.download = name;
+  try {
+    document.body.append(a4);
+    a4.click();
+  } finally {
+    a4.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3e4);
+  }
+}
+function external(url) {
+  return {
+    href: url,
+    target: "_blank",
+    rel: "noreferrer noopener",
+    referrerPolicy: "no-referrer"
+  };
+}
+function Card({
+  rows,
+  lang,
+  demo,
+  canvasRef
+}) {
+  const t3 = tr(lang);
+  d2(() => {
+    if (canvasRef.current) paint(canvasRef.current, rows, lang, demo);
+  }, [canvasRef, rows, lang, demo]);
+  return /* @__PURE__ */ a3(
+    "canvas",
+    {
+      class: "print",
+      width: "1440",
+      height: "810",
+      role: "img",
+      "aria-label": t3(
+        "Run receipt with QR code. Details are listed below.",
+        "带二维码的执行票根，下方列出详细数据。"
+      ),
+      ref: canvasRef
+    }
+  );
+}
+function Share({
+  input,
+  lang: l3,
+  demo = false,
+  hide = false,
+  onHide,
+  site: site2 = false,
+  children
+}) {
+  const t3 = tr(l3);
+  const [feedback, setFeedback] = s2(null);
+  const request = _2(0);
+  const canvasRef = _2(null);
+  const rows = A2(
+    () => input.map((r3) => redact(r3, hide && !demo)),
+    [input[0], input[1], demo, hide]
+  );
+  const row = rows[0];
+  const link = linkFor(rows, l3, demo);
+  const appURL = !demo && rows.length === 1 ? platformURL(row, l3) : null;
+  const name = demo ? "renderslip-demo" : rows.length === 2 ? "renderslip-compare" : "renderslip-run";
+  const begin = () => {
+    const id = ++request.current;
+    setFeedback(null);
+    return () => request.current === id;
+  };
+  d2(() => {
+    setFeedback(null);
+    return () => {
+      request.current++;
+    };
+  }, [link]);
+  y2(() => {
+    if (feedback && !feedback.manual) {
+      const timer = setTimeout(
+        () => setFeedback((active) => active === feedback ? null : active),
+        4500
+      );
+      return () => clearTimeout(timer);
+    }
+  }, [feedback]);
+  const copy = async (value) => {
+    const current = begin();
+    try {
+      await navigator.clipboard.writeText(value);
+      if (current()) setFeedback({ message: t3("Copied to clipboard", "已复制到剪贴板") });
+    } catch {
+      if (current())
+        setFeedback({
+          message: t3("Select and copy the text below.", "请选中下方文字复制。"),
+          manual: value
+        });
+    }
+  };
+  const image = async (copyToClipboard) => {
+    const current = begin();
+    const canvas = canvasRef.current;
+    try {
+      if (!canvas) throw Error("No preview");
+      const png = previewPNG(canvas, current);
+      if (copyToClipboard) {
+        void png.catch(() => {
+        });
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+        if (current()) setFeedback({ message: t3("Image copied", "图片已复制") });
+      } else {
+        const blob = await png;
+        if (current()) save(blob, name + ".png");
+      }
+    } catch {
+      if (current())
+        setFeedback({
+          message: copyToClipboard ? t3(
+            "Image copy unavailable. Choose Save PNG instead.",
+            "无法复制图片，请点「保存图片」。"
+          ) : t3("Could not save the image. Try Copy link.", "图片保存失败，请试试复制链接。")
+        });
+    }
+  };
+  const downloadJSON = (platform) => {
+    begin();
+    const body = platform ? JSON.stringify(toPlatform(row), null, 2) : receiptJSON(rows);
+    try {
+      save(
+        new Blob([body], { type: "application/json" }),
+        (platform ? "renderslip-v1" : name) + ".json"
+      );
+    } catch {
+      setFeedback({
+        message: t3("Download unavailable. Copy the JSON below.", "暂时无法下载，请复制下方 JSON。"),
+        manual: body
+      });
+    }
+  };
+  const nativeShare = async () => {
+    const current = begin();
+    try {
+      await navigator.share({ title: "RenderSlip", url: link });
+    } catch (err) {
+      if (current() && !(err instanceof Error && err.name === "AbortError"))
+        setFeedback({
+          message: t3("Sharing unavailable. Try Copy link.", "系统分享不可用，请试试复制链接。")
+        });
+    }
+  };
+  const hasDevice = input.some((r3) => r3.device !== "hidden");
+  return /* @__PURE__ */ a3("section", { class: "share", children: [
+    /* @__PURE__ */ a3("div", { class: "card-preview", children: [
+      /* @__PURE__ */ a3(Card, { rows, lang: l3, demo, canvasRef }),
+      site2 && /* @__PURE__ */ a3("div", { class: "mobile-detail", children: rows.map((item, i3) => /* @__PURE__ */ a3("div", { children: [
+        /* @__PURE__ */ a3("div", { children: [
+          /* @__PURE__ */ a3("strong", { children: [
+            rows.length === 2 ? i3 ? "B · " : "A · " : "",
+            modelLabel(item, l3)
+          ] }),
+          /* @__PURE__ */ a3("b", { children: timing(item, l3) })
+        ] }),
+        /* @__PURE__ */ a3("span", { children: gpuLabel(item, l3) }),
+        /* @__PURE__ */ a3("span", { children: setting(item, l3) })
+      ] }, i3)) })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "share-tools", children: [
+      site2 && /* @__PURE__ */ a3("h2", { children: t3("Save or share", "保存与分享") }),
+      !demo && onHide && hasDevice && /* @__PURE__ */ a3("label", { class: "choice", children: [
+        /* @__PURE__ */ a3(
+          "input",
+          {
+            type: "checkbox",
+            checked: hide,
+            onChange: (e3) => {
+              begin();
+              onHide(e3.currentTarget.checked);
+            }
+          }
+        ),
+        t3("Hide device and memory", "隐藏设备和内存")
+      ] }),
+      !site2 && /* @__PURE__ */ a3("p", { class: "hint", children: demo ? t3("Example data. The QR code opens this demo.", "仅为演示，扫码也会打开示例。") : t3(
+        "The QR code and link include all fields below. They contain no prompt, file name, seed or media.",
+        "二维码和链接包含下方全部字段，无提示词、文件名、种子或媒体。"
+      ) }),
+      /* @__PURE__ */ a3("div", { class: "actions share-main", children: [
+        /* @__PURE__ */ a3("button", { class: "primary", onClick: () => copy(link), children: [
+          /* @__PURE__ */ a3(Icon, { name: "link" }),
+          t3("Copy link", "复制链接")
+        ] }),
+        /* @__PURE__ */ a3("button", { onClick: () => image(false), children: [
+          /* @__PURE__ */ a3(Icon, { name: "download" }),
+          t3("Save PNG", "保存图片")
+        ] }),
+        /* @__PURE__ */ a3("button", { class: "soft", onClick: () => image(true), children: [
+          /* @__PURE__ */ a3(Icon, { name: "image" }),
+          t3("Copy image", "复制图片")
+        ] }),
+        /* @__PURE__ */ a3(
+          "button",
+          {
+            class: "soft",
+            "aria-label": t3("Copy Markdown", "复制 Markdown"),
+            title: t3("Copy Markdown", "复制 Markdown"),
+            onClick: () => copy(markdown(rows, l3, demo)),
+            children: [
+              /* @__PURE__ */ a3(Icon, { name: "copy" }),
+              "Markdown"
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ a3("details", { class: "share-more", children: [
+        /* @__PURE__ */ a3("summary", { children: t3("More formats", "更多格式") }),
+        /* @__PURE__ */ a3("div", { class: "actions", children: [
+          /* @__PURE__ */ a3("button", { class: "soft", onClick: () => copy(clipboardText(rows, l3, demo)), children: [
+            /* @__PURE__ */ a3(Icon, { name: "copy" }),
+            t3("Copy text", "复制文案")
+          ] }),
+          !demo && /* @__PURE__ */ a3("button", { class: "soft", onClick: () => downloadJSON(false), children: [
+            /* @__PURE__ */ a3(Icon, { name: "code" }),
+            "JSON"
+          ] }),
+          typeof navigator.share === "function" && /* @__PURE__ */ a3("button", { class: "soft", onClick: nativeShare, children: [
+            /* @__PURE__ */ a3(Icon, { name: "export" }),
+            t3("Share…", "系统分享")
+          ] })
+        ] }),
+        appURL && /* @__PURE__ */ a3("button", { class: "soft offline", onClick: () => downloadJSON(true), children: [
+          /* @__PURE__ */ a3(Icon, { name: "download", size: 15 }),
+          t3("Offline app JSON", "离线版专用 JSON")
+        ] })
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "announce", role: "status", "aria-atomic": "true", children: feedback?.message }),
+      feedback?.manual && /* @__PURE__ */ a3(
+        "textarea",
+        {
+          class: "manual",
+          "aria-label": t3("Copy manually", "手动复制"),
+          readOnly: true,
+          spellcheck: false,
+          value: feedback.manual,
+          onFocus: (e3) => e3.currentTarget.select()
+        }
+      ),
+      appURL && /* @__PURE__ */ a3("a", { class: "link-button", ...external(appURL), children: [
+        t3("Open in RenderSlip", "在 RenderSlip 中打开"),
+        /* @__PURE__ */ a3(Icon, { name: "external", size: 15 })
+      ] }),
+      !appURL && !demo && !site2 && rows.length === 1 && isSample(row) && row.kind === "video" && /* @__PURE__ */ a3("p", { class: "hint", children: row.family === "wan" || row.family === "wan21" ? t3(
+        "For Wan, the main app supports 2.2. Check the model version before transferring.",
+        "主站的 Wan 系列仅支持 2.2。请先核对模型版本，当前票根可独立分享。"
+      ) : row.confirmed ? t3(
+        "The main app needs a supported device, model, video size and duration. This receipt still works on its own.",
+        "主站需要支持的设备和模型、完整的画面尺寸和时长。此票根可独立分享。"
+      ) : t3(
+        "Check the output first to transfer a supported run to RenderSlip.",
+        "核对输出后，符合条件的记录可带入 RenderSlip 主站。"
+      ) }),
+      children,
+      !site2 && /* @__PURE__ */ a3($, { children: [
+        /* @__PURE__ */ a3("details", { open: true, children: [
+          /* @__PURE__ */ a3("summary", { children: t3("Included fields", "分享内容") }),
+          /* @__PURE__ */ a3(DataTable, { rows, lang: l3 })
+        ] }),
+        /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+          "Anyone with the link can read these values. No automatic posting.",
+          "拿到链接的人均可读取这些数值。不会自动投稿。"
+        ) })
+      ] })
+    ] })
+  ] });
+}
+
+// src/GroupShare.tsx
+function ShareGroup(props) {
+  const [open, setOpen] = s2(false);
+  return /* @__PURE__ */ a3("details", { class: "group-copy", onToggle: (e3) => setOpen(e3.currentTarget.open), children: [
+    /* @__PURE__ */ a3("summary", { children: tr(props.lang)("Share group", "分享复测报告") }),
+    open && /* @__PURE__ */ a3(GroupPreview, { ...props })
+  ] });
+}
+function GroupPreview({ members, lang: l3, hide, demo = false }) {
+  const t3 = tr(l3);
+  const [hidden, mask] = s2(hide);
+  const rows = members.map((e3) => e3.slip);
+  const report = repeatMarkdown(rows, l3, hidden);
+  const [notice, display] = s2("");
+  const canvas = _2(null);
+  const active = _2(0);
+  const [available, ready] = s2(false);
+  d2(() => {
+    display("");
+    ready(!!canvas.current && !!report && paintRepeats(canvas.current, rows, l3, hidden, demo));
+    return () => {
+      active.current++;
+    };
+  }, [report, hidden, demo, l3]);
+  const perform = async (action) => {
+    if (!report || !canvas.current) return;
+    const request = ++active.current;
+    const current = () => active.current === request;
+    display("");
+    try {
+      if (action === "png") {
+        const blob = await previewPNG(canvas.current, current);
+        if (current()) save(blob, demo ? "renderslip-repeats-sample.png" : "renderslip-repeats.png");
+      } else if (!demo) {
+        await navigator.clipboard.writeText(report);
+        if (current()) display(t3("Report copied", "已复制报告"));
+      }
+    } catch {
+      if (current())
+        display(
+          action === "png" ? t3("Could not save the image.", "图片保存失败。") : t3("Select and copy the text below.", "请选中下方文字手动复制。")
+        );
+    }
+  };
+  if (!report) return null;
+  return /* @__PURE__ */ a3("div", { class: "group-preview", children: [
+    !demo && /* @__PURE__ */ a3("label", { class: "choice", children: [
+      /* @__PURE__ */ a3("input", { type: "checkbox", checked: hidden, onChange: (e3) => mask(e3.currentTarget.checked) }),
+      t3("Hide device and memory", "隐藏设备和内存")
+    ] }),
+    /* @__PURE__ */ a3(
+      "canvas",
+      {
+        class: "print",
+        width: "1440",
+        height: "810",
+        role: "img",
+        "aria-label": demo ? t3("Illustrative repeat card", "复测示例图") : t3("Repeat card for the group above", "上方复测组的分享图片"),
+        ref: canvas
+      }
+    ),
+    /* @__PURE__ */ a3("div", { class: "actions", children: [
+      /* @__PURE__ */ a3("button", { disabled: !available, class: demo ? "" : "primary", onClick: () => perform("png"), children: [
+        /* @__PURE__ */ a3(Icon, { name: "download", size: 16 }),
+        demo ? t3("Save sample PNG", "保存示例图") : t3("Save PNG", "保存图片")
+      ] }),
+      !demo && /* @__PURE__ */ a3(
+        "button",
+        {
+          onClick: () => perform("text"),
+          "aria-label": t3("Copy group report", "复制复测报告"),
+          title: t3("Copy group report", "复制复测报告"),
+          children: [
+            /* @__PURE__ */ a3(Icon, { name: "copy", size: 16 }),
+            t3("Copy group report", "复制复测报告")
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "announce", role: "status", children: notice }),
+    !demo && /* @__PURE__ */ a3("label", { class: "group-markdown", children: [
+      "Markdown",
+      /* @__PURE__ */ a3(
+        "textarea",
+        {
+          class: "manual",
+          "aria-label": t3("Group Markdown", "本组 Markdown"),
+          readOnly: true,
+          spellcheck: false,
+          value: report,
+          onFocus: (e3) => e3.currentTarget.select()
+        }
+      )
+    ] })
+  ] });
+}
+
+// src/History.tsx
+function RunList({ rows, lang: l3, current, pinned, onSelect }) {
+  const t3 = tr(l3);
+  return /* @__PURE__ */ a3("ul", { class: "runlist", children: rows.map((e3) => {
+    const r3 = e3.slip, pin = e3.key === pinned;
+    const extra = isSample(r3) ? r3.confirmed ? t3("Checked", "已核对") : "" : isTimed(r3) ? t3("Export", "仅处理") : "";
+    return /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3(
+      "button",
+      {
+        type: "button",
+        "aria-current": e3.key === current ? "true" : void 0,
+        onClick: () => onSelect(e3),
+        children: [
+          /* @__PURE__ */ a3("span", { class: "r-status " + r3.status, "aria-hidden": "true" }),
+          /* @__PURE__ */ a3("span", { children: [
+            /* @__PURE__ */ a3("span", { class: "r-line", children: [
+              /* @__PURE__ */ a3("b", { children: modelLabel(r3, l3) }),
+              /* @__PURE__ */ a3("strong", { children: timeText(r3, l3) })
+            ] }),
+            /* @__PURE__ */ a3("span", { class: "r-detail", children: [setting(r3, l3), extra].filter(Boolean).join(" · ") }),
+            pin && /* @__PURE__ */ a3("span", { class: "pin-tag", children: [
+              /* @__PURE__ */ a3(Icon, { name: "pin", size: 13 }),
+              t3("Baseline A", "基准 A")
+            ] })
+          ] }),
+          /* @__PURE__ */ a3(Icon, { name: "next", size: 14 })
+        ]
+      }
+    ) }, e3.key);
+  }) });
+}
+function History({
+  rows,
+  lang: l3,
+  query,
+  change,
+  onExport,
+  ...list2
+}) {
+  const t3 = tr(l3);
+  const shown = filterRows(rows, query);
+  const filters = [
+    ["all", t3("All runs", "全部记录")],
+    ["sampled", t3("Sampling runs", "含采样")],
+    ["checked", t3("Checked runs", "已核对")],
+    ["video", t3("Video", "视频")],
+    ["image", t3("Image", "图片")],
+    ["exported", t3("Media export", "仅处理")],
+    ["cached", t3("Cache hits", "复用缓存")],
+    ["review", t3("Needs review", "待核对")],
+    ["stopped", t3("Failed or stopped", "异常和中断")]
+  ];
+  return /* @__PURE__ */ a3("section", { class: "journal", children: [
+    /* @__PURE__ */ a3("div", { class: "filters", children: [
+      /* @__PURE__ */ a3("label", { class: "find", children: [
+        /* @__PURE__ */ a3(Icon, { name: "search", size: 16 }),
+        /* @__PURE__ */ a3(
+          "input",
+          {
+            type: "search",
+            value: query.text,
+            maxLength: 96,
+            autoComplete: "off",
+            spellcheck: false,
+            placeholder: t3("Model, GPU or size", "搜索模型、设备或尺寸"),
+            "aria-label": t3("Search runs", "搜索记录"),
+            onInput: (e3) => change({ ...query, text: e3.currentTarget.value }),
+            onKeyDown: (e3) => {
+              if (e3.key === "Escape" && query.text) {
+                e3.stopPropagation();
+                e3.preventDefault();
+                change({ ...query, text: "" });
+              }
+            }
+          }
+        )
+      ] }),
+      /* @__PURE__ */ a3(
+        "select",
+        {
+          "aria-label": t3("Filter runs", "筛选记录"),
+          value: query.filter,
+          onChange: (e3) => change({ ...query, filter: e3.currentTarget.value }),
+          children: filters.map(([v3, name]) => /* @__PURE__ */ a3("option", { value: v3, children: name }, v3))
+        }
+      ),
+      /* @__PURE__ */ a3(
+        "select",
+        {
+          "aria-label": t3("Sort runs", "记录排序"),
+          value: query.sort,
+          onChange: (e3) => change({ ...query, sort: e3.currentTarget.value }),
+          children: [
+            /* @__PURE__ */ a3("option", { value: "recent", children: t3("Latest first", "最新优先") }),
+            /* @__PURE__ */ a3("option", { value: "oldest", children: t3("Oldest first", "最早优先") }),
+            /* @__PURE__ */ a3("option", { value: "fastest", children: t3("Fast samples first", "采样用时升序") })
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "list-legend", children: [
+      /* @__PURE__ */ a3("span", { role: "status", children: l3 === "zh" ? "显示 " + shown.length + " / " + rows.length + " 条" : shown.length + " of " + rows.length + " runs" }),
+      (query.text || query.filter !== "all" || query.sort !== "recent") && /* @__PURE__ */ a3("button", { class: "mini", onClick: () => change(emptyQuery), children: t3("Reset", "重置") }),
+      onExport && /* @__PURE__ */ a3(
+        "button",
+        {
+          class: "mini",
+          disabled: !shown.length,
+          onClick: () => onExport(alignedWindow(rows, query)),
+          children: [
+            /* @__PURE__ */ a3(Icon, { name: "download", size: 14 }),
+            t3("Export", "导出")
+          ]
+        }
+      )
+    ] }),
+    shown.length ? /* @__PURE__ */ a3(RunList, { lang: l3, rows: shown, ...list2 }) : /* @__PURE__ */ a3("p", { class: "hint empty-message", children: rows.length ? t3(
+      "No matching runs. Clear your search or change the filter.",
+      "没有匹配记录，请清除搜索或更换筛选条件。"
+    ) : t3("Saved results will appear here.", "执行结束后，记录会出现在这里。") })
+  ] });
+}
+function exact(ms, l3) {
+  return String(Number((ms / 1e3).toFixed(4))) + tr(l3)(" s", " 秒");
+}
+function Plot({ rows, group, lang: l3 }) {
+  const t3 = tr(l3);
+  const ordered = group.indices.slice().reverse().map((i3) => rows[i3].slip.ms);
+  const [current, select] = s2(null);
+  const last = ordered.length - 1;
+  const active = current === null ? last : Math.min(current, last);
+  const low = group.fastestMs, high = group.slowestMs;
+  const x3 = (i3) => 10 + 240 * i3 / last;
+  const y3 = (n2) => high === low ? 41 : 73 - 64 * (n2 - low) / (high - low);
+  const path = ordered.map((n2, i3) => (i3 ? "L" : "M") + x3(i3) + "," + y3(n2)).join(" ");
+  const mid = y3(group.medianMs);
+  const label2 = (l3 === "zh" ? "第 " + (active + 1) + " / " + ordered.length + " 次" : "Run " + (active + 1) + " of " + ordered.length) + " · " + exact(ordered[active], l3);
+  return /* @__PURE__ */ a3("figure", { class: "trend", children: [
+    /* @__PURE__ */ a3("figcaption", { children: [
+      /* @__PURE__ */ a3("strong", { children: label2 }),
+      /* @__PURE__ */ a3("span", { children: t3("Median", "中位数") })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "graph-area", children: [
+      /* @__PURE__ */ a3("div", { class: "graph-labels" + (low === high ? " flat" : ""), children: [
+        /* @__PURE__ */ a3("span", { children: exact(high, l3) }),
+        low !== high && /* @__PURE__ */ a3("span", { children: exact(low, l3) })
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "trace", children: [
+        /* @__PURE__ */ a3(
+          "svg",
+          {
+            viewBox: "0 0 260 82",
+            preserveAspectRatio: "none",
+            role: "img",
+            "aria-label": t3("Execution times, oldest first", "按执行顺序排列的用时") + " · " + ordered.map((n2) => exact(n2, l3)).join(", "),
+            children: [
+              /* @__PURE__ */ a3(
+                "path",
+                {
+                  d: "M0 73H260 M0 41H260 M0 9H260",
+                  stroke: "var(--line)",
+                  "stroke-width": "1",
+                  fill: "none",
+                  "vector-effect": "non-scaling-stroke"
+                }
+              ),
+              /* @__PURE__ */ a3(
+                "path",
+                {
+                  d: "M0 " + mid + "H260",
+                  stroke: "var(--muted)",
+                  fill: "none",
+                  "stroke-dasharray": "4 4",
+                  "stroke-width": "1",
+                  "vector-effect": "non-scaling-stroke"
+                }
+              ),
+              /* @__PURE__ */ a3(
+                "path",
+                {
+                  d: "M" + x3(active) + " 4V78",
+                  stroke: "var(--accent)",
+                  opacity: ".44",
+                  "stroke-width": "1",
+                  "vector-effect": "non-scaling-stroke"
+                }
+              ),
+              /* @__PURE__ */ a3(
+                "path",
+                {
+                  d: path,
+                  fill: "none",
+                  stroke: "var(--accent)",
+                  "stroke-width": "2",
+                  "stroke-linejoin": "round",
+                  "vector-effect": "non-scaling-stroke"
+                }
+              ),
+              ordered.map((n2, i3) => /* @__PURE__ */ a3(
+                "circle",
+                {
+                  cx: x3(i3),
+                  cy: y3(n2),
+                  r: i3 === active ? 4.3 : ordered.length > 16 ? 2.1 : 3.5,
+                  fill: i3 === active ? "var(--accent)" : "var(--surface)",
+                  stroke: i3 === active ? "var(--surface)" : "var(--accent)",
+                  "stroke-width": "1.6",
+                  "vector-effect": "non-scaling-stroke"
+                },
+                i3
+              ))
+            ]
+          }
+        ),
+        /* @__PURE__ */ a3(
+          "input",
+          {
+            type: "range",
+            min: "1",
+            max: ordered.length,
+            step: "1",
+            value: active + 1,
+            "aria-label": t3("Inspect run time", "查看单次用时"),
+            "aria-valuetext": label2,
+            onInput: (e3) => select(e3.currentTarget.valueAsNumber - 1),
+            onPointerMove: (e3) => {
+              if (e3.pointerType !== "mouse" || e3.buttons) return;
+              const rect = e3.currentTarget.getBoundingClientRect();
+              const index = Math.round(
+                ((e3.clientX - rect.left) / rect.width * 260 - 10) / 240 * last
+              );
+              select(Math.min(last, Math.max(0, index)));
+            }
+          }
+        )
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "plot-range", "aria-hidden": "true", children: [
+        /* @__PURE__ */ a3("span", { children: t3("First", "最早") }),
+        /* @__PURE__ */ a3("span", { children: t3("Latest", "最新") })
+      ] })
+    ] })
+  ] });
+}
+function Unmatched({ rows, lang: l3, onSelect, groups }) {
+  const used = new Set(groups.flatMap((g3) => g3.indices));
+  const remaining = rows.filter((_3, i3) => !used.has(i3));
+  if (!remaining.length) return null;
+  const t3 = tr(l3);
+  const labels = {
+    device: t3("device unknown", "设备未识别"),
+    hidden: t3("device hidden", "设备已隐藏"),
+    model: t3("model family", "模型系列"),
+    size: t3("output size", "输出尺寸"),
+    steps: t3("steps", "采样步数"),
+    length: t3("video length", "成片时长"),
+    input: t3("input type", "输入方式")
+  };
+  return /* @__PURE__ */ a3("details", { class: "unmatched", open: !groups.length, children: [
+    /* @__PURE__ */ a3("summary", { children: t3("Why runs are ungrouped", "哪些记录没有分组") + " · " + remaining.length }),
+    /* @__PURE__ */ a3("ul", { children: remaining.map((row) => {
+      const r3 = row.slip, gaps = missingFields(r3);
+      const why = r3.status === "cached" ? t3("Change the seed to run sampling again", "更换种子，重新执行采样") : r3.status === "review" ? t3("Insufficient evidence of a fresh output", "缺少本次新输出的证据") : r3.status === "exported" ? t3("No recognized sampling step", "没有识别到采样步骤") : !isSample(r3) ? t3("Stopped before a successful save", "未成功完成保存") : r3.files !== 1 ? t3("Multiple files saved", "保存了多个文件") : gaps.length ? t3("Check ", "请核对") + gaps.map((f4) => labels[f4]).join(l3 === "zh" ? "、" : ", ") : t3("No second run with these settings", "还没有记录条件一致的第二次采样");
+      return /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { onClick: () => onSelect(row), children: [
+        /* @__PURE__ */ a3("span", { children: [
+          /* @__PURE__ */ a3("b", { children: [
+            modelLabel(r3, l3),
+            " · ",
+            timeText(r3, l3)
+          ] }),
+          /* @__PURE__ */ a3("span", { children: why })
+        ] }),
+        /* @__PURE__ */ a3(Icon, { name: "next", size: 15 })
+      ] }) }, row.key);
+    }) })
+  ] });
+}
+function Repeats({
+  rows,
+  lang: l3,
+  onPair,
+  onSelect,
+  onExport,
+  hide = false,
+  demo = false
+}) {
+  const t3 = tr(l3);
+  const report = analyze(rows.map((e3) => e3.slip));
+  return /* @__PURE__ */ a3("section", { class: "repeats", children: [
+    /* @__PURE__ */ a3("div", { class: "sample-count", children: [
+      report.groups.length + t3(report.groups.length === 1 ? " repeat group" : " repeat groups", " 组复测"),
+      report.singles ? report.singles + t3(report.singles === 1 ? " single" : " singles", " 条单次记录") : "",
+      report.excluded ? report.excluded + t3(" excluded", " 条未纳入") : ""
+    ].filter(Boolean).join(l3 === "zh" ? "，" : ", ") }),
+    !report.groups.length && /* @__PURE__ */ a3("div", { class: "empty-message", children: [
+      /* @__PURE__ */ a3(Icon, { name: "chart", size: 29 }),
+      /* @__PURE__ */ a3("h3", { children: t3("Match two runs", "再做一次同条件测试") }),
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Use the same settings and change only the seed. A fully cached repeat has no new time. Check any missing output details.",
+        "保持参数一致，只换种子再运行一次。完全复用缓存没有新计时。缺失的输出信息可以先核对补全。"
+      ) })
+    ] }),
+    report.groups.map((group) => {
+      const [a4, b] = firstAndLast(rows, group.indices);
+      const r3 = b.slip;
+      const members = group.indices.map((i3) => rows[i3]);
+      return /* @__PURE__ */ a3("article", { class: "group-report", children: [
+        /* @__PURE__ */ a3("div", { class: "group-heading", children: [
+          /* @__PURE__ */ a3("h3", { children: modelLabel(r3, l3) }),
+          /* @__PURE__ */ a3("span", { children: group.count + t3(" runs", " 次") })
+        ] }),
+        /* @__PURE__ */ a3("p", { class: "group-by", children: [
+          gpuLabel(r3, l3),
+          " · ",
+          setting(r3, l3)
+        ] }),
+        /* @__PURE__ */ a3("p", { class: "group-by", children: [
+          r3.kind === "video" ? inputLabel(r3, l3) : t3("Image", "图片"),
+          originLabel(r3, l3),
+          r3.confirmed ? t3("Checked", "已核对") : "",
+          String(r3.cached) + t3(r3.cached === 1 ? " cache hit" : " cache hits", " 个缓存节点")
+        ].filter(Boolean).join(" · ") }),
+        /* @__PURE__ */ a3("dl", { class: "group-stats", children: [
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("Median", "中位数") }),
+            /* @__PURE__ */ a3("dd", { children: exact(group.medianMs, l3) })
+          ] }),
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("Fastest", "最快") }),
+            /* @__PURE__ */ a3("dd", { children: exact(group.fastestMs, l3) })
+          ] }),
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("Slowest", "最慢") }),
+            /* @__PURE__ */ a3("dd", { children: exact(group.slowestMs, l3) })
+          ] })
+        ] }),
+        /* @__PURE__ */ a3(Plot, { group, rows, lang: l3 }),
+        /* @__PURE__ */ a3("div", { class: "actions", children: [
+          /* @__PURE__ */ a3("button", { onClick: () => onPair(a4, b), children: [
+            /* @__PURE__ */ a3(Icon, { name: "compare", size: 16 }),
+            t3("First vs last", "对比首尾")
+          ] }),
+          onExport && /* @__PURE__ */ a3("button", { onClick: () => onExport(members), children: [
+            /* @__PURE__ */ a3(Icon, { name: "download", size: 16 }),
+            t3("Export group", "导出本组")
+          ] })
+        ] }),
+        !demo && /* @__PURE__ */ a3(ShareGroup, { members, lang: l3, hide }),
+        /* @__PURE__ */ a3("details", { children: [
+          /* @__PURE__ */ a3("summary", { children: t3("Runs in this group", "本组记录") }),
+          /* @__PURE__ */ a3(RunList, { lang: l3, rows: members, onSelect })
+        ] })
+      ] }, a4.key);
+    }),
+    /* @__PURE__ */ a3(Unmatched, { rows, groups: report.groups, lang: l3, onSelect }),
+    /* @__PURE__ */ a3("details", { class: "repeat-rules", open: !report.groups.length && !report.excluded, children: [
+      /* @__PURE__ */ a3("summary", { children: t3("How groups work", "分组规则") }),
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Only single-output sampling runs with a model, visible device, size and step count qualify. Video also needs an input type and length. Matching fields include cache count, media source and check status. No slow runs are discarded.",
+        "仅纳入单文件采样，需有模型、可见设备、尺寸和步数。视频还需输入方式和时长。缓存数、参数来源和核对状态等也需一致。慢速结果不会被剔除。"
+      ) }),
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Matching fields do not prove the workflows or cached nodes are identical. Compare the original settings before drawing conclusions.",
+        "记录字段相符，仍可能使用了不同的工作流或缓存节点。判断变化原因前请核对原始设置。"
+      ) })
+    ] })
+  ] });
+}
+function FileHistory({
+  rows,
+  lang: l3,
+  onOpen,
+  onPair,
+  onClose,
+  hide,
+  active,
+  pinned
+}) {
+  const [query, setQuery] = s2(emptyQuery);
+  const [showGroups, groups] = s2(false);
+  if (!active) return null;
+  const t3 = tr(l3);
+  return /* @__PURE__ */ a3("section", { class: "file-history", children: [
+    /* @__PURE__ */ a3("div", { class: "list-legend", children: [
+      /* @__PURE__ */ a3("strong", { children: [
+        t3("Session file", "本次打开的记录文件"),
+        " · ",
+        rows.length
+      ] }),
+      /* @__PURE__ */ a3("button", { class: "mini", onClick: onClose, children: [
+        t3("Close file", "关闭文件"),
+        /* @__PURE__ */ a3(Icon, { name: "close", size: 15 })
+      ] })
+    ] }),
+    /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+      "Local preview only. These runs stay outside your history.",
+      "只在本地预览，不会合并到采集记录中。"
+    ) }),
+    /* @__PURE__ */ a3("div", { class: "section-switch", children: [
+      /* @__PURE__ */ a3("button", { "aria-pressed": !showGroups, onClick: () => groups(false), children: t3("Runs", "记录") }),
+      /* @__PURE__ */ a3("button", { "aria-pressed": showGroups, onClick: () => groups(true), children: t3("Repeats", "复测") })
+    ] }),
+    showGroups ? /* @__PURE__ */ a3(Repeats, { hide, rows, lang: l3, onPair, onSelect: onOpen }) : /* @__PURE__ */ a3(
+      History,
+      {
+        pinned,
+        rows,
+        lang: l3,
+        query,
+        change: setQuery,
+        onSelect: onOpen
+      }
+    )
+  ] });
+}
+
 // src/Import.tsx
 function ImportReceipt({
   lang: l3,
   single = false,
+  onJournal,
   onRead
 }) {
   const t3 = tr(l3);
   const [error, announce] = s2("");
   const input = _2(null);
   const paste = _2(null);
+  const [drag, dragging] = s2(false);
+  const [pick, setPick] = s2([]);
+  const generation = _2(0);
+  y2(
+    () => () => {
+      generation.current++;
+    },
+    []
+  );
   const process = (raw) => {
+    generation.current++;
+    setPick([]);
+    if (raw.trimStart().startsWith("{")) {
+      const batch = readJournal(raw);
+      if (batch) {
+        announce("");
+        if (paste.current) paste.current.value = "";
+        if (onJournal && !single) onJournal(batch);
+        else {
+          const available = batch.filter(canShare);
+          if (available.length) setPick(available);
+          else announce(t3("No shareable runs in this file.", "文件中没有可用于对比的记录。"));
+        }
+        return;
+      }
+    }
     const rows = readShared(raw);
     if (!rows)
       announce(
@@ -2568,16 +3904,46 @@ function ImportReceipt({
   };
   const read = async (file) => {
     if (!file) return;
+    setPick([]);
+    const id = ++generation.current;
     try {
-      process(file.size <= 16384 ? await file.text() : "");
+      if (file.size > 16384) {
+        announce(
+          t3(
+            "This file is too large. Choose a RenderSlip JSON under 16 KB.",
+            "文件过大。请选择不超过 16 KB 的 RenderSlip JSON。"
+          )
+        );
+        return;
+      }
+      const text2 = await file.text();
+      if (id === generation.current) process(text2);
     } catch {
-      process("");
+      if (id === generation.current) process("");
     }
   };
   return /* @__PURE__ */ a3(
     "form",
     {
-      class: "import",
+      class: "import" + (drag ? " dragging" : ""),
+      onDragOver: (e3) => {
+        if (e3.dataTransfer?.types.includes("Files")) {
+          e3.preventDefault();
+          e3.stopPropagation();
+          dragging(true);
+        }
+      },
+      onDragLeave: (e3) => {
+        if (!e3.currentTarget.contains(e3.relatedTarget)) dragging(false);
+      },
+      onDrop: (e3) => {
+        e3.preventDefault();
+        e3.stopPropagation();
+        dragging(false);
+        const files = e3.dataTransfer?.files;
+        if (files?.length === 1) void read(files[0]);
+        else announce(t3("Drop a single JSON file.", "每次请只拖入一个 JSON 文件。"));
+      },
       onSubmit: (e3) => {
         e3.preventDefault();
         process(paste.current?.value || "");
@@ -2609,6 +3975,11 @@ function ImportReceipt({
               ref: paste,
               "aria-label": t3("Paste receipt link", "粘贴分享链接"),
               placeholder: t3("Paste receipt link", "粘贴分享链接"),
+              onInput: () => {
+                generation.current++;
+                announce("");
+                setPick([]);
+              },
               maxLength: 16384,
               autoComplete: "off",
               spellcheck: false
@@ -2617,9 +3988,13 @@ function ImportReceipt({
           /* @__PURE__ */ a3("button", { type: "submit", children: t3("Open", "打开") })
         ] }),
         /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-          "Read locally, without opening the URL or uploading any files.",
-          "在本地解析，不访问所填网址，也不上传文件。"
+          "Or drop a receipt or session JSON here. Read locally, without opening the link or uploading files.",
+          "也可拖入票根或整组记录 JSON。在本地解析，不访问链接，不上传文件。"
         ) }),
+        !!pick.length && /* @__PURE__ */ a3("div", { class: "pick-run", children: [
+          /* @__PURE__ */ a3("h3", { children: t3("Choose one run from the file", "从文件中选一条记录") }),
+          /* @__PURE__ */ a3(RunList, { lang: l3, rows: entries(pick), onSelect: (row) => onRead([row.slip]) })
+        ] }),
         /* @__PURE__ */ a3("div", { class: "announce", role: "alert", children: error })
       ]
     }
@@ -2701,7 +4076,7 @@ function Check({
     announce("");
   };
   const probe = async (file) => {
-    if (!file) return;
+    if (!file || pending) return;
     busy(true);
     announce(t3("Reading local metadata…", "正在读取本地信息…"));
     try {
@@ -2738,6 +4113,16 @@ function Check({
     )
   ] });
   const submit = () => {
+    if (pending) return;
+    if (draft.confirmed && (!draft.width || !draft.height || clip && !draft.duration)) {
+      announce(
+        t3(
+          "Add dimensions and, for video, length before marking the output checked.",
+          "请补全尺寸和视频时长，再标记为已核对。"
+        )
+      );
+      return;
+    }
     try {
       onSave(clean(draft));
     } catch {
@@ -2891,212 +4276,10 @@ function csv(rows, hide) {
   return "\uFEFF" + [header.join(","), ...lines].join("\r\n") + "\r\n";
 }
 
-// src/Share.tsx
-function save(blob, name) {
-  const a4 = document.createElement("a");
-  const url = URL.createObjectURL(blob);
-  a4.href = url;
-  a4.download = name;
-  document.body.append(a4);
-  a4.click();
-  a4.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3e4);
-}
-function external(url) {
-  return {
-    href: url,
-    target: "_blank",
-    rel: "noreferrer noopener",
-    referrerPolicy: "no-referrer"
-  };
-}
-function Card({
-  rows,
-  lang,
-  demo,
-  canvasRef
-}) {
-  const t3 = tr(lang);
-  d2(() => {
-    if (canvasRef.current) paint(canvasRef.current, rows, lang, demo);
-  }, [canvasRef, rows, lang, demo]);
-  return /* @__PURE__ */ a3(
-    "canvas",
-    {
-      class: "print",
-      width: "1440",
-      height: "810",
-      role: "img",
-      "aria-label": t3(
-        "Run receipt with QR code. Details are listed below.",
-        "带二维码的执行票根，下方列出详细数据。"
-      ),
-      ref: canvasRef
-    }
-  );
-}
-function Share({
-  input,
-  lang: l3,
-  demo = false,
-  hide = false,
-  onHide,
-  site: site2 = false,
-  children
-}) {
-  const t3 = tr(l3);
-  const [message, setMessage] = s2("");
-  const [manual, setManual] = s2("");
-  const canvasRef = _2(null);
-  const rows = A2(() => input.map((r3) => redact(r3, hide && !demo)), [input, demo, hide]);
-  const row = rows[0];
-  const link = linkFor(rows, l3, demo);
-  const appURL = !demo && rows.length === 1 ? platformURL(row, l3) : null;
-  const name = demo ? "renderslip-demo" : rows.length === 2 ? "renderslip-compare" : "renderslip-run";
-  y2(() => {
-    setMessage("");
-    setManual("");
-  }, [link]);
-  y2(() => {
-    if (message) {
-      const timer = setTimeout(() => setMessage(""), 3500);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-  const copy = async (value) => {
-    setManual("");
-    try {
-      await navigator.clipboard.writeText(value);
-      setMessage(t3("Copied to clipboard", "已复制到剪贴板"));
-    } catch {
-      setMessage(t3("Select and copy the text below.", "请选中下方文字复制。"));
-      setManual(value);
-    }
-  };
-  const download = () => canvasRef.current?.toBlob((blob) => {
-    if (blob) save(blob, name + ".png");
-    else setMessage(t3("Could not save the image.", "图片保存失败。"));
-  }, "image/png");
-  const nativeShare = async () => {
-    try {
-      await navigator.share({ title: "RenderSlip", url: link });
-    } catch (err) {
-      if (!(err instanceof Error && err.name === "AbortError")) await copy(link);
-    }
-  };
-  const hasDevice = input.some((r3) => r3.device !== "hidden");
-  return /* @__PURE__ */ a3("section", { class: "share", children: [
-    /* @__PURE__ */ a3("div", { class: "card-preview", children: [
-      /* @__PURE__ */ a3(Card, { rows, lang: l3, demo, canvasRef }),
-      site2 && /* @__PURE__ */ a3("div", { class: "mobile-detail", children: rows.map((item, i3) => /* @__PURE__ */ a3("div", { children: [
-        /* @__PURE__ */ a3("div", { children: [
-          /* @__PURE__ */ a3("strong", { children: [
-            rows.length === 2 ? i3 ? "B · " : "A · " : "",
-            modelLabel(item, l3)
-          ] }),
-          /* @__PURE__ */ a3("b", { children: timing(item, l3) })
-        ] }),
-        /* @__PURE__ */ a3("span", { children: gpuLabel(item, l3) }),
-        /* @__PURE__ */ a3("span", { children: setting(item, l3) })
-      ] }, i3)) })
-    ] }),
-    /* @__PURE__ */ a3("div", { class: "share-tools", children: [
-      site2 && /* @__PURE__ */ a3("h2", { children: t3("Save or share", "保存与分享") }),
-      !demo && onHide && hasDevice && /* @__PURE__ */ a3("label", { class: "choice", children: [
-        /* @__PURE__ */ a3("input", { type: "checkbox", checked: hide, onChange: (e3) => onHide(e3.currentTarget.checked) }),
-        t3("Hide device and memory", "隐藏设备和内存")
-      ] }),
-      !site2 && /* @__PURE__ */ a3("p", { class: "hint", children: demo ? t3("Example data. The QR code opens this demo.", "仅为演示，扫码也会打开示例。") : t3(
-        "The QR code and link include all fields below. They contain no prompt, file name, seed or media.",
-        "二维码和链接包含下方全部字段，无提示词、文件名、种子或媒体。"
-      ) }),
-      /* @__PURE__ */ a3("div", { class: "actions", children: [
-        /* @__PURE__ */ a3("button", { class: "primary", onClick: () => copy(link), children: [
-          /* @__PURE__ */ a3(Icon, { name: "link" }),
-          t3("Copy link", "复制链接")
-        ] }),
-        /* @__PURE__ */ a3("button", { onClick: download, children: [
-          /* @__PURE__ */ a3(Icon, { name: "download" }),
-          t3("Save PNG", "保存图片")
-        ] }),
-        /* @__PURE__ */ a3("button", { class: "soft", onClick: () => copy(clipboardText(rows, l3, demo)), children: [
-          /* @__PURE__ */ a3(Icon, { name: "copy" }),
-          t3("Copy text", "复制文案")
-        ] }),
-        !demo && /* @__PURE__ */ a3(
-          "button",
-          {
-            class: "soft",
-            onClick: () => save(new Blob([receiptJSON(rows)], { type: "application/json" }), name + ".json"),
-            children: [
-              /* @__PURE__ */ a3(Icon, { name: "code" }),
-              "JSON"
-            ]
-          }
-        ),
-        typeof navigator.share === "function" && /* @__PURE__ */ a3("button", { class: "soft", onClick: nativeShare, children: [
-          /* @__PURE__ */ a3(Icon, { name: "export" }),
-          t3("Share…", "系统分享")
-        ] })
-      ] }),
-      /* @__PURE__ */ a3("div", { class: "announce", role: "status", children: message }),
-      manual && /* @__PURE__ */ a3(
-        "textarea",
-        {
-          class: "manual",
-          "aria-label": t3("Copy manually", "手动复制"),
-          readOnly: true,
-          value: manual,
-          onFocus: (e3) => e3.currentTarget.select()
-        }
-      ),
-      appURL && /* @__PURE__ */ a3("a", { class: "link-button", ...external(appURL), children: [
-        t3("Open in RenderSlip", "在 RenderSlip 中打开"),
-        /* @__PURE__ */ a3(Icon, { name: "external", size: 15 })
-      ] }),
-      appURL && /* @__PURE__ */ a3(
-        "button",
-        {
-          class: "soft offline",
-          onClick: () => save(
-            new Blob([JSON.stringify(toPlatform(row), null, 2)], { type: "application/json" }),
-            "renderslip-v1.json"
-          ),
-          children: [
-            /* @__PURE__ */ a3(Icon, { name: "download", size: 15 }),
-            t3("Offline app JSON", "离线版专用 JSON")
-          ]
-        }
-      ),
-      !appURL && !demo && !site2 && rows.length === 1 && isSample(row) && row.kind === "video" && /* @__PURE__ */ a3("p", { class: "hint", children: row.family === "wan" || row.family === "wan21" ? t3(
-        "RenderSlip only accepts Wan 2.2. Check the version before opening a run there.",
-        "主站目前仅收录 Wan 2.2，请先核对模型版本。当前票根可独立分享。"
-      ) : row.confirmed ? t3(
-        "The main app needs a supported device, model, video size and duration. This receipt still works on its own.",
-        "主站需要支持的设备和模型、完整的画面尺寸和时长。此票根可独立分享。"
-      ) : t3(
-        "Check the output first to transfer a supported run to RenderSlip.",
-        "核对输出后，符合条件的记录可带入 RenderSlip 主站。"
-      ) }),
-      children,
-      !site2 && /* @__PURE__ */ a3($, { children: [
-        /* @__PURE__ */ a3("details", { open: true, children: [
-          /* @__PURE__ */ a3("summary", { children: t3("Included fields", "分享内容") }),
-          /* @__PURE__ */ a3(DataTable, { rows, lang: l3 })
-        ] }),
-        /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-          "Anyone with the link can read these values. No automatic posting.",
-          "拿到链接的人均可读取这些数值。不会自动投稿。"
-        ) })
-      ] })
-    ] })
-  ] });
-}
-
-// src/Panel.tsx
-function Archive({ session: s3 }) {
+// src/Controls.tsx
+function Archive({ session: s3, input }) {
   const t3 = tr(s3.lang);
-  const [snapshot] = s2(() => s3.rows.map((r3) => r3.slip));
+  const [snapshot] = s2(() => input.map((r3) => r3.slip));
   const [only, setOnly] = s2(false);
   const [hide, setHide] = s2(s3.hide);
   const rows = only ? snapshot.filter((r3) => isSample(r3) && r3.confirmed) : snapshot;
@@ -3107,8 +4290,8 @@ function Archive({ session: s3 }) {
   }
   return /* @__PURE__ */ a3("div", { class: "archive", children: [
     /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-      "This snapshot includes the receipts in this tab when you opened export. New arrivals stay out.",
-      "仅导出打开本页时的记录。之后完成的任务不会混入本次导出。"
+      "This selection is frozen. Runs that finish later will stay out.",
+      "仅导出选定的记录。之后完成的任务不会混入。"
     ) }),
     /* @__PURE__ */ a3("label", { class: "choice", children: [
       /* @__PURE__ */ a3("input", { type: "checkbox", checked: only, onChange: (e3) => setOnly(e3.currentTarget.checked) }),
@@ -3140,15 +4323,35 @@ function Archive({ session: s3 }) {
         ]
       }
     ),
+    /* @__PURE__ */ a3(
+      "button",
+      {
+        class: "full backup",
+        disabled: !rows.length,
+        onClick: () => save(
+          new Blob([writeJournal(rows, hide)], { type: "application/json" }),
+          "renderslip-session.json"
+        ),
+        children: [
+          /* @__PURE__ */ a3(Icon, { name: "folder" }),
+          t3("Save session JSON", "保存整组 JSON")
+        ]
+      }
+    ),
     /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-      "Oldest first. Sampling runs, processing and time to failure have separate columns in milliseconds. Cache hits and uncertain runs have no elapsed value.",
-      "最早的记录在前。采样、处理和停止前用时分列，以毫秒计。复用缓存或证据不足的记录不填用时。"
+      "Reopen the session JSON in this sidebar or in the viewer. Hidden hardware cannot be restored or used to group repeats.",
+      "整组 JSON 可在侧栏或查看页重新打开。隐藏的设备信息无法还原，也无法用于复测分组。"
+    ) }),
+    /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+      "CSV is oldest first. Sampling runs, processing and time to failure have separate columns in milliseconds. Cache hits and uncertain runs have no elapsed value.",
+      "CSV 按最早的记录在前排列。采样、处理和停止前用时分列，以毫秒计。复用缓存或证据不足的记录不填用时。"
     ) })
   ] });
 }
-function Settings({ session: s3 }) {
+function Settings({ session: s3, onLoad }) {
   const t3 = tr(s3.lang);
-  const [confirm, setConfirm] = s2(false);
+  const [deleting, setDeleting] = s2(null);
+  const confirm = deleting === s3.rows;
   return /* @__PURE__ */ a3("section", { class: "settings", children: [
     /* @__PURE__ */ a3("div", { class: "setting-block", children: [
       /* @__PURE__ */ a3("h3", { children: t3("Automatic capture", "自动采集") }),
@@ -3191,23 +4394,27 @@ function Settings({ session: s3 }) {
         "Storage is unavailable. Refreshing will clear these results.",
         "存储不可用，刷新将丢失当前记录。"
       ) : t3(
-        "Keeps the last 30 receipts in tab session storage. Clearing leaves ComfyUI history and files intact.",
-        "标签页会话中最多保留 30 条。清空只影响插件记录，ComfyUI 历史和文件会保留。"
+        "Up to 30 runs in this tab, including one pinned baseline. Clearing leaves ComfyUI history and files intact.",
+        "最多保留 30 条，含一条可固定的基准。清空只影响插件记录，ComfyUI 历史和文件会保留。"
       ) }),
+      /* @__PURE__ */ a3("button", { class: "full", onClick: onLoad, children: [
+        /* @__PURE__ */ a3(Icon, { name: "folder" }),
+        t3("Open receipt or session", "打开票根或整组记录")
+      ] }),
       !!s3.rows.length && (confirm ? /* @__PURE__ */ a3("div", { class: "actions", children: [
-        /* @__PURE__ */ a3("button", { onClick: () => setConfirm(false), children: t3("Cancel", "取消") }),
+        /* @__PURE__ */ a3("button", { onClick: () => setDeleting(null), children: t3("Cancel", "取消") }),
         /* @__PURE__ */ a3(
           "button",
           {
             class: "danger",
             onClick: () => {
               s3.clear();
-              setConfirm(false);
+              setDeleting(null);
             },
             children: t3("Clear all", "确认清空")
           }
         )
-      ] }) : /* @__PURE__ */ a3("button", { class: "full", onClick: () => setConfirm(true), children: [
+      ] }) : /* @__PURE__ */ a3("button", { class: "full", onClick: () => setDeleting(s3.rows), children: [
         /* @__PURE__ */ a3(Icon, { name: "trash" }),
         t3("Clear receipts", "清空票根")
       ] }))
@@ -3218,35 +4425,17 @@ function Settings({ session: s3 }) {
     ] })
   ] });
 }
-function RunList({
-  rows,
-  lang: l3,
-  current,
-  select
+function Empty({
+  session: s3,
+  example,
+  onLoad
 }) {
-  const t3 = tr(l3);
-  return /* @__PURE__ */ a3("ul", { class: "runlist", children: rows.map(({ key, slip: r3 }) => /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { "aria-current": key === current ? "true" : void 0, onClick: () => select(key), children: [
-    /* @__PURE__ */ a3("span", { class: "r-status " + r3.status, "aria-hidden": "true" }),
-    /* @__PURE__ */ a3("span", { children: [
-      /* @__PURE__ */ a3("span", { class: "r-line", children: [
-        /* @__PURE__ */ a3("b", { children: modelLabel(r3, l3) }),
-        /* @__PURE__ */ a3("strong", { children: timeText(r3, l3) })
-      ] }),
-      /* @__PURE__ */ a3("span", { class: "r-detail", children: [
-        setting(r3, l3),
-        r3.status === "exported" ? " · " + t3("Export", "导出") : ""
-      ] })
-    ] }),
-    /* @__PURE__ */ a3(Icon, { name: "next", size: 14 })
-  ] }) }, key)) });
-}
-function Empty({ session: s3, example }) {
   const t3 = tr(s3.lang);
   return /* @__PURE__ */ a3("div", { class: "empty", children: [
     /* @__PURE__ */ a3("article", { class: "ticket", children: [
       /* @__PURE__ */ a3("div", { class: "ticket-head", children: [
         /* @__PURE__ */ a3(Ribbon, {}),
-        /* @__PURE__ */ a3("div", { class: "ticket-kicker", children: t3("COMFYUI   /   RUN 01", "COMFYUI   /   首次记录") }),
+        /* @__PURE__ */ a3("div", { class: "ticket-kicker", children: t3("First run", "首次记录") }),
         /* @__PURE__ */ a3("strong", { children: s3.paused ? t3("Capture paused", "采集已暂停") : s3.count ? t3("Run in progress", "正在执行") : t3("Ready to record", "等待第一次运行") })
       ] }),
       /* @__PURE__ */ a3("div", { class: "ticket-body", children: [
@@ -3264,13 +4453,13 @@ function Empty({ session: s3, example }) {
         ] })
       ] })
     ] }),
-    s3.paused && /* @__PURE__ */ a3("button", { class: "full primary", onClick: () => s3.pause(), children: [
-      /* @__PURE__ */ a3(Icon, { name: "play" }),
-      t3("Resume capture", "恢复采集")
-    ] }),
-    /* @__PURE__ */ a3("button", { class: "full", onClick: example, children: [
+    /* @__PURE__ */ a3("button", { class: "full primary", onClick: example, children: [
       /* @__PURE__ */ a3(Icon, { name: "compare" }),
       t3("Explore a sample run", "体验示例与对比")
+    ] }),
+    /* @__PURE__ */ a3("button", { class: "full soft", onClick: onLoad, children: [
+      /* @__PURE__ */ a3(Icon, { name: "folder" }),
+      t3("Open receipt or session", "打开票根或整组记录")
     ] }),
     /* @__PURE__ */ a3("p", { class: "hint", children: t3(
       "Keep this tab open. RenderSlip starts with the next run and does not scan past history.",
@@ -3278,67 +4467,289 @@ function Empty({ session: s3, example }) {
     ) })
   ] });
 }
+function liveTime(ms) {
+  const sec = Math.floor(ms / 1e3);
+  return [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].slice(sec >= 3600 ? 0 : 1).map((n2) => String(n2).padStart(2, "0")).join(":");
+}
+function CaptureBar({ session: s3 }) {
+  const [, render] = s2(0);
+  y2(() => {
+    if (!s3.count) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) render((n2) => n2 + 1);
+    }, 350);
+    return () => clearInterval(timer);
+  }, [!!s3.count]);
+  const t3 = tr(s3.lang), info = s3.live, running = info?.phase === "running";
+  return /* @__PURE__ */ a3("div", { class: "capture-state" + (info ? " active" : ""), children: [
+    /* @__PURE__ */ a3("div", { class: "capture-bar", children: [
+      /* @__PURE__ */ a3("span", { role: "status", children: [
+        /* @__PURE__ */ a3("i", { class: s3.paused ? "off" : info ? "busy" : "" }),
+        s3.paused ? t3("Paused", "采集已暂停") : info ? running ? t3("Running", "执行中") : t3("Checking output", "核对结果中") : t3("Auto capture on", "自动采集已开启"),
+        s3.count > 1 ? " · " + s3.count : ""
+      ] }),
+      info && /* @__PURE__ */ a3(
+        "span",
+        {
+          class: "live-duration",
+          role: "timer",
+          "aria-label": t3("Local timer", "本地计时"),
+          title: t3(
+            "Live preview. Receipts use ComfyUI timestamps.",
+            "本地计时仅供参考，票根以服务器计时为准。"
+          ),
+          children: liveTime(info.elapsedMs)
+        }
+      ),
+      /* @__PURE__ */ a3(
+        "button",
+        {
+          class: "mini",
+          "aria-label": s3.paused ? t3("Resume capture", "恢复采集") : t3("Pause capture", "暂停采集"),
+          onClick: () => s3.pause(),
+          children: [
+            /* @__PURE__ */ a3(Icon, { name: s3.paused ? "play" : "pause", size: 13 }),
+            s3.paused ? t3("Resume", "恢复") : t3("Pause", "暂停")
+          ]
+        }
+      )
+    ] }),
+    running && info.total > 0 && /* @__PURE__ */ a3("div", { class: "node-progress", children: [
+      /* @__PURE__ */ a3("div", { children: [
+        /* @__PURE__ */ a3("span", { children: t3("Current node", "当前节点") }),
+        /* @__PURE__ */ a3("strong", { children: [
+          info.step,
+          " / ",
+          info.total
+        ] })
+      ] }),
+      /* @__PURE__ */ a3(
+        "progress",
+        {
+          "aria-label": t3("Current node progress", "当前节点进度"),
+          value: info.step,
+          max: info.total
+        }
+      )
+    ] })
+  ] });
+}
+
+// src/SessionViewer.tsx
+function SessionViewer({
+  runs,
+  lang: l3,
+  onClose,
+  hide = false,
+  direct = false
+}) {
+  const t3 = tr(l3);
+  const rows = A2(() => entries(runs), [runs]);
+  const [picked, set] = s2(direct ? rows : null);
+  const [pin, choose] = s2(null);
+  const [sharing, share] = s2(false);
+  const [hidden, mask] = s2(hide);
+  const back = () => {
+    if (sharing) share(false);
+    else if (picked && !direct) set(null);
+    else onClose();
+  };
+  const focus = _2(null);
+  const opened = _2(false);
+  d2(() => {
+    if (opened.current && focus.current) {
+      focus.current.focus({ preventScroll: true });
+      if (focus.current.getBoundingClientRect().top < 0 || focus.current.getRootNode() instanceof ShadowRoot)
+        focus.current.scrollIntoView({ block: "start" });
+    }
+    opened.current = true;
+  }, [picked, sharing]);
+  const one = picked?.[0];
+  return /* @__PURE__ */ a3(
+    "div",
+    {
+      class: "session-view",
+      ref: focus,
+      tabIndex: -1,
+      onKeyDown: (e3) => {
+        if (e3.key === "Escape" && !e3.defaultPrevented) {
+          e3.stopPropagation();
+          back();
+        }
+      },
+      children: [
+        pin && !picked && /* @__PURE__ */ a3("div", { class: "baseline-line", children: [
+          /* @__PURE__ */ a3("span", { children: [
+            /* @__PURE__ */ a3(Icon, { name: "pin", size: 15 }),
+            "A · ",
+            modelLabel(pin.slip, l3),
+            " · ",
+            timeText(pin.slip, l3)
+          ] }),
+          /* @__PURE__ */ a3(
+            "button",
+            {
+              class: "mini",
+              "aria-label": t3("Unpin baseline", "取消固定基准"),
+              onClick: () => choose(null),
+              children: /* @__PURE__ */ a3(Icon, { name: "close", size: 15 })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ a3(
+          FileHistory,
+          {
+            active: !picked,
+            pinned: pin?.key,
+            hide: hidden,
+            rows,
+            lang: l3,
+            onOpen: (e3) => set([e3]),
+            onPair: (a4, b) => set([a4, b]),
+            onClose
+          }
+        ),
+        picked && one && /* @__PURE__ */ a3("div", { class: "file-detail", children: [
+          /* @__PURE__ */ a3("div", { class: "list-legend", children: [
+            /* @__PURE__ */ a3("button", { class: "mini", onClick: back, children: [
+              /* @__PURE__ */ a3(Icon, { name: "back", size: 16 }),
+              sharing ? t3("Back to details", "返回详情") : direct ? t3("Close file", "关闭文件") : t3("All file records", "文件内全部记录")
+            ] }),
+            /* @__PURE__ */ a3("span", { children: t3("Imported", "外部记录") })
+          ] }),
+          sharing ? /* @__PURE__ */ a3(Share, { input: picked.map((e3) => e3.slip), lang: l3, hide: hidden, onHide: mask }) : /* @__PURE__ */ a3($, { children: [
+            picked.length === 1 ? /* @__PURE__ */ a3($, { children: [
+              /* @__PURE__ */ a3(Ticket, { row: one.slip, lang: l3 }),
+              /* @__PURE__ */ a3(Evidence, { row: one.slip, lang: l3 })
+            ] }) : /* @__PURE__ */ a3(Comparison, { rows: picked.map((e3) => e3.slip), lang: l3 }),
+            /* @__PURE__ */ a3("div", { class: "actions", children: [
+              picked.every((e3) => canShare(e3.slip)) && /* @__PURE__ */ a3("button", { class: "primary", onClick: () => share(true), children: [
+                /* @__PURE__ */ a3(Icon, { name: "export" }),
+                t3("Share", "分享")
+              ] }),
+              picked.length === 2 ? /* @__PURE__ */ a3("button", { onClick: () => set([...picked].reverse()), children: [
+                /* @__PURE__ */ a3(Icon, { name: "swap" }),
+                t3("Swap", "交换")
+              ] }) : /* @__PURE__ */ a3($, { children: [
+                !direct && isTimed(one.slip) && /* @__PURE__ */ a3(
+                  "button",
+                  {
+                    onClick: () => {
+                      choose(one);
+                      set(null);
+                    },
+                    children: [
+                      /* @__PURE__ */ a3(Icon, { name: "pin" }),
+                      t3("Use as A", "设为基准 A")
+                    ]
+                  }
+                ),
+                pin && pin !== one && canShare(one.slip) && /* @__PURE__ */ a3("button", { onClick: () => set([pin, one]), children: [
+                  /* @__PURE__ */ a3(Icon, { name: "compare" }),
+                  t3("Compare with A", "与基准 A 对比")
+                ] })
+              ] })
+            ] })
+          ] })
+        ] })
+      ]
+    }
+  );
+}
+
+// src/Panel.tsx
 function Panel({ session: s3 }) {
   const [, tick] = s2(0);
-  y2(() => s3.subscribe(() => tick((n2) => n2 + 1)), [s3]);
+  d2(() => s3.subscribe(() => tick((n2) => n2 + 1)), [s3]);
   const root = _2(null);
   const title = _2(null);
-  const [screen, go] = s2("runs");
+  const [screen, go] = s2("home");
+  const [tab, switchTab] = s2("runs");
   const [selected, select] = s2(null);
-  const [other, against] = s2(null);
-  const [outside, setOutside] = s2(null);
+  const [query, setQuery] = s2(emptyQuery);
+  const [snapshot, snap] = s2(null);
+  const [pair, setPair] = s2([]);
+  const [outside, source] = s2(null);
+  const [archive, snapshotExport] = s2([]);
+  const [file, loaded] = s2(null);
   const [demo, showDemo] = s2(false);
-  const [remove, confirm] = s2(false);
-  const [reverse, swap] = s2(false);
+  const [removing, confirm] = s2(null);
   const [dark, theme] = s2(true);
-  const l3 = s3.lang, t3 = tr(l3);
+  const l3 = s3.lang, t3 = tr(l3), home = screen === "home";
   const cur = s3.rows.find((e3) => e3.key === selected) ?? s3.rows[0];
-  const peer = s3.rows.find((e3) => e3.key === other);
   const r3 = demo ? demoA : cur?.slip;
-  const pair = demo && other !== null ? [demoA, demoB] : !demo && outside && cur ? [outside, cur.slip] : !demo && cur && peer && cur.key !== peer.key ? [peer.slip, cur.slip] : [];
-  const compareRows = reverse ? [...pair].reverse() : pair;
-  const options = s3.rows.filter((e3) => e3.key !== cur?.key && canShare(e3.slip));
+  const base = s3.rows.find((e3) => e3.key === s3.baseline);
+  const currentIsA = cur && base?.key === cur.key;
+  const anchored = !demo && base && !currentIsA ? base : null;
+  const options = s3.rows.filter((e3) => e3.key !== snapshot?.key && canShare(e3.slip));
   const headings = {
     archive: t3("Export runs", "导出记录"),
-    runs: t3("Receipts", "执行票根"),
+    home: t3("Receipts", "执行票根"),
     settings: t3("Settings", "设置"),
     check: t3("Check output", "核对输出"),
     choose: t3("Choose run A", "选择基准 A"),
     compare: t3("Compare runs", "对比两次执行"),
-    share: t3("Share preview", "分享预览")
+    share: t3("Share preview", "分享预览"),
+    file: t3("Open locally", "在本地打开")
   };
-  const home = screen === "runs";
-  const reset = (demoMode = false) => {
-    against(null);
-    setOutside(null);
-    swap(false);
-    confirm(false);
-    showDemo(demoMode);
-    go("runs");
+  const changeTab = (next) => {
+    switchTab(next);
+    confirm(null);
+  };
+  const reset = (sample = false) => {
+    snap(null);
+    setPair([]);
+    loaded(null);
+    snapshotExport([]);
+    source(null);
+    confirm(null);
+    showDemo(sample);
+    go("home");
+    if (sample) changeTab("runs");
   };
   const back = () => {
-    if (screen === "share" && pair.length === 2) go("compare");
-    else {
-      reset(demo);
-      if (!demo && selected !== null && (s3.rows[0]?.key === selected || !s3.rows.some((x3) => x3.key === selected)))
-        select(null);
+    if (screen === "share" && pair.length === 2) {
+      go("compare");
+      return;
     }
+    if (home && !demo && tab !== "runs") {
+      changeTab("runs");
+      return;
+    }
+    if (!demo && selected !== null && (s3.rows[0]?.key === selected || !s3.rows.some((e3) => e3.key === selected)))
+      select(null);
+    reset(!home && demo);
+  };
+  const focusRun = (entry) => {
+    select(entry.key === s3.rows[0]?.key ? null : entry.key);
+    changeTab("runs");
+    reset();
+  };
+  const compare = (a4, b, imported = false) => {
+    source(imported ? a4 : null);
+    setPair([a4, b]);
+    confirm(null);
+    go("compare");
   };
   const open = (dest) => {
-    if (cur && !demo && dest !== "settings" && dest !== "archive") select(cur.key);
-    confirm(false);
-    if (dest === "choose" && demo) {
-      against(0);
-      go("compare");
-    } else go(dest);
+    confirm(null);
+    if (cur && !demo && ["check", "share", "choose"].includes(dest)) {
+      select(cur.key);
+      snap(cur);
+    }
+    if (dest === "choose" && demo) compare(demoA, demoB);
+    else if (dest === "choose" && anchored && cur) compare(anchored.slip, cur.slip);
+    else go(dest);
+  };
+  const openFile = () => {
+    loaded(null);
+    open("file");
+  };
+  const exportRows = (rows) => {
+    snapshotExport(rows);
+    open("archive");
   };
   const first = _2(true);
-  d2(() => {
-    if (!home && screen !== "settings" && screen !== "archive" && !demo && (!cur || selected !== cur.key || other !== null && !peer)) {
-      reset(false);
-      select(null);
-    }
-  }, [screen, cur?.key, selected, other, peer?.key, demo]);
   d2(() => {
     const host = root.current?.getRootNode()?.host;
     if (host) {
@@ -3348,7 +4759,7 @@ function Panel({ session: s3 }) {
     }
     if (!first.current) title.current?.focus({ preventScroll: true });
     first.current = false;
-  }, [screen, selected, demo]);
+  }, [screen, selected, demo, tab, file]);
   y2(() => {
     const host = root.current?.getRootNode()?.host;
     if (!host) return;
@@ -3371,31 +4782,30 @@ function Panel({ session: s3 }) {
       observer.observe(el, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     return () => observer.disconnect();
   }, []);
-  const save2 = (next) => {
-    if (cur) {
-      s3.update(cur.key, next);
-      back();
-    }
-  };
-  const shareRows = pair.length ? compareRows : r3 ? [r3] : [];
+  const shareRows = pair.length ? pair : demo ? [demoA] : snapshot ? [snapshot.slip] : [];
+  const currentVisible = !!snapshot && s3.rows.some((e3) => e3.key === snapshot.key);
   return /* @__PURE__ */ a3(
     "section",
     {
       ref: root,
-      class: "rs " + (dark ? "dark" : "light"),
+      class: "rs panel " + (dark ? "dark" : "light"),
       lang: l3 === "zh" ? "zh-CN" : "en",
       "aria-label": "RenderSlip",
       onKeyDown: (e3) => {
-        if (e3.key === "Escape" && (!home || demo)) {
-          e3.stopPropagation();
-          if (home) reset();
-          else back();
+        if (e3.key === "Escape" && !e3.defaultPrevented) {
+          if (removing !== null) {
+            e3.stopPropagation();
+            confirm(null);
+          } else if (!home || demo || tab !== "runs") {
+            e3.stopPropagation();
+            back();
+          }
         } else if (e3.target?.matches("input,select,textarea,button,summary"))
           e3.stopPropagation();
       },
       children: [
         /* @__PURE__ */ a3("header", { class: "panel-header", children: [
-          !home && /* @__PURE__ */ a3("button", { class: "square", "aria-label": t3("Back", "返回"), onClick: back, children: /* @__PURE__ */ a3(Icon, { name: "back", size: 20 }) }),
+          !home && /* @__PURE__ */ a3("button", { class: "square", "aria-label": t3("Back", "返回"), onClick: back, children: /* @__PURE__ */ a3(Icon, { name: "back", size: 19 }) }),
           /* @__PURE__ */ a3("h2", { tabIndex: -1, ref: title, children: home ? /* @__PURE__ */ a3(Brand, {}) : headings[screen] }),
           /* @__PURE__ */ a3(
             "button",
@@ -3407,7 +4817,7 @@ function Panel({ session: s3 }) {
               children: l3 === "en" ? "中" : "EN"
             }
           ),
-          home && /* @__PURE__ */ a3(
+          home && !demo && /* @__PURE__ */ a3(
             "button",
             {
               class: "square",
@@ -3434,45 +4844,123 @@ function Panel({ session: s3 }) {
             }
           )
         ] }),
-        home && !demo && /* @__PURE__ */ a3("div", { class: "capture-bar", children: [
-          /* @__PURE__ */ a3("span", { role: "status", children: [
-            /* @__PURE__ */ a3("i", { class: s3.paused ? "off" : s3.count ? "busy" : "" }),
-            s3.paused ? t3("Paused", "采集已暂停") : s3.count ? t3("Capturing", "采集中") + " · " + s3.count : t3("Auto capture on", "自动采集已开启")
-          ] }),
-          /* @__PURE__ */ a3(
-            "button",
-            {
-              class: "mini",
-              "aria-label": s3.paused ? t3("Resume capture", "恢复采集") : t3("Pause capture", "暂停采集"),
-              onClick: () => s3.pause(),
-              children: [
-                /* @__PURE__ */ a3(Icon, { name: s3.paused ? "play" : "pause", size: 14 }),
-                s3.paused ? t3("Resume", "恢复") : t3("Pause", "暂停")
-              ]
-            }
-          )
-        ] }),
-        home && !r3 && /* @__PURE__ */ a3(Empty, { session: s3, example: () => reset(true) }),
-        home && r3 && /* @__PURE__ */ a3($, { children: [
-          !demo && selected !== null && cur?.key !== s3.rows[0]?.key && /* @__PURE__ */ a3("button", { class: "recent", onClick: () => select(null), children: [
-            /* @__PURE__ */ a3(Icon, { name: "history" }),
-            t3("Back to latest", "回到最新一条")
-          ] }),
-          /* @__PURE__ */ a3(Ticket, { row: r3, lang: l3, demo }),
-          canShare(r3) && /* @__PURE__ */ a3("div", { class: "actions home-actions", children: [
-            /* @__PURE__ */ a3("button", { class: "primary", onClick: () => open("share"), children: [
-              /* @__PURE__ */ a3(Icon, { name: "export" }),
-              t3("Share", "分享")
+        home && !demo && /* @__PURE__ */ a3($, { children: [
+          s3.rows.length > 0 && /* @__PURE__ */ a3("div", { class: "section-switch", role: "group", "aria-label": t3("Run views", "记录视图"), children: [
+            /* @__PURE__ */ a3("button", { "aria-pressed": tab === "runs", onClick: () => changeTab("runs"), children: [
+              /* @__PURE__ */ a3(Icon, { name: "timer", size: 15 }),
+              t3("Run", "票根")
             ] }),
-            /* @__PURE__ */ a3("button", { onClick: () => open("choose"), children: [
-              /* @__PURE__ */ a3(Icon, { name: "compare" }),
-              t3("Compare", "对比")
+            /* @__PURE__ */ a3("button", { "aria-pressed": tab === "history", onClick: () => changeTab("history"), children: [
+              /* @__PURE__ */ a3(Icon, { name: "list", size: 15 }),
+              t3("History", "历史")
             ] }),
-            !demo && isSample(r3) && r3.files === 1 && /* @__PURE__ */ a3("button", { class: "soft check-run", onClick: () => open("check"), children: [
-              /* @__PURE__ */ a3(Icon, { name: r3.confirmed ? "check" : "checkFile" }),
-              r3.confirmed ? t3("Edit checks", "修改核对结果") : t3("Check output", "核对输出")
+            /* @__PURE__ */ a3("button", { "aria-pressed": tab === "repeats", onClick: () => changeTab("repeats"), children: [
+              /* @__PURE__ */ a3(Icon, { name: "chart", size: 15 }),
+              t3("Repeats", "复测")
             ] })
           ] }),
+          /* @__PURE__ */ a3(CaptureBar, { session: s3 })
+        ] }),
+        home && !r3 && /* @__PURE__ */ a3(Empty, { session: s3, example: () => reset(true), onLoad: openFile }),
+        home && r3 && tab === "history" && /* @__PURE__ */ a3($, { children: [
+          /* @__PURE__ */ a3(
+            History,
+            {
+              rows: s3.rows,
+              current: cur?.key,
+              pinned: s3.baseline,
+              lang: l3,
+              query,
+              change: setQuery,
+              onSelect: focusRun,
+              onExport: exportRows
+            }
+          ),
+          /* @__PURE__ */ a3("button", { class: "full soft file-open", onClick: openFile, children: [
+            /* @__PURE__ */ a3(Icon, { name: "folder" }),
+            t3("Open receipt or session", "打开票根或整组记录")
+          ] })
+        ] }),
+        home && r3 && tab === "repeats" && /* @__PURE__ */ a3(
+          Repeats,
+          {
+            rows: s3.rows,
+            lang: l3,
+            hide: s3.hide,
+            onSelect: focusRun,
+            onPair: (a4, b) => compare(a4.slip, b.slip),
+            onExport: exportRows
+          }
+        ),
+        home && r3 && tab === "runs" && /* @__PURE__ */ a3($, { children: [
+          !demo && selected !== null && cur?.key !== s3.rows[0]?.key && /* @__PURE__ */ a3(
+            "button",
+            {
+              class: "recent",
+              onClick: () => {
+                select(null);
+                confirm(null);
+              },
+              children: [
+                /* @__PURE__ */ a3(Icon, { name: "history" }),
+                t3("Back to latest", "回到最新一条")
+              ]
+            }
+          ),
+          /* @__PURE__ */ a3(Ticket, { row: r3, lang: l3, demo }),
+          canShare(r3) && /* @__PURE__ */ a3($, { children: [
+            /* @__PURE__ */ a3("div", { class: "actions home-actions", children: [
+              /* @__PURE__ */ a3("button", { class: "primary", onClick: () => open("share"), children: [
+                /* @__PURE__ */ a3(Icon, { name: "export" }),
+                t3("Share", "分享")
+              ] }),
+              /* @__PURE__ */ a3("button", { onClick: () => open("choose"), children: [
+                /* @__PURE__ */ a3(Icon, { name: "compare" }),
+                anchored ? t3("Compare to A", "与 A 对比") : t3("Compare", "对比")
+              ] })
+            ] }),
+            !demo && isTimed(r3) && /* @__PURE__ */ a3("div", { class: "run-tools", children: [
+              isSample(r3) && r3.files === 1 && /* @__PURE__ */ a3("button", { class: "mini", onClick: () => open("check"), children: [
+                /* @__PURE__ */ a3(Icon, { name: r3.confirmed ? "check" : "checkFile", size: 15 }),
+                r3.confirmed ? t3("Edit checks", "修改核对结果") : t3("Check output", "核对输出")
+              ] }),
+              /* @__PURE__ */ a3(
+                "button",
+                {
+                  class: "mini",
+                  "aria-pressed": !!currentIsA,
+                  onClick: () => s3.pin(currentIsA ? null : cur.key),
+                  children: [
+                    /* @__PURE__ */ a3(Icon, { name: "pin", size: 15 }),
+                    currentIsA ? t3("Unpin A", "取消固定 A") : anchored ? t3("Replace A", "替换基准 A") : t3("Pin as A", "设为基准 A")
+                  ]
+                }
+              )
+            ] })
+          ] }),
+          anchored && /* @__PURE__ */ a3("div", { class: "baseline-line", children: [
+            /* @__PURE__ */ a3("button", { class: "mini", onClick: () => focusRun(anchored), children: [
+              /* @__PURE__ */ a3(Icon, { name: "pin", size: 14 }),
+              "A · ",
+              modelLabel(anchored.slip, l3),
+              " ·",
+              " ",
+              timeText(anchored.slip, l3)
+            ] }),
+            /* @__PURE__ */ a3(
+              "button",
+              {
+                class: "mini",
+                "aria-label": t3("Unpin baseline", "取消固定基准"),
+                onClick: () => s3.pin(null),
+                children: /* @__PURE__ */ a3(Icon, { name: "close", size: 14 })
+              }
+            )
+          ] }),
+          currentIsA && !demo && /* @__PURE__ */ a3("p", { class: "pin-hint", role: "status", children: t3(
+            "Baseline saved. The next run can be compared in one click.",
+            "已固定基准。跑完下一次即可一键对比。"
+          ) }),
           /* @__PURE__ */ a3(Evidence, { row: r3, lang: l3, demo }),
           !demo && /* @__PURE__ */ a3("div", { class: "history", children: [
             /* @__PURE__ */ a3("h3", { children: [
@@ -3489,11 +4977,12 @@ function Panel({ session: s3 }) {
                 "button",
                 {
                   class: "mini",
-                  "aria-label": t3("Export runs to CSV", "导出记录为 CSV"),
-                  onClick: () => open("archive"),
+                  onClick: () => exportRows(s3.rows),
+                  "aria-label": t3("Export CSV / JSON", "导出 CSV / JSON"),
+                  title: t3("Export CSV or session JSON", "导出 CSV 或整组 JSON"),
                   children: [
                     /* @__PURE__ */ a3(Icon, { name: "download", size: 14 }),
-                    "CSV"
+                    "CSV / JSON"
                   ]
                 }
               )
@@ -3501,30 +4990,45 @@ function Panel({ session: s3 }) {
             /* @__PURE__ */ a3(
               RunList,
               {
-                rows: s3.rows,
-                lang: l3,
+                rows: s3.rows.slice(0, 3),
                 current: cur?.key,
-                select: (key) => {
-                  select(key === s3.rows[0]?.key ? null : key);
-                  confirm(false);
-                }
+                pinned: s3.baseline,
+                lang: l3,
+                onSelect: focusRun
               }
             ),
-            /* @__PURE__ */ a3("div", { class: "history-tools", children: !remove ? /* @__PURE__ */ a3($, { children: [
+            s3.rows.length > 3 && /* @__PURE__ */ a3("button", { class: "full soft", onClick: () => changeTab("history"), children: [
+              t3("View all runs", "查看全部记录"),
+              " (",
+              s3.rows.length,
+              ")",
+              /* @__PURE__ */ a3(Icon, { name: "next", size: 14 })
+            ] }),
+            /* @__PURE__ */ a3("div", { class: "history-tools", children: removing !== cur?.key ? /* @__PURE__ */ a3($, { children: [
               /* @__PURE__ */ a3("button", { class: "mini", onClick: () => reset(true), children: t3("Try sample", "查看示例") }),
-              /* @__PURE__ */ a3("button", { class: "mini", onClick: () => confirm(true), children: [
-                /* @__PURE__ */ a3(Icon, { name: "trash", size: 14 }),
-                t3("Remove selected", "移除选中记录")
-              ] })
+              /* @__PURE__ */ a3(
+                "button",
+                {
+                  class: "mini",
+                  onClick: () => {
+                    select(cur.key);
+                    confirm(cur.key);
+                  },
+                  children: [
+                    /* @__PURE__ */ a3(Icon, { name: "trash", size: 14 }),
+                    t3("Remove selected", "移除选中记录")
+                  ]
+                }
+              )
             ] }) : /* @__PURE__ */ a3($, { children: [
-              /* @__PURE__ */ a3("button", { class: "mini", onClick: () => confirm(false), children: t3("Cancel", "取消") }),
+              /* @__PURE__ */ a3("button", { class: "mini", onClick: () => confirm(null), children: t3("Cancel", "取消") }),
               /* @__PURE__ */ a3(
                 "button",
                 {
                   class: "mini danger",
                   onClick: () => {
-                    if (cur) s3.remove(cur.key);
-                    confirm(false);
+                    if (removing !== null) s3.remove(removing);
+                    confirm(null);
                     select(null);
                   },
                   children: t3("Confirm removal", "确认移除")
@@ -3533,45 +5037,64 @@ function Panel({ session: s3 }) {
             ] }) })
           ] })
         ] }),
-        screen === "archive" && /* @__PURE__ */ a3(Archive, { session: s3 }),
-        screen === "settings" && /* @__PURE__ */ a3(Settings, { session: s3 }),
-        screen === "check" && r3 && /* @__PURE__ */ a3(Check, { row: r3, lang: l3, onSave: save2 }),
-        screen === "choose" && r3 && /* @__PURE__ */ a3($, { children: [
-          /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-            "Run B is the one you selected. Use a shared or local receipt for A.",
-            "当前选中的是 B。你可以用收到的票根或本地记录作为 A。"
-          ) }),
-          /* @__PURE__ */ a3(
-            ImportReceipt,
-            {
-              lang: l3,
-              single: true,
-              onRead: (rows) => {
-                setOutside(rows[0]);
-                go("compare");
-              }
+        screen === "file" && (file ? /* @__PURE__ */ a3(
+          SessionViewer,
+          {
+            runs: file.rows,
+            direct: !file.journal,
+            lang: l3,
+            hide: s3.hide,
+            onClose: () => reset()
+          }
+        ) : /* @__PURE__ */ a3(
+          ImportReceipt,
+          {
+            lang: l3,
+            onRead: (rows) => loaded({ rows, journal: false }),
+            onJournal: (rows) => loaded({ rows, journal: true })
+          }
+        )),
+        screen === "archive" && /* @__PURE__ */ a3(Archive, { session: s3, input: archive }),
+        screen === "settings" && /* @__PURE__ */ a3(Settings, { session: s3, onLoad: openFile }),
+        screen === "check" && snapshot && (currentVisible ? /* @__PURE__ */ a3(
+          Check,
+          {
+            row: snapshot.slip,
+            lang: l3,
+            onSave: (next) => {
+              s3.update(snapshot.key, next);
+              back();
             }
-          ),
-          !!options.length && /* @__PURE__ */ a3("h3", { children: t3("Or pick a local run", "或选择本地记录") }),
-          /* @__PURE__ */ a3(
+          }
+        ) : /* @__PURE__ */ a3("p", { class: "hint", role: "alert", children: t3(
+          "This run has left the 30-run history. Return to the latest receipt.",
+          "这条记录已移出最近 30 条。请返回查看最新票根。"
+        ) })),
+        screen === "choose" && snapshot && /* @__PURE__ */ a3($, { children: [
+          /* @__PURE__ */ a3("div", { class: "choose-current", children: [
+            /* @__PURE__ */ a3("b", { children: "B" }),
+            /* @__PURE__ */ a3("span", { children: modelLabel(snapshot.slip, l3) }),
+            /* @__PURE__ */ a3("strong", { children: timeText(snapshot.slip, l3) })
+          ] }),
+          /* @__PURE__ */ a3("p", { class: "hint", children: t3("Use a local or shared receipt as A.", "选择一条本地记录或导入票根作为基准 A。") }),
+          !!options.length && /* @__PURE__ */ a3(
             RunList,
             {
               rows: options,
+              pinned: s3.baseline,
               lang: l3,
-              select: (key) => {
-                against(key);
-                go("compare");
-              }
+              onSelect: (entry) => compare(entry.slip, snapshot.slip)
             }
-          )
+          ),
+          /* @__PURE__ */ a3(ImportReceipt, { lang: l3, single: true, onRead: (rows) => compare(rows[0], snapshot.slip, true) })
         ] }),
-        screen === "compare" && compareRows.length === 2 && /* @__PURE__ */ a3($, { children: [
+        screen === "compare" && pair.length === 2 && /* @__PURE__ */ a3($, { children: [
           /* @__PURE__ */ a3("div", { class: "actions", children: [
             /* @__PURE__ */ a3("button", { class: "primary", onClick: () => go("share"), children: [
               /* @__PURE__ */ a3(Icon, { name: "export" }),
               t3("Share pair", "分享对比")
             ] }),
-            !demo && /* @__PURE__ */ a3("button", { onClick: () => swap(!reverse), children: [
+            !demo && /* @__PURE__ */ a3("button", { onClick: () => setPair([...pair].reverse()), children: [
               /* @__PURE__ */ a3(Icon, { name: "swap" }),
               t3("Swap", "交换")
             ] })
@@ -3579,15 +5102,28 @@ function Panel({ session: s3 }) {
           outside && /* @__PURE__ */ a3("p", { class: "hint", children: [
             t3("Imported run", "外部记录"),
             " ",
-            reverse ? "B" : "A",
-            " · ",
+            pair[0] === outside ? "A" : "B",
+            " ·",
+            " ",
             t3("Self-reported", "用户自报")
           ] }),
-          /* @__PURE__ */ a3(Comparison, { rows: compareRows, lang: l3 })
+          /* @__PURE__ */ a3(Comparison, { rows: pair, lang: l3 }),
+          snapshot && !demo && /* @__PURE__ */ a3(
+            "button",
+            {
+              class: "full soft",
+              onClick: () => {
+                setPair([]);
+                source(null);
+                go("choose");
+              },
+              children: t3("Choose another baseline", "更换对比基准")
+            }
+          )
         ] }),
         screen === "share" && shareRows.length > 0 && /* @__PURE__ */ a3(Share, { input: shareRows, lang: l3, demo, hide: s3.hide, onHide: (v3) => s3.setHidden(v3) }),
-        home && /* @__PURE__ */ a3("div", { class: "foot", children: [
-          /* @__PURE__ */ a3(Icon, { name: "lock", size: 14 }),
+        home && !demo && /* @__PURE__ */ a3("div", { class: "foot", children: [
+          /* @__PURE__ */ a3(Icon, { name: "lock", size: 13 }),
           s3.memoryOnly ? t3("Memory only", "仅在内存中") : t3("Stored in this tab", "仅保留在当前标签页")
         ] })
       ]
@@ -3596,10 +5132,13 @@ function Panel({ session: s3 }) {
 }
 
 // src/common.css
-var common_default = ".rs {\n  --ink: #122835;\n  --sheet: #fcfaf3;\n  --signal: #ff743d;\n  --hot: #af3710;\n  --night: #0d202b;\n  --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;\n  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  --text: #19303b;\n  --muted: #52646c;\n  --line: #ced6d6;\n  --base: #eff1ee;\n  --surface: #fff;\n  --tint: #e5eae6;\n  --accent: #a33510;\n  --edge: #bac7c8;\n  --focus: #b33c0e;\n  --act: #ff783e;\n  --danger: #ab261c;\n  --ok: #097250;\n  --dim: #4d616b;\n  color-scheme: light;\n  font: 400 14px/1.5 var(--sans);\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n  text-align: start;\n  letter-spacing: 0;\n  box-sizing: border-box;\n  text-rendering: optimizeLegibility;\n  -webkit-font-smoothing: antialiased;\n  overflow-wrap: anywhere;\n}\n.rs.dark {\n  color-scheme: dark;\n  --base: #1d2024;\n  --surface: #2b3035;\n  --text: #f2f3f1;\n  --muted: #b9c1c4;\n  --line: #393e43;\n  --edge: #4b5359;\n  --tint: #33393e;\n  --accent: #ff9b69;\n  --focus: #ff995c;\n  --act: #ff854c;\n  --danger: #ffa598;\n  --ok: #6fdaab;\n  --dim: #b2babe;\n}\n.rs *,\n.rs *:before,\n.rs *:after {\n  box-sizing: border-box;\n}\n.rs :where(h1, h2, h3, p, figure, dl, dt, dd, fieldset, legend, ul) {\n  margin: 0;\n  padding: 0;\n}\n.rs :where(button, textarea, select, input) {\n  font: inherit;\n  color: inherit;\n  letter-spacing: inherit;\n  margin: 0;\n}\n.rs :where(svg) {\n  display: block;\n  flex: none;\n}\n.rs :where(button, a, summary, label.choice) {\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n}\n.rs :where(button, a, summary, select, input[type='checkbox'], .choice) {\n  cursor: pointer;\n}\n.rs :where(button, a, summary, textarea, select, input):focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs a {\n  color: inherit;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n.rs :where(button, .link-button) {\n  background: var(--surface);\n  color: var(--text);\n  border: 1px solid var(--edge);\n  padding: 8px 12px;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font-size: 13px;\n  line-height: 1.3;\n  font-weight: 600;\n  text-decoration: none;\n  min-height: 38px;\n  transition:\n    background 0.14s,\n    border-color 0.14s,\n    transform 0.14s;\n  min-width: 0;\n}\n.rs button:hover,\n.rs .link-button:hover {\n  background: var(--tint);\n  border-color: var(--muted);\n}\n.rs button:active,\n.rs .link-button:active {\n  transform: translateY(1px);\n}\n.rs button:disabled {\n  opacity: 0.65;\n  cursor: wait;\n}\n.rs button.primary,\n.rs .link-button.primary {\n  color: #23170f;\n  border-color: var(--act);\n  background: var(--act);\n  font-weight: 700;\n}\n.rs button.primary:hover,\n.rs .link-button.primary:hover {\n  background: #ff9c66;\n  border-color: #ff9c66;\n}\n.rs button.soft {\n  border-color: transparent;\n  background: transparent;\n  color: var(--muted);\n}\n.rs button.soft:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs button.danger {\n  color: var(--danger);\n}\n.rs .actions {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n}\n.rs .actions > :only-child,\n.rs .actions > :last-child:nth-child(odd) {\n  grid-column: 1/-1;\n}\n.rs .actions > button {\n  padding-inline: 6px;\n}\n.rs .mark,\n.rs .mark svg {\n  display: block;\n  width: 1.42em;\n  height: 1.42em;\n  flex: none;\n}\n.rs .brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35em;\n  font-size: 18px;\n  letter-spacing: -0.045em;\n  font-weight: 725;\n  line-height: 1;\n}\n.rs .hint {\n  font-size: 13px;\n  line-height: 1.6;\n  color: var(--muted);\n  margin: 10px 0;\n}\n.rs .choice {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  line-height: 1.5;\n  min-height: 30px;\n  padding: 5px 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .choice input {\n  flex: none;\n  accent-color: var(--accent);\n  width: 17px;\n  height: 17px;\n  margin-top: 1px;\n}\n.rs .print {\n  display: block;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16/9;\n  border-radius: 10px;\n  box-shadow: 0 3px 10px #162e3814;\n}\n.rs .share-tools {\n  margin-top: 13px;\n}\n.rs .share-tools .actions {\n  margin-top: 10px;\n}\n.rs .share-tools .link-button {\n  width: 100%;\n  margin-top: 10px;\n}\n.rs .announce {\n  color: var(--accent);\n  font-size: 13px;\n  font-weight: 550;\n  line-height: 1.45;\n}\n.rs .announce:not(:empty) {\n  margin: 9px 0;\n}\n.rs .manual {\n  display: block;\n  width: 100%;\n  min-height: 100px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  border-radius: 8px;\n  font: 12px/1.45 var(--mono);\n  padding: 9px;\n}\n.rs details {\n  border-top: 1px solid var(--line);\n  margin: 14px 0;\n}\n.rs summary {\n  font-size: 13px;\n  font-weight: 600;\n  list-style: none;\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 0;\n}\n.rs summary::-webkit-details-marker {\n  display: none;\n}\n.rs summary:after {\n  content: '';\n  height: 7px;\n  width: 7px;\n  border-right: 1.6px solid;\n  border-bottom: 1.6px solid;\n  transform: rotate(45deg);\n  margin: -4px 6px 0 0;\n}\n.rs details[open] > summary:after {\n  transform: rotate(225deg);\n  margin: 4px 6px 0 0;\n}\n.rs .data-table {\n  border-collapse: collapse;\n  table-layout: fixed;\n  width: 100%;\n  font-size: 12px;\n  line-height: 1.42;\n  text-align: start;\n}\n.rs .data-table th,\n.rs .data-table td {\n  padding: 8px 4px;\n  text-align: left;\n  border-bottom: 1px solid var(--line);\n  vertical-align: top;\n}\n.rs .data-table td {\n  font-weight: 550;\n}\n.rs .data-table th {\n  font-weight: 450;\n  color: var(--muted);\n}\n.rs .data-table th:first-child {\n  width: 42%;\n}\n.rs .data-table.paired th:first-child {\n  width: 30%;\n}\n.rs .data-table thead th {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .data-table .diff td {\n  color: var(--accent);\n  font-weight: 660;\n}\n.rs .data-table .diff {\n  background: color-mix(in srgb, var(--act) 6%, transparent);\n}\n.rs .bars {\n  display: grid;\n  gap: 16px;\n  margin: 20px 0 13px;\n}\n.rs .bars > div > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .bars b {\n  color: var(--accent);\n}\n.rs .bars strong {\n  margin-left: auto;\n  text-align: right;\n}\n.rs .bar {\n  display: block;\n  height: 6px;\n  background: var(--line);\n  border-radius: 3px;\n  overflow: hidden;\n  margin-top: 8px;\n}\n.rs .bar span {\n  display: block;\n  height: 100%;\n  background: var(--muted);\n  border-radius: inherit;\n}\n.rs .bars > div + div .bar span {\n  background: var(--signal);\n}\n.rs .delta {\n  font-size: 17px;\n  font-weight: 650;\n  letter-spacing: -0.015em;\n}\n.rs .ribbon {\n  position: absolute;\n  pointer-events: none;\n  display: block;\n  overflow: hidden;\n}\n.rs .ribbon svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .rs *,\n  .rs *:before,\n  .rs *:after {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n@media (forced-colors: active) {\n  .rs button {\n    border: 1px solid ButtonText;\n  }\n  .rs .bar span,\n  .rs .r-status {\n    background: CanvasText;\n  }\n}\n.rs .import {\n  margin: 14px 0;\n}\n.rs .import > button {\n  width: 100%;\n}\n.rs .paste {\n  display: flex;\n  gap: 8px;\n  margin: 10px 0;\n}\n.rs .paste input {\n  background: var(--surface);\n  min-width: 0;\n  width: 100%;\n  border: 1px solid var(--edge);\n  border-radius: 9px;\n  font-size: 13px;\n  padding: 7px 10px;\n}\n.rs .paste input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .paste button {\n  flex: none;\n}\n.rs .share-tools .offline {\n  display: flex;\n  margin: 4px auto 0;\n}\n";
+var common_default = ".rs {\n  --ink: #122835;\n  --sheet: #fcfaf3;\n  --signal: #ff743d;\n  --hot: #af3710;\n  --night: #0d202b;\n  --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;\n  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  --text: #19303b;\n  --muted: #52646c;\n  --line: #ced6d6;\n  --base: #f3f4f1;\n  --surface: #fff;\n  --tint: #e5eae6;\n  --accent: #a33510;\n  --edge: #bac7c8;\n  --focus: #b33c0e;\n  --act: #ff783e;\n  --danger: #ab261c;\n  --ok: #097250;\n  --dim: #4d616b;\n  color-scheme: light;\n  font: 400 14px/1.5 var(--sans);\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n  text-align: start;\n  letter-spacing: 0;\n  box-sizing: border-box;\n  text-rendering: optimizeLegibility;\n  -webkit-font-smoothing: antialiased;\n  overflow-wrap: anywhere;\n}\n.rs.dark {\n  color-scheme: dark;\n  --base: #1b2024;\n  --surface: #282e33;\n  --text: #f2f3f1;\n  --muted: #b9c1c4;\n  --line: #394148;\n  --edge: #536068;\n  --tint: #30393f;\n  --accent: #ffa277;\n  --focus: #ff995c;\n  --act: #ff854c;\n  --danger: #ffa598;\n  --ok: #6fdaab;\n  --dim: #b2babe;\n}\n.rs *,\n.rs *:before,\n.rs *:after {\n  box-sizing: border-box;\n}\n.rs :where(h1, h2, h3, p, figure, dl, dt, dd, fieldset, legend, ul) {\n  margin: 0;\n  padding: 0;\n}\n.rs :where(button, textarea, select, input) {\n  font: inherit;\n  color: inherit;\n  letter-spacing: inherit;\n  margin: 0;\n}\n.rs :where(svg) {\n  display: block;\n  flex: none;\n}\n.rs :where(button, a, summary, label.choice) {\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n}\n.rs :where(button, a, summary, select, input[type='checkbox'], .choice) {\n  cursor: pointer;\n}\n.rs :where(button, a, summary, textarea, select, input):focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs a {\n  color: inherit;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n.rs :where(button, .link-button) {\n  background: var(--surface);\n  color: var(--text);\n  border: 1px solid var(--edge);\n  padding: 8px 12px;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font-size: 13px;\n  line-height: 1.3;\n  font-weight: 600;\n  text-decoration: none;\n  min-height: 38px;\n  transition:\n    background 0.14s,\n    border-color 0.14s,\n    transform 0.14s;\n  min-width: 0;\n}\n.rs button:hover,\n.rs .link-button:hover {\n  background: var(--tint);\n  border-color: var(--muted);\n}\n.rs button:active,\n.rs .link-button:active {\n  transform: translateY(1px);\n}\n.rs button:disabled {\n  opacity: 0.65;\n  cursor: not-allowed;\n}\n.rs button.primary,\n.rs .link-button.primary {\n  color: #23170f;\n  border-color: var(--act);\n  background: var(--act);\n  font-weight: 700;\n}\n.rs button.primary:hover,\n.rs .link-button.primary:hover {\n  background: #ff9c66;\n  border-color: #ff9c66;\n}\n.rs button.soft {\n  border-color: transparent;\n  background: transparent;\n  color: var(--muted);\n}\n.rs button.soft:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs button.danger {\n  color: var(--danger);\n}\n.rs .actions {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n}\n.rs .actions > :only-child,\n.rs .actions > :last-child:nth-child(odd) {\n  grid-column: 1/-1;\n}\n.rs .actions > button {\n  padding-inline: 6px;\n}\n.rs .mark,\n.rs .mark svg {\n  display: block;\n  width: 1.42em;\n  height: 1.42em;\n  flex: none;\n}\n.rs .brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35em;\n  font-size: 18px;\n  letter-spacing: -0.045em;\n  font-weight: 725;\n  line-height: 1;\n}\n.rs .hint {\n  font-size: 13px;\n  line-height: 1.6;\n  color: var(--muted);\n  margin: 10px 0;\n}\n.rs .choice {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  line-height: 1.5;\n  min-height: 30px;\n  padding: 5px 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .choice input {\n  flex: none;\n  accent-color: var(--accent);\n  width: 17px;\n  height: 17px;\n  margin-top: 1px;\n}\n.rs .print {\n  display: block;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16/9;\n  border-radius: 10px;\n  box-shadow: 0 3px 10px #162e3814;\n}\n.rs .share-tools {\n  margin-top: 13px;\n}\n.rs .share-tools .actions {\n  margin-top: 10px;\n}\n.rs .share-tools .link-button {\n  width: 100%;\n  margin-top: 10px;\n}\n.rs .announce {\n  color: var(--accent);\n  font-size: 13px;\n  font-weight: 550;\n  line-height: 1.45;\n}\n.rs .announce:not(:empty) {\n  margin: 9px 0;\n}\n.rs .manual {\n  display: block;\n  width: 100%;\n  min-height: 100px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  border-radius: 8px;\n  font: 12px/1.45 var(--mono);\n  padding: 9px;\n}\n.rs details {\n  border-top: 1px solid var(--line);\n  margin: 14px 0;\n}\n.rs summary {\n  font-size: 13px;\n  font-weight: 600;\n  list-style: none;\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 0;\n}\n.rs summary::-webkit-details-marker {\n  display: none;\n}\n.rs summary:after {\n  content: '';\n  height: 7px;\n  width: 7px;\n  border-right: 1.6px solid;\n  border-bottom: 1.6px solid;\n  transform: rotate(45deg);\n  margin: -4px 6px 0 0;\n}\n.rs details[open] > summary:after {\n  transform: rotate(225deg);\n  margin: 4px 6px 0 0;\n}\n.rs .data-table {\n  border-collapse: collapse;\n  table-layout: fixed;\n  width: 100%;\n  font-size: 12px;\n  line-height: 1.42;\n  text-align: start;\n}\n.rs .data-table th,\n.rs .data-table td {\n  padding: 8px 4px;\n  text-align: left;\n  border-bottom: 1px solid var(--line);\n  vertical-align: top;\n}\n.rs .data-table td {\n  font-weight: 550;\n}\n.rs .data-table th {\n  font-weight: 450;\n  color: var(--muted);\n}\n.rs .data-table th:first-child {\n  width: 42%;\n}\n.rs .data-table.paired th:first-child {\n  width: 30%;\n}\n.rs .data-table thead th {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .data-table .diff td {\n  color: var(--accent);\n  font-weight: 660;\n}\n.rs .data-table .diff {\n  background: color-mix(in srgb, var(--act) 6%, transparent);\n}\n.rs .bars {\n  display: grid;\n  gap: 16px;\n  margin: 20px 0 13px;\n}\n.rs .bars > div > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .bars b {\n  color: var(--accent);\n}\n.rs .bars strong {\n  margin-left: auto;\n  text-align: right;\n}\n.rs .bar {\n  display: block;\n  height: 6px;\n  background: var(--line);\n  border-radius: 3px;\n  overflow: hidden;\n  margin-top: 8px;\n}\n.rs .bar span {\n  display: block;\n  height: 100%;\n  background: var(--muted);\n  border-radius: inherit;\n}\n.rs .bars > div + div .bar span {\n  background: var(--signal);\n}\n.rs .delta {\n  font-size: 17px;\n  font-weight: 650;\n  letter-spacing: -0.015em;\n}\n.rs .ribbon {\n  position: absolute;\n  pointer-events: none;\n  display: block;\n  overflow: hidden;\n}\n.rs .ribbon svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .rs *,\n  .rs *:before,\n  .rs *:after {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n@media (forced-colors: active) {\n  .rs button {\n    border: 1px solid ButtonText;\n  }\n  .rs .bar span,\n  .rs .r-status {\n    background: CanvasText;\n  }\n}\n.rs .import {\n  margin: 14px 0;\n}\n.rs .import > button {\n  width: 100%;\n}\n.rs .paste {\n  display: flex;\n  gap: 8px;\n  margin: 10px 0;\n}\n.rs .paste input {\n  background: var(--surface);\n  min-width: 0;\n  width: 100%;\n  border: 1px solid var(--edge);\n  border-radius: 9px;\n  font-size: 13px;\n  padding: 7px 10px;\n}\n.rs .paste input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .paste button {\n  flex: none;\n}\n.rs .share-tools .offline {\n  display: flex;\n  margin: 4px auto 0;\n}\n\n.rs [hidden] {\n  display: none !important;\n}\n.rs button.mini {\n  min-height: 32px;\n  border: none;\n  background: transparent;\n  color: var(--muted);\n  border-radius: 7px;\n  font-size: 12px;\n  font-weight: 560;\n  padding: 5px 7px;\n  gap: 5px;\n}\n.rs .mini:hover:not(:disabled),\n.rs .mini[aria-pressed='true'] {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .mini[aria-pressed='true'] {\n  color: var(--accent);\n}\n.rs .mini.danger {\n  color: var(--danger);\n}\n.rs .delta-line,\n.rs .compare-controls,\n.rs .judgement {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.rs .delta-line {\n  flex-wrap: wrap;\n  row-gap: 4px;\n}\n.rs .percent {\n  font: 600 13px/1.45 var(--mono);\n  color: var(--accent);\n  padding-inline-start: 10px;\n  border-left: 1px solid var(--edge);\n}\n.rs .judgement {\n  align-items: flex-start;\n  color: var(--muted);\n  margin: 12px 0 18px;\n  font-size: 13px;\n  line-height: 1.55;\n  gap: 7px;\n}\n.rs .judgement svg {\n  color: var(--accent);\n  margin-top: 2px;\n}\n.rs .judgement.match svg {\n  color: var(--ok);\n}\n.rs .compare-controls {\n  border-top: 1px solid var(--line);\n  padding: 9px 1px 3px;\n  justify-content: space-between;\n  font-size: 13px;\n}\n.rs .compare-controls strong {\n  font-weight: 620;\n}\n.rs .comp {\n  margin-bottom: 18px;\n}\n.rs .section-switch {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: minmax(0, 1fr);\n  border-bottom: 1px solid var(--line);\n  gap: 4px;\n}\n.rs .section-switch button {\n  padding: 6px 0;\n  font-size: 13px;\n  font-weight: 540;\n  background: none;\n  color: var(--muted);\n  gap: 6px;\n  border: none;\n  border-radius: 5px 5px 0 0;\n  position: relative;\n}\n.rs .section-switch button:hover {\n  color: var(--text);\n  background: var(--tint);\n}\n.rs .section-switch button[aria-pressed='true'] {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .section-switch button[aria-pressed='true'] svg {\n  color: var(--accent);\n}\n.rs .section-switch button[aria-pressed='true']:after {\n  content: '';\n  position: absolute;\n  inset: auto 0 -1px;\n  height: 2px;\n  background: var(--act);\n}\n.rs .baseline-line,\n.rs .pin-tag,\n.rs .baseline-line > span {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--accent);\n}\n.rs .baseline-line {\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n  justify-content: space-between;\n  padding: 1px 3px 1px 7px;\n  border-radius: 7px;\n  margin: 6px 0;\n}\n.rs .baseline-line .mini:first-child {\n  padding-inline-start: 0;\n  color: inherit;\n}\n.rs .baseline-line .mini:last-child {\n  flex: none;\n}\n.rs .pin-tag {\n  margin-top: 5px;\n  font-size: 11.5px;\n}\n.rs .runlist .pin-tag svg {\n  color: inherit;\n}\n.rs .filters {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n  margin: 6px 0;\n}\n.rs .filters .find,\n.rs .filters select {\n  border: 1px solid var(--edge);\n  border-radius: 8px;\n  font-size: 13px;\n  min-height: 37px;\n  min-width: 0;\n  background: var(--surface);\n  color: var(--text);\n  padding: 6px 7px;\n}\n.rs .filters .find {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-inline: 11px;\n  color: var(--muted);\n  grid-column: 1/-1;\n}\n.rs .find input {\n  font-size: inherit;\n  min-width: 0;\n  width: 100%;\n  background: none;\n  outline: none;\n  border: 0;\n  padding: 0;\n  color: var(--text);\n}\n.rs .find input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .find:focus-within {\n  outline: 2px solid var(--focus);\n  outline-offset: 2px;\n}\n.rs .list-legend {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  color: var(--muted);\n  min-height: 38px;\n}\n.rs .list-legend strong {\n  color: var(--text);\n  font-size: 14px;\n}\n.rs .list-legend [role='status'] {\n  margin-inline-end: auto;\n}\n.rs .list-legend .mini:last-child {\n  color: var(--accent);\n}\n.rs .list-legend .mini:first-child {\n  margin-left: -5px;\n}\n.rs .list-legend > .mini:disabled {\n  color: var(--muted);\n}\n.rs .journal .runlist li + li {\n  border-top: 1px solid var(--line);\n}\n.rs .journal .runlist button {\n  border-radius: 6px;\n  padding-block: 12px;\n}\n.rs .empty-message {\n  padding: 20px 8px 12px;\n  text-align: center;\n}\n.rs .empty-message svg {\n  margin: 0 auto 12px;\n  color: var(--accent);\n}\n.rs .empty-message h3 {\n  font-size: 17px;\n  letter-spacing: -0.015em;\n}\n.rs .import {\n  border-radius: 8px;\n}\n.rs .import.dragging {\n  outline: 2px dashed var(--accent);\n  outline-offset: 5px;\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n}\n.rs .pick-run {\n  grid-column: 1/-1;\n  max-height: min(44vh, 360px);\n  overflow: auto;\n  scrollbar-width: thin;\n  padding: 4px 7px;\n}\n.rs .pick-run h3 {\n  font-size: 14px;\n  margin-bottom: 6px;\n}\n.rs .file-history .hint {\n  margin: 2px 0 12px;\n}\n.rs .file-history .section-switch {\n  margin-bottom: 14px;\n}\n.rs .file-detail > .list-legend {\n  margin-bottom: 12px;\n}\n.rs .file-detail > .actions {\n  margin-top: 16px;\n}\n.rs .share-more {\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--line);\n}\n.rs .share-more .actions {\n  margin-top: 0;\n}\n.rs .share-more[open] {\n  padding-bottom: 9px;\n}\n.rs .share-main .soft {\n  color: var(--text);\n  border-color: var(--line);\n  font-weight: 550;\n}\n.rs .share-main .soft:hover {\n  background: var(--tint);\n  border-color: var(--edge);\n}\n.rs .share-tools .announce:empty {\n  display: none;\n}\n.rs .share-tools .choice {\n  align-items: center;\n}\n.rs .share-tools .choice input {\n  margin: 0;\n}\n.rs .manual:focus {\n  outline: 2px solid var(--focus);\n}\n.rs .session-view:focus,\n.rs .example-result:focus {\n  outline: none;\n}\n.rs .example-result,\n.rs .session-view {\n  scroll-margin-top: 18px;\n}\n";
+
+// src/journal.css
+var journal_default = ".rs .ticket {\n  --pad: clamp(14px, 5.6cqw, 24px);\n  position: relative;\n  color: var(--ink);\n  background: var(--sheet);\n  border-radius: 14px;\n  box-shadow:\n    0 2px 4px #1128300c,\n    0 10px 28px -10px #06192624;\n  isolation: isolate;\n}\n.rs .ticket-head {\n  color: #fcfaf4;\n  position: relative;\n  overflow: hidden;\n  background: #102732;\n  border-radius: 13px 13px 0 0;\n  padding: var(--pad);\n  isolation: isolate;\n}\n.rs .ticket-head:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  border: 1px solid #ffffff0d;\n  z-index: -1;\n}\n.rs .ticket-head .ribbon {\n  width: 79%;\n  height: auto;\n  bottom: -3%;\n  right: -23%;\n  opacity: 0.93;\n  z-index: -2;\n  mask-image: linear-gradient(to right, transparent 0%, #0003 14%, #000 42%);\n}\n.rs .ticket-head:before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  background:\n    linear-gradient(90deg, #122b39 1%, #122b39c9 40%, #0c1d2700 83%),\n    linear-gradient(0deg, #0f222ff0 2%, #0e233100 36%);\n}\n.rs .ticket-kicker {\n  display: flex;\n  gap: 10px;\n  align-items: baseline;\n  font-weight: 550;\n  font-size: 12px;\n  line-height: 1.4;\n  color: #c1d2da;\n}\n.rs .ticket-kicker > span + span {\n  font: 500 10px/1 var(--mono);\n  letter-spacing: 0.065em;\n  opacity: 0.9;\n}\n.rs .digits {\n  display: block;\n  width: max-content;\n  max-width: 100%;\n  margin: 9px 0 18px -2px;\n  font:\n    700 clamp(38px, 17.7cqw, 76px)/1 'Inter',\n    'Segoe UI',\n    Arial,\n    sans-serif;\n  letter-spacing: -0.06em;\n  text-shadow: 0 2px 14px #0c1e298c;\n}\n.rs .digits.longer {\n  font-size: clamp(30px, 12.5cqw, 58px);\n}\n.rs .digits.wording {\n  font: 660 clamp(22px, 8.6cqw, 34px)/1.25 var(--sans);\n  letter-spacing: -0.02em;\n  margin: 14px 0 17px;\n}\n.rs .ticket-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 9px;\n  font-size: 14px;\n  line-height: 1.4;\n  font-weight: 600;\n  color: #f5f6f3;\n}\n.rs .ticket-label i {\n  height: 11px;\n  border-right: 1px solid #79929c;\n}\n.rs .ticket-body {\n  padding: calc(var(--pad) - 1px) var(--pad) 13px;\n}\n.rs .ticket-body dl {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.rs .ticket-body dl div,\n.rs .factor {\n  display: flex;\n  gap: 12px;\n  align-items: baseline;\n  justify-content: space-between;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.rs .ticket-body dt {\n  flex: none;\n  color: #536268;\n  font-size: 12px;\n}\n.rs .ticket-body dd {\n  text-align: right;\n  font-weight: 610;\n}\n.rs .factor {\n  margin: 14px 0 0;\n  padding: 9px 0 0;\n  border-top: 1px solid #deded6;\n  font-size: 12px;\n  color: #4e606a;\n}\n.rs .factor strong {\n  font-size: 16px;\n  color: #a7370e;\n}\n.rs .tear {\n  height: 1px;\n  margin: 15px calc(0px - var(--pad)) 13px;\n  background: repeating-linear-gradient(90deg, #bbc5c4 0 5px, transparent 5px 10px);\n  position: relative;\n}\n.rs .tear:before,\n.rs .tear:after {\n  content: '';\n  display: block;\n  position: absolute;\n  top: -7px;\n  width: 15px;\n  height: 15px;\n  border-radius: 50%;\n  background: var(--base);\n}\n.rs .tear:before {\n  left: -8px;\n}\n.rs .tear:after {\n  right: -8px;\n}\n.rs .evidence {\n  display: flex;\n  gap: 5px;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  color: #455861;\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n}\n.rs .evidence span {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.rs .runlist {\n  list-style: none;\n  margin: 0 -5px;\n}\n.rs .runlist button {\n  display: grid;\n  grid-template-columns: 6px minmax(0, 1fr) 14px;\n  gap: 8px;\n  text-align: left;\n  width: 100%;\n  padding: 10px 8px;\n  border: none;\n  background: transparent;\n  font-weight: 400;\n}\n.rs .runlist button[aria-current],\n.rs .runlist button:hover {\n  background: var(--tint);\n}\n.rs .r-line {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 5px;\n  font-size: 13px;\n}\n.rs .r-line b {\n  font-weight: 620;\n}\n.rs .r-line strong {\n  font-weight: 600;\n  text-align: right;\n}\n.rs .r-status {\n  display: block;\n  width: 6px;\n  height: 6px;\n  align-self: start;\n  margin-top: 6px;\n  border-radius: 50%;\n  background: var(--muted);\n}\n.rs .r-status.sampled {\n  background: var(--ok);\n}\n.rs .r-status.failed,\n.rs .r-status.oom {\n  background: var(--danger);\n}\n.rs .r-status.exported {\n  background: var(--accent);\n}\n.rs .r-detail {\n  display: block;\n  color: var(--muted);\n  font-size: 11.5px;\n  line-height: 1.45;\n  margin-top: 4px;\n}\n.rs .runlist svg {\n  color: var(--muted);\n}\n\n.rs .sample-count {\n  font-size: 13px;\n  color: var(--muted);\n  margin: 6px 0 13px;\n}\n.rs .group-report {\n  container-type: inline-size;\n  background: var(--surface);\n  padding: 16px clamp(12px, 4cqw, 22px) 0;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  margin-bottom: 15px;\n  box-shadow: 0 3px 8px -4px #11243312;\n}\n.rs .group-heading,\n.rs .trend figcaption {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n}\n.rs .group-heading h3 {\n  font-size: 17px;\n  line-height: 1.35;\n  letter-spacing: -0.025em;\n  font-weight: 670;\n}\n.rs .group-heading > span {\n  font-size: 12px;\n  font-weight: 580;\n  color: var(--muted);\n  flex: none;\n}\n.rs .group-by {\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n  margin-top: 3px;\n}\n.rs .group-stats {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px 6px;\n  border-top: 1px solid var(--line);\n  margin: 15px 0 4px;\n  padding-top: 12px;\n}\n.rs .group-stats div:first-child {\n  grid-column: 1/-1;\n}\n.rs .group-stats dt {\n  font-size: 12px;\n  color: var(--muted);\n  font-weight: 500;\n}\n.rs .group-stats dd {\n  font-size: clamp(13px, 5.9cqw, 18px);\n  font-weight: 630;\n  letter-spacing: -0.02em;\n  line-height: 1.25;\n  margin-top: 3px;\n}\n.rs .group-stats div:first-child dd {\n  font-size: clamp(24px, 11.4cqw, 36px);\n  letter-spacing: -0.045em;\n  color: var(--text);\n}\n.rs .group-stats div:first-child dt {\n  color: var(--accent);\n  font-weight: 620;\n}\n.rs .trend {\n  margin: 13px 0 16px;\n}\n\n.rs .trend svg {\n  width: 100%;\n  height: auto;\n  display: block;\n  overflow: visible;\n}\n.rs .graph-area {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: stretch;\n  column-gap: 9px;\n  margin: 7px 0;\n}\n.rs .graph-labels {\n  font: 500 clamp(10px, 3.5cqw, 12px)/1 var(--mono);\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  color: var(--muted);\n  text-align: end;\n}\n.rs .graph-labels span {\n  display: flex;\n  align-items: center;\n  justify-content: end;\n  height: 22%;\n}\n.rs .graph-labels.flat {\n  justify-content: center;\n}\n.rs .trace {\n  position: relative;\n  align-self: center;\n  border-radius: 3px;\n}\n.rs .trace input[type='range'] {\n  appearance: none;\n  width: 100%;\n  height: 100%;\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  cursor: crosshair;\n  touch-action: pan-y;\n}\n.rs .trace input[type='range']::-webkit-slider-thumb {\n  appearance: none;\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace input[type='range']::-moz-range-thumb {\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace:has(input:focus-visible) {\n  outline: 2px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs .trend figcaption strong {\n  color: var(--text);\n  font-size: 12px;\n  font-weight: 600;\n  text-align: start;\n}\n.rs .trend figcaption span {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n.rs .trend figcaption span:before {\n  content: '';\n  display: inline-block;\n  width: 17px;\n  border-top: 1px dashed;\n}\n.rs .plot-range {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 11px;\n  color: var(--muted);\n  grid-column: 2;\n}\n\n.rs .trend figcaption {\n  font-size: 11px;\n  color: var(--muted);\n  line-height: 1.5;\n  text-align: center;\n}\n.rs .group-report .actions > button {\n  font-size: 12px;\n  padding-inline: 3px;\n  gap: 5px;\n  line-height: 1.34;\n}\n.rs .group-report details {\n  margin: 13px 0 0;\n}\n.rs .group-report summary {\n  font-weight: 550;\n  color: var(--muted);\n}\n.rs .group-report details[open] {\n  padding-bottom: 6px;\n}\n.rs .group-report details + details {\n  margin-top: 0;\n}\n.rs .group-report .group-copy button {\n  width: 100%;\n  margin-bottom: 7px;\n}\n.rs .group-report .group-copy .choice {\n  padding: 0 0 8px;\n}\n.rs .group-report .manual {\n  margin-bottom: 8px;\n}\n.rs .repeat-rules p {\n  margin-top: 0;\n}\n@container (min-width:360px) {\n  .rs .group-report .group-stats {\n    grid-template-columns: 1.3fr 1fr 1fr;\n    align-items: baseline;\n    column-gap: 12px;\n  }\n  .rs .group-report .group-stats div:first-child {\n    grid-column: auto;\n  }\n  .rs .group-report .group-stats div:first-child dd {\n    font-size: clamp(21px, 5.6cqw, 34px);\n  }\n  .rs .group-report .group-stats dd {\n    font-size: clamp(16px, 4.2cqw, 24px);\n  }\n  .rs .group-report .actions > button {\n    font-size: 14px;\n  }\n  .rs .group-report .trend figcaption,\n  .rs .group-report .plot-range {\n    font-size: 12px;\n  }\n  .rs .group-report .trend figcaption strong {\n    font-size: 14px;\n  }\n}\n@container (max-width:285px) {\n  .rs .filters select {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .group-report .actions {\n    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));\n  }\n  .rs .group-report .actions > button {\n    font-size: 12px;\n  }\n}\n@media (forced-colors: active) {\n  .rs .section-switch button[aria-pressed='true'] {\n    border-bottom: 2px solid SelectedItem;\n  }\n  .rs .trend path,\n  .rs .trend circle {\n    stroke: CanvasText;\n  }\n}\n.rs .group-preview .actions {\n  margin: 10px 0 12px;\n}\n.rs .group-preview .group-markdown {\n  display: block;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1.6;\n}\n.rs .group-preview .manual {\n  margin-top: 5px;\n  min-height: 100px;\n  resize: vertical;\n}\n.rs .group-preview .print {\n  margin: 5px 0 12px;\n  border-radius: 8px;\n}\n.rs .group-report .group-preview .actions button {\n  margin: 0;\n}\n@container (max-width:300px) {\n  .rs .group-preview .actions {\n    grid-template-columns: 1fr;\n  }\n}\n.rs .unmatched ul {\n  list-style: none;\n}\n.rs .unmatched button {\n  display: flex;\n  width: 100%;\n  justify-content: space-between;\n  background: transparent;\n  border: none;\n  padding: 9px 5px;\n  text-align: left;\n  font-size: 13px;\n}\n.rs .unmatched button:hover {\n  background: var(--tint);\n}\n.rs .unmatched b {\n  font-weight: 600;\n  line-height: 1.45;\n}\n.rs .unmatched button span span {\n  display: block;\n  font-size: 12px;\n  font-weight: 450;\n  margin-top: 4px;\n  color: var(--muted);\n}\n.rs .unmatched button svg {\n  color: var(--muted);\n}\n.rs .group-by {\n  text-wrap: pretty;\n}\n";
 
 // src/panel.css
-var panel_default = ":host {\n  display: block;\n  container-type: inline-size;\n  scrollbar-width: thin;\n}\n:host > div {\n  min-height: 100%;\n}\n.rs {\n  margin: 0 auto;\n  min-height: 100%;\n  max-width: 580px;\n  background: var(--base);\n  padding: 10px clamp(12px, 4.7cqw, 22px) 24px;\n}\n.rs .panel-header {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -5px 8px -2px;\n  min-height: 38px;\n}\n.rs .panel-header h2 {\n  font-size: 16px;\n  letter-spacing: -0.02em;\n  font-weight: 650;\n  display: flex;\n  align-items: center;\n  margin-right: auto;\n  outline: 0;\n}\n.rs .square,\n.rs .mini,\n.rs .notice button,\n.rs .recent {\n  color: var(--muted);\n  border: 0;\n  background: transparent;\n  border-radius: 7px;\n  min-height: 32px;\n  padding: 5px 7px;\n  gap: 4px;\n  font-size: 12px;\n  font-weight: 550;\n}\n.rs .square {\n  width: 34px;\n  height: 34px;\n  padding: 0;\n}\n.rs .lang {\n  font-weight: 700;\n  font-size: 13px;\n}\n.rs .mini:hover,\n.rs .square:hover,\n.rs .notice button:hover,\n.rs .recent:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .capture-bar,\n.rs .notice,\n.rs .history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--muted);\n}\n.rs .capture-bar {\n  margin: 2px -5px 9px 2px;\n}\n.rs .capture-bar span {\n  display: inline-flex;\n  gap: 8px;\n  align-items: center;\n}\n.rs .capture-bar i {\n  width: 7px;\n  height: 7px;\n  background: var(--ok);\n  border-radius: 50%;\n}\n.rs .capture-bar i.busy {\n  background: var(--act);\n  box-shadow: 0 0 0 3px #ff824328;\n}\n.rs .capture-bar i.off {\n  background: var(--dim);\n}\n.rs .notice {\n  margin: 4px 0 12px;\n  padding-left: 10px;\n  color: var(--accent);\n  border-left: 2px solid var(--signal);\n  background: var(--tint);\n  border-radius: 0 7px 7px 0;\n}\n.rs .recent {\n  margin: 0 0 6px;\n  color: var(--accent);\n}\n.rs .ticket {\n  --pad: clamp(14px, 5.6cqw, 24px);\n  position: relative;\n  color: var(--ink);\n  background: var(--sheet);\n  border-radius: 14px;\n  box-shadow:\n    0 2px 4px #1128300c,\n    0 10px 28px -10px #06192624;\n  isolation: isolate;\n}\n.rs .ticket-head {\n  color: #fcfaf4;\n  position: relative;\n  overflow: hidden;\n  background: linear-gradient(108deg, #132d3b, #0b1e28);\n  border-radius: 13px 13px 0 0;\n  padding: var(--pad);\n  isolation: isolate;\n}\n.rs .ticket-head:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  border: 1px solid #ffffff0d;\n  z-index: -1;\n}\n.rs .ticket-head .ribbon {\n  width: 79%;\n  height: auto;\n  bottom: -3%;\n  right: -23%;\n  opacity: 0.93;\n  z-index: -2;\n  mask-image: linear-gradient(to right, transparent 0%, #0003 14%, #000 42%);\n}\n.rs .ticket-head:before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  background:\n    linear-gradient(90deg, #122b39 1%, #122b39c9 40%, #0c1d2700 83%),\n    linear-gradient(0deg, #0f222ff0 2%, #0e233100 36%);\n}\n.rs .ticket-kicker {\n  display: flex;\n  gap: 10px;\n  align-items: baseline;\n  font-weight: 550;\n  font-size: 12px;\n  line-height: 1.4;\n  color: #c1d2da;\n}\n.rs .ticket-kicker > span + span {\n  font: 500 10px/1 var(--mono);\n  letter-spacing: 0.065em;\n  opacity: 0.9;\n}\n.rs .digits {\n  display: block;\n  width: max-content;\n  max-width: 100%;\n  margin: 9px 0 18px -2px;\n  letter-spacing: -0.061em;\n  font:\n    700 clamp(38px, 17.7cqw, 76px)/1 'Inter',\n    'Segoe UI',\n    Arial,\n    sans-serif;\n  letter-spacing: -0.06em;\n  text-shadow: 0 2px 14px #0c1e298c;\n}\n.rs .digits.longer {\n  font-size: clamp(30px, 12.5cqw, 58px);\n}\n.rs .digits.wording {\n  font: 660 clamp(22px, 8.6cqw, 34px)/1.25 var(--sans);\n  letter-spacing: -0.02em;\n  margin: 14px 0 17px;\n}\n.rs .ticket-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 9px;\n  font-size: 14px;\n  line-height: 1.4;\n  font-weight: 600;\n  color: #f5f6f3;\n}\n.rs .ticket-label i {\n  height: 11px;\n  border-right: 1px solid #79929c;\n}\n.rs .ticket-body {\n  padding: calc(var(--pad) - 1px) var(--pad) 13px;\n}\n.rs .ticket-body dl {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.rs .ticket-body dl div,\n.rs .factor {\n  display: flex;\n  gap: 12px;\n  align-items: baseline;\n  justify-content: space-between;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.rs .ticket-body dt {\n  flex: none;\n  color: #536268;\n  font-size: 12px;\n}\n.rs .ticket-body dd {\n  text-align: right;\n  font-weight: 610;\n}\n.rs .factor {\n  margin: 14px 0 0;\n  padding: 9px 0 0;\n  border-top: 1px solid #deded6;\n  font-size: 12px;\n  color: #4e606a;\n}\n.rs .factor strong {\n  font-size: 16px;\n  color: #a7370e;\n}\n.rs .tear {\n  height: 1px;\n  margin: 15px calc(0px - var(--pad)) 13px;\n  background: repeating-linear-gradient(90deg, #bbc5c4 0 5px, transparent 5px 10px);\n  position: relative;\n}\n.rs .tear:before,\n.rs .tear:after {\n  content: '';\n  display: block;\n  position: absolute;\n  top: -7px;\n  width: 15px;\n  height: 15px;\n  border-radius: 50%;\n  background: var(--base);\n}\n.rs .tear:before {\n  left: -8px;\n}\n.rs .tear:after {\n  right: -8px;\n}\n.rs .evidence {\n  display: flex;\n  gap: 5px;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  color: #455861;\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n}\n.rs .evidence span {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.rs .home-actions {\n  margin: 14px 0 8px;\n}\n.rs .home-actions .check-run {\n  min-height: 32px;\n}\n.rs .evidence-hint {\n  margin: 6px 0 12px;\n  font-size: 12px;\n}\n.rs .evidence-show {\n  border-block: 1px solid var(--line);\n  margin: 12px 0 0;\n}\n.rs .full {\n  width: 100%;\n}\n.rs .foot,\n.rs .quiet-link {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  color: var(--muted);\n  margin: 22px auto 0;\n}\n.rs .history h3,\n.rs .settings h3 {\n  font-size: 14px;\n  font-weight: 640;\n}\n.rs .history h3 {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 14px 0 6px;\n}\n.rs .history h3 small {\n  margin-left: 4px;\n  font: 11px var(--mono);\n  color: var(--muted);\n}\n.rs .runlist {\n  list-style: none;\n  margin: 0 -5px;\n}\n.rs .runlist button {\n  display: grid;\n  grid-template-columns: 6px minmax(0, 1fr) 14px;\n  gap: 8px;\n  text-align: left;\n  width: 100%;\n  padding: 10px 8px;\n  border: none;\n  background: transparent;\n  font-weight: 400;\n}\n.rs .runlist button[aria-current],\n.rs .runlist button:hover {\n  background: var(--tint);\n}\n.rs .r-line {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 5px;\n  font-size: 13px;\n}\n.rs .r-line b {\n  font-weight: 620;\n}\n.rs .r-line strong {\n  font-weight: 600;\n  text-align: right;\n}\n.rs .r-status {\n  display: block;\n  width: 6px;\n  height: 6px;\n  align-self: start;\n  margin-top: 6px;\n  border-radius: 50%;\n  background: var(--muted);\n}\n.rs .r-status.sampled {\n  background: var(--ok);\n}\n.rs .r-status.failed,\n.rs .r-status.oom {\n  background: var(--danger);\n}\n.rs .r-status.exported {\n  background: var(--accent);\n}\n.rs .r-detail {\n  display: block;\n  color: var(--muted);\n  font-size: 11.5px;\n  line-height: 1.45;\n  margin-top: 4px;\n}\n.rs .runlist svg {\n  color: var(--muted);\n}\n.rs .history-tools {\n  margin: 10px -5px 0;\n}\n.rs .setting-block {\n  border-bottom: 1px solid var(--line);\n  padding: 15px 0;\n}\n.rs .setting-block:hover h3 {\n  color: var(--text);\n}\n.rs .empty .ticket-head {\n  min-height: 160px;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  padding-bottom: 24px;\n}\n.rs .empty .ticket-head .ribbon {\n  width: 103%;\n  right: -15%;\n  top: 5px;\n  bottom: auto;\n  transform: rotate(-11deg);\n  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);\n}\n.rs .empty .ticket-head:before {\n  background:\n    linear-gradient(0deg, #102836 0%, #10263400 62%), linear-gradient(90deg, #122b3975, transparent);\n}\n.rs .empty .ticket-kicker {\n  font: 550 11px/1.5 var(--mono);\n  letter-spacing: 0.07em;\n}\n.rs .empty .ticket-head strong {\n  font-size: clamp(21px, 7.8cqw, 34px);\n  line-height: 1.22;\n  letter-spacing: -0.026em;\n  max-width: 95%;\n}\n.rs .empty p {\n  line-height: 1.7;\n  font-size: 13px;\n}\n.rs .empty button {\n  margin-top: 16px;\n}\n.rs .check fieldset {\n  border: none;\n  display: grid;\n  gap: 13px;\n  min-width: 0;\n}\n.rs .check legend {\n  color: var(--accent);\n  margin: 12px 0 8px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.rs .check label:not(.choice) {\n  display: grid;\n  gap: 5px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n.rs .number-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 11px 12px;\n}\n.rs .check input[type='number'],\n.rs .check select {\n  font-size: 14px;\n  min-width: 0;\n  max-width: 100%;\n  width: 100%;\n  min-height: 38px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  color: var(--text);\n  border-radius: 7px;\n  padding: 7px 9px;\n}\n@container (max-width:285px) {\n  .rs {\n    padding-inline: 10px;\n  }\n  .rs .actions > button {\n    gap: 4px;\n    padding-inline: 3px;\n    font-size: 12px;\n  }\n  .rs .ticket-body dl div {\n    font-size: 12px;\n    gap: 6px;\n  }\n  .rs .evidence,\n  .rs .r-detail {\n    font-size: 11px;\n  }\n  .rs .data-table {\n    font-size: 11px;\n  }\n  .rs .brand {\n    font-size: 16px;\n  }\n  .rs .ticket-head .ribbon {\n    width: 86%;\n    bottom: 10%;\n  }\n  .rs .setting-block p,\n  .rs .hint {\n    font-size: 12px;\n  }\n}\n@container (min-width:415px) {\n  .rs .ticket-head .ribbon {\n    width: 77%;\n    right: -21%;\n    bottom: -6%;\n  }\n  .rs .ticket-body dd,\n  .rs .ticket-body dt {\n    font-size: 14px;\n  }\n  .rs .evidence,\n  .rs .r-detail,\n  .rs .data-table {\n    font-size: 13px;\n  }\n  .rs .actions button {\n    min-height: 42px;\n    font-size: 14px;\n  }\n}\n.rs .archive ul {\n  list-style: none;\n  margin: 10px 0 17px;\n}\n.rs .archive li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid var(--line);\n  padding: 10px 2px;\n  font-size: 13px;\n}\n.rs .archive button:disabled {\n  cursor: not-allowed;\n}\n";
+var panel_default = ":host {\n  display: block;\n  container-type: inline-size;\n  scrollbar-width: thin;\n}\n:host > div {\n  min-height: 100%;\n}\n.rs {\n  margin: 0 auto;\n  min-height: 100%;\n  max-width: 580px;\n  background: var(--base);\n  padding: 10px clamp(12px, 4.7cqw, 22px) 24px;\n}\n.rs .panel-header {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -5px 4px -2px;\n  min-height: 38px;\n}\n.rs .panel-header h2 {\n  font-size: 16px;\n  letter-spacing: -0.02em;\n  font-weight: 650;\n  display: flex;\n  align-items: center;\n  margin-right: auto;\n  outline: 0;\n}\n.rs .square,\n.rs .notice button,\n.rs .recent {\n  color: var(--muted);\n  border: 0;\n  background: transparent;\n  border-radius: 7px;\n  min-height: 32px;\n  padding: 5px 7px;\n  gap: 4px;\n  font-size: 12px;\n  font-weight: 550;\n}\n.rs .square {\n  width: 34px;\n  height: 34px;\n  padding: 0;\n}\n.rs .lang {\n  font-weight: 700;\n  font-size: 13px;\n}\n.rs .square:hover,\n.rs .notice button:hover,\n.rs .recent:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .capture-bar,\n.rs .notice,\n.rs .history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--muted);\n}\n.rs .capture-bar {\n  margin: 0 -5px 0 2px;\n}\n.rs .capture-bar span {\n  display: inline-flex;\n  gap: 8px;\n  align-items: center;\n}\n.rs .capture-bar i {\n  width: 7px;\n  height: 7px;\n  background: var(--ok);\n  border-radius: 50%;\n}\n.rs .capture-bar i.busy {\n  background: var(--act);\n  box-shadow: 0 0 0 3px #ff824328;\n}\n.rs .capture-bar i.off {\n  background: var(--dim);\n}\n.rs .notice {\n  margin: 4px 0 12px;\n  padding-left: 10px;\n  color: var(--accent);\n  border-left: 2px solid var(--signal);\n  background: var(--tint);\n  border-radius: 0 7px 7px 0;\n}\n.rs .recent {\n  margin: 0 0 6px;\n  color: var(--accent);\n}\n.rs .home-actions {\n  margin: 14px 0 8px;\n}\n.rs .home-actions .check-run {\n  min-height: 32px;\n}\n.rs .evidence-hint {\n  margin: 6px 0 12px;\n  font-size: 12px;\n}\n.rs .evidence-show {\n  border-block: 1px solid var(--line);\n  margin: 12px 0 0;\n}\n.rs .full {\n  width: 100%;\n}\n.rs .foot,\n.rs .quiet-link {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  color: var(--muted);\n  margin: 22px auto 0;\n}\n.rs .history h3,\n.rs .settings h3 {\n  font-size: 14px;\n  font-weight: 640;\n}\n.rs .history h3 {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 14px 0 6px;\n}\n.rs .history h3 small {\n  margin-left: 4px;\n  font: 11px var(--mono);\n  color: var(--muted);\n}\n.rs .history-tools {\n  margin: 10px -5px 0;\n}\n.rs .setting-block {\n  border-bottom: 1px solid var(--line);\n  padding: 15px 0;\n}\n.rs .setting-block:hover h3 {\n  color: var(--text);\n}\n.rs .empty .ticket-head {\n  min-height: 160px;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  padding-bottom: 24px;\n}\n.rs .empty .ticket-head .ribbon {\n  width: 103%;\n  right: -15%;\n  top: 5px;\n  bottom: auto;\n  transform: rotate(-11deg);\n  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);\n}\n.rs .empty .ticket-head:before {\n  background:\n    linear-gradient(0deg, #102836 0%, #10263400 62%), linear-gradient(90deg, #122b3975, transparent);\n}\n.rs .empty .ticket-kicker {\n  font: 550 11px/1.5 var(--mono);\n  letter-spacing: 0.07em;\n}\n.rs .empty .ticket-head strong {\n  font-size: clamp(21px, 7.8cqw, 34px);\n  line-height: 1.22;\n  letter-spacing: -0.026em;\n  max-width: 95%;\n}\n.rs .empty p {\n  line-height: 1.7;\n  font-size: 13px;\n}\n.rs .empty button.primary {\n  margin-top: 16px;\n}\n.rs .check fieldset {\n  border: none;\n  display: grid;\n  gap: 13px;\n  min-width: 0;\n}\n.rs .check legend {\n  color: var(--accent);\n  margin: 12px 0 8px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.rs .check label:not(.choice) {\n  display: grid;\n  gap: 5px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n.rs .number-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 11px 12px;\n}\n.rs .check input[type='number'],\n.rs .check select {\n  font-size: 14px;\n  min-width: 0;\n  max-width: 100%;\n  width: 100%;\n  min-height: 38px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  color: var(--text);\n  border-radius: 7px;\n  padding: 7px 9px;\n}\n@container (max-width:285px) {\n  .rs {\n    padding-inline: 10px;\n  }\n  .rs .actions > button {\n    gap: 4px;\n    padding-inline: 3px;\n    font-size: 12px;\n  }\n  .rs .ticket-body dl div {\n    font-size: 12px;\n    gap: 6px;\n  }\n  .rs .evidence,\n  .rs .r-detail {\n    font-size: 11px;\n  }\n  .rs .data-table {\n    font-size: 11px;\n  }\n  .rs .brand {\n    font-size: 16px;\n  }\n  .rs .ticket-head .ribbon {\n    width: 86%;\n    bottom: 10%;\n  }\n  .rs .setting-block p,\n  .rs .hint {\n    font-size: 12px;\n  }\n}\n@container (min-width:415px) {\n  .rs .ticket-head .ribbon {\n    width: 77%;\n    right: -21%;\n    bottom: -6%;\n  }\n  .rs .ticket-body dd,\n  .rs .ticket-body dt {\n    font-size: 14px;\n  }\n  .rs .evidence,\n  .rs .r-detail,\n  .rs .data-table {\n    font-size: 13px;\n  }\n  .rs .actions button {\n    min-height: 42px;\n    font-size: 14px;\n  }\n}\n.rs .archive ul {\n  list-style: none;\n  margin: 10px 0 17px;\n}\n.rs .archive li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid var(--line);\n  padding: 10px 2px;\n  font-size: 13px;\n}\n.rs .archive button:disabled {\n  cursor: not-allowed;\n}\n.rs .capture-state {\n  margin: 4px 0 10px;\n}\n.rs .capture-state.active {\n  margin: 8px 0 14px;\n  border-bottom: 1px solid var(--line);\n  padding-bottom: 9px;\n}\n.rs .capture-state .live-duration {\n  margin-left: auto;\n  font: 600 13px/1.4 var(--mono);\n  color: var(--text);\n  white-space: nowrap;\n}\n.rs .capture-bar i {\n  flex: none;\n}\n.rs .capture-bar .mini {\n  flex: none;\n}\n.rs .node-progress {\n  margin: 1px 2px 3px;\n}\n.rs .node-progress div {\n  display: flex;\n  justify-content: space-between;\n  color: var(--muted);\n  font-size: 12px;\n  align-items: baseline;\n}\n.rs .node-progress strong {\n  font: 550 12px var(--mono);\n  color: var(--text);\n}\n.rs .node-progress progress {\n  width: 100%;\n  display: block;\n  height: 4px;\n  border: none;\n  border-radius: 4px;\n  overflow: hidden;\n  margin-top: 7px;\n  background: var(--line);\n  accent-color: var(--act);\n  appearance: none;\n}\n.rs .node-progress progress::-webkit-progress-bar {\n  background: var(--line);\n}\n.rs .node-progress progress::-webkit-progress-value {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .node-progress progress::-moz-progress-bar {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .run-tools {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -4px 4px;\n  justify-content: space-between;\n}\n.rs .run-tools .mini {\n  font-size: 12.5px;\n}\n.rs .run-tools .mini:last-child {\n  margin-left: auto;\n}\n.rs .pin-hint {\n  margin: 5px 0;\n  font-size: 12px;\n  font-weight: 530;\n  color: var(--accent);\n}\n.rs .history h3 {\n  margin-top: 12px;\n}\n.rs .history h3 .mini {\n  margin-right: -5px;\n}\n.rs .home-actions + .run-tools {\n  margin-top: -3px;\n}\n.rs .empty button.soft {\n  margin: 9px 0 0;\n}\n.rs .file-open {\n  margin-top: 14px;\n  border: 1px solid var(--line);\n}\n.rs .archive .backup {\n  margin-top: 9px;\n}\n.rs .settings .setting-block > .full + .full {\n  margin-top: 9px;\n}\n.rs .choose-current {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  border-bottom: 1px solid var(--line);\n  padding: 12px 0;\n}\n.rs .choose-current strong {\n  margin-left: auto;\n}\n.rs .choose-current b {\n  color: var(--accent);\n}\n.rs .panel-header h2:focus-visible {\n  text-decoration: underline;\n  text-decoration-color: var(--act);\n  text-underline-offset: 5px;\n}\n.rs .evidence-show summary:hover,\n.rs .history h3 .mini:hover {\n  color: var(--accent);\n}\n.rs .runlist button[aria-current='true'] .r-line b {\n  font-weight: 730;\n}\n@container (max-width:320px) {\n  .rs .actions > button,\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .run-tools button.mini {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .share-main .soft {\n    padding-inline: 4px;\n  }\n  .rs .history h3 {\n    font-size: 13px;\n  }\n  .rs .history h3 .mini {\n    padding-inline: 4px;\n  }\n  .rs .capture-state.active .mini {\n    padding-inline: 3px;\n  }\n}\n@container (max-width:269px) {\n  .rs .section-switch svg {\n    display: none;\n  }\n  .rs .capture-bar span {\n    gap: 4px;\n  }\n  .rs .history h3 small {\n    display: none;\n  }\n  .rs .run-tools .mini svg {\n    display: none;\n  }\n  .rs .share-main .soft svg {\n    display: none;\n  }\n}\n";
 
 // src/extension.tsx
 function locale() {
@@ -3647,7 +5186,7 @@ app.registerExtension({
           root.style.cssText = "height:100%;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain";
           const shadow = root.attachShadow({ mode: "open" });
           const style = document.createElement("style");
-          style.textContent = common_default + "\n" + panel_default;
+          style.textContent = [common_default, journal_default, panel_default].join("\n");
           mount = document.createElement("div");
           shadow.append(style, mount);
           container.append(root);

@@ -1,6 +1,7 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh"><strong>打开示例</strong></a> &ensp;·&ensp;
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">对比演示</a> &ensp;·&ensp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">复测演示</a> &ensp;·&ensp;
   <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
   <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">下载插件</a> &ensp;·&ensp;
   <a href="README.md">English</a>
@@ -13,15 +14,15 @@
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/hero-zh-narrow-light.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-zh-wide-still.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-zh-wide-dark.webp">
-    <img width="100%" alt="RenderSlip 在 ComfyUI 中自动记录用时。示例展示单次票根和 20 步与 12 步的对比。" src="docs/media/hero-zh-wide-light.webp">
+    <img width="100%" alt="RenderSlip 在 ComfyUI 中自动记录用时。示例展示单次票根、参数对比和五次复测趋势。" src="docs/media/hero-zh-wide-light.webp">
   </picture>
 </a>
 
-**RenderSlip** 在 ComfyUI 侧栏里加了一枚票根图标。照常运行工作流，就能看到执行用时、输出规格和缓存命中情况。可以把一条记录或两次对比发给朋友，对方用浏览器就能看。
+**RenderSlip** 在 ComfyUI 侧栏记录每次执行。把一条结果设为基准，改完参数就能看到下次少用了多少时间。想知道通常要等多久，可以只换种子连跑几次，查看中位数和用时范围。
 
-- **无需改图。** 不用接新节点、装 Python 依赖、下载模型或注册账号。
-- **识别缓存。** 原样重跑跳过采样时，不会把极短的用时算作一次新生成。
-- **分享前可检查。** 不自动上传，票根不含提示词、路径、种子、报错原文或媒体。还可以隐藏设备与内存。
+- **不用改工作流。** 无需接新节点、安装额外 Python 依赖、下载模型或注册账号。
+- **看清实际执行。** 实时查看当前节点进度。含采样、仅处理、复用缓存和失败分开记录。
+- **按需分享。** 图片和 Markdown 报告不带提示词、路径、种子、报错原文或媒体。分享前还可隐藏设备和内存。
 
 <a id="install"></a>
 ## 安装
@@ -40,21 +41,21 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 
 **没有模型也能试。** 在侧栏点「体验示例与对比」，或把「空图像」接到「保存图像」后运行两次。第一次新保存会标为「仅处理」，原样再跑如命中输出缓存，会标为「复用缓存」。
 
-## 把一次运行变成可复测的对比
+## 从一次运行到一组复测
 
-<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">
+<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">
   <picture>
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/sidebar-narrow-zh.webp">
-    <img width="100%" alt="示例数据。ComfyUI 侧栏的票根、差异项和带二维码的分享预览。" src="docs/media/sidebar-zh.webp">
+    <img width="100%" alt="模拟数据。侧栏展示票根、复测用时曲线和两次执行的差异。" src="docs/media/sidebar-zh.webp">
   </picture>
 </a>
 
-1. **运行。** 保持当前浏览器标签页打开，运行带保存视频或保存图像节点的工作流。收起侧栏也能记录。
-2. **核对。** 检查实际输出。单次采样只保存一个结果时，可以选取本地文件读取尺寸和成片时长，也可以手动修订推断值。
-3. **对比。** 从历史里选另一条，或粘贴朋友发来的单次分享链接。差异项优先显示。两次用时的差额不能单独证明某项改动带来了提速。
-4. **分享。** 核对分享字段，按需隐藏设备。保存带二维码的 PNG、复制链接或导出 JSON。收到链接的人可以加入自己的结果，再发回一张双条对比卡。
+1. **记录**　保持浏览器标签页打开，照常运行带保存节点的工作流。收起侧栏也能记录。单文件采样后点「核对输出」，可在本地读取实际尺寸和时长。
+2. **对比**　点「设为基准 A」，下一次运行后点「与 A 对比」。默认只列差异，取消勾选可核对全部条件。也能粘贴朋友的单次分享链接。
+3. **复测**　只换种子，保留相同参数和保存方式。「复测」按已记录条件分组，至少两次才显示统计。拖动曲线看每次用时，展开未分组记录可查看原因。
+4. **分享**　单次和对比可复制链接、图片或 Markdown。整组可保存趋势图，或复制包含每次原始秒数的报告。示例使用模拟数据。
 
-图中数字仅供演示。侧栏的 **CSV** 可以一次带走当前标签页最近 30 条记录。含采样、仅处理、失败或中断前的用时各用一列，便于单独统计。
+**想下次接着看？** 在「历史」搜索模型、设备或尺寸，按状态筛选，再导出 CSV 或整组 JSON。关闭标签页前请保存需要的记录。将 JSON 拖到[查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)的「打开票根」区域即可本地查看，不会把文件并入正在采集的记录。
 
 ## 每条记录如何判断
 
@@ -70,11 +71,11 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 
 ## 数据放在哪里
 
-任务结束后，插件只向当前 ComfyUI 服务器查询**对应的单条历史**和设备信息。固定字段保存在标签页会话中。可在「设置」里暂停或清空，不会动到 ComfyUI 自己的历史和文件。
+任务结束后，插件只向当前 ComfyUI 服务器查询**对应的单条历史**和设备信息。每个标签页最多保存 30 条记录，固定基准占一个名额。可在「设置」里暂停或清空，不会动到 ComfyUI 自己的历史和文件。
 
 分享数值放在链接的 `#` 后，[静态查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)在浏览器里解析。拥有链接、二维码或文件的人都能读取相应内容。票根由用户自报，可以编辑，适合作为复测线索。
 
-符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。主站目前仅支持 Wan 2.2。其他版本或版本未知的结果仍可在插件内分享。请使用 v1.0.1 或更新版本进行这项版本核对。
+符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。主站目前仅支持 Wan 2.2。其他版本或版本未知的结果仍可在插件内分享。
 
 ## 兼容性与反馈
 

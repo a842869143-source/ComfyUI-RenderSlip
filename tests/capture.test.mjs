@@ -215,6 +215,32 @@ test('distinguish mobile, desktop, VRAM variants, Apple shared memory and CPU', 
   assert.equal(gpu('cpu', 31, 'cpu'), 'cpu')
   assert.equal(machine(null).device, 'unknown')
 })
+test('Radeon 8060S accepts exact driver aliases without matching unrelated AMD hardware', () => {
+  const gpu = (name, type = 'hip') =>
+    machine({ devices: [{ name, type, vram_total: 16 * 2 ** 30 }] }).device
+  for (const name of [
+    'AMD Radeon 8060S',
+    'AMD Radeon(TM) 8060S Graphics',
+    'Radeon 8060S Graphics',
+    'Radeon 8060S',
+    'cuda:0 AMD Radeon™ 8060S Graphics : native',
+  ])
+    assert.equal(gpu(name, 'cuda'), '8060s', name)
+  assert.equal(gpu('AMD Radeon RX 9070 XT'), '9070xt')
+  assert.equal(gpu('AMD Radeon™ RX 9070 XT'), '9070xt')
+  assert.equal(gpu('RX 9070 XT'), '9070xt')
+  for (const name of [
+    'AMD Radeon(TM) Graphics',
+    'AMD Radeon 8050S Graphics',
+    'AMD Radeon RX 8060S',
+    'AMD Radeon 8060S PRO',
+    'AMD Radeon 8060S Graphics engineering sample',
+    'AMD Radeon RX 9070 XT Custom',
+    '8060S',
+  ])
+    assert.equal(gpu(name), 'amd', name)
+  assert.equal(gpu('8060S', 'cuda'), 'cuda')
+})
 test('WanVideoWrapper and VideoHelperSuite keep resolved output frame rate and discard embedded paths', () => {
   const j = job()
   j.graph['3'] = {
@@ -265,4 +291,155 @@ test('Wan versions use explicit loader hints and fall back to generic when confl
   j.graph['11'] = { class_type: 'UNETLoader', inputs: { unet_name: 'wan2.1-i2v.safetensors' } }
   j.graph['4'].inputs.other_model = ['11', 0]
   assert.equal(run(j).family, 'wan')
+})
+test('Wan sampler settings and v2 extra arguments configure sampling but never count as samplers', () => {
+  for (const version of ['settings', 'v2']) {
+    const j = job({ cached: ['2', '10', '11'] })
+    const settings = version === 'settings'
+    j.graph['3'] = {
+      class_type: 'WanVideoEmptyEmbeds',
+      inputs: { width: 640, height: 480, num_frames: 49 },
+    }
+    const inputs = { model: ['1', 0], image_embeds: ['3', 0] }
+    if (settings) {
+      j.graph['10'] = { class_type: 'WanVideoSamplerSettings', inputs: { ...inputs, steps: 23 } }
+      j.graph['4'] = {
+        class_type: 'WanVideoSamplerFromSettings',
+        inputs: { sampler_inputs: ['10', 0] },
+      }
+    } else {
+      j.graph['10'] = { class_type: 'WanVideoScheduler', inputs: { steps: 17 } }
+      j.graph['11'] = { class_type: 'WanVideoSamplerExtraArgs', inputs: {} }
+      j.graph['4'] = {
+        class_type: 'WanVideoSamplerv2',
+        inputs: {
+          ...inputs,
+          scheduler: ['10', 0],
+          extra_args: ['11', 0],
+        },
+      }
+    }
+    const r = run(j)
+    assert.equal(r.status, 'sampled')
+    assert.equal(r.samplers, 1)
+    assert.equal(r.steps, settings ? 23 : 17)
+    assert.deepEqual([r.width, r.height, r.frames], [640, 480, 49])
+    j.messages[1][1].nodes.push('4')
+    assert.equal(run(j).status, 'cached')
+  }
+})
+test('steps follow the actual sampler input and not an unrelated scheduler or settings branch', () => {
+  const j = job()
+  j.graph['11'] = { class_type: 'WanVideoSamplerSettings', inputs: { steps: 42 } }
+  j.graph['10'] = { class_type: 'BasicScheduler', inputs: { steps: 73, model: ['11', 0] } }
+  j.graph['3'].inputs.conditioning = ['10', 0]
+  assert.equal(run(j).steps, 20)
+  j.graph['4'].class_type = 'SamplerCustomAdvanced'
+  delete j.graph['4'].inputs.steps
+  assert.equal(run(j).steps, 0)
+  j.graph['4'].inputs.sigmas = ['10', 0]
+  assert.equal(run(j).steps, 73)
+})
+test('LTX image conditioning and playback rate are separate from the actual output FPS', () => {
+  const j = job()
+  j.graph['1'].inputs.unet_name = 'ltx-2.3.safetensors'
+  j.graph['3'] = {
+    class_type: 'LTXVImgToVideo',
+    inputs: { image: ['7', 0], width: 768, height: 512, length: 97 },
+  }
+  j.graph['2'] = { class_type: 'LTXVConditioning', inputs: { frame_rate: 25 } }
+  j.graph['6'].inputs.fps = 20
+  const r = run(j)
+  assert.equal(r.family, 'ltx')
+  assert.equal(r.task, 'i2v')
+  assert.deepEqual([r.width, r.height, r.fps, r.frames, r.duration], [768, 512, 20, 97, 4.85])
+  delete j.graph['6'].inputs.fps
+  assert.equal(run(j).fps, 0)
+  assert.equal(run(j).duration, 0)
+})
+test('video edits, dynamic batches and shortened audio invalidate unverified frame counts', () => {
+  for (const type of [
+    'Video Slice',
+    'ConcatenateVideo',
+    'VHS_DuplicateImages',
+    'VHS_SelectImages',
+    'VHS_SplitLatents',
+    'VHS_MergeImages',
+  ]) {
+    const j = job()
+    j.graph['10'] = { class_type: type, inputs: { images: ['5', 0] } }
+    j.graph['6'].inputs.images = ['10', 0]
+    assert.equal(run(j).duration, 0, type)
+  }
+  for (const extra of [
+    { meta_batch: ['21', 0] },
+    { audio: ['3', 0], trim_to_audio: true },
+    { loop_count: ['11', 0] },
+    { pingpong: ['10', 0] },
+  ]) {
+    const j = job()
+    j.graph['9'] = {
+      class_type: 'VHS_VideoCombine',
+      inputs: { images: ['5', 0], frame_rate: 16, ...extra },
+    }
+    assert.equal(run(j).frames, 0)
+    assert.equal(run(j).duration, 0)
+  }
+})
+test('a Wan first/last node alone is not evidence for two supplied images', () => {
+  const j = job()
+  j.graph['3'].class_type = 'WanFirstLastFrameToVideo'
+  assert.equal(run(j).task, 'i2v')
+  j.graph['3'].inputs.end_image = ['7', 0]
+  assert.equal(run(j).task, 'flf')
+  delete j.graph['3'].inputs.start_image
+  delete j.graph['3'].inputs.end_image
+  assert.equal(run(j).task, 'other')
+})
+test('a conditioning image batch cannot fill a missing or conflicting clip length', () => {
+  const j = job()
+  j.graph['7'] = { class_type: 'EmptyImage', inputs: { batch_size: 1 } }
+  j.graph['3'].inputs.length = ['11', 0]
+  assert.equal(run(j).duration, 0)
+  j.graph['3'].inputs.length = 81
+  j.graph['3'].inputs.batch_size = 2
+  assert.equal(run(j).duration, 0)
+  j.graph['3'].inputs.batch_size = 1
+  assert.equal(run(j).frames, 81)
+  j.graph['10'] = { class_type: 'EmptyLTXVLatentVideo', inputs: { length: 97 } }
+  j.graph['4'].inputs.extra = ['10', 0]
+  assert.equal(run(j).frames, 0)
+  j.graph['7'].inputs.batch_size = 24
+  j.graph['6'].inputs.images = ['7', 0]
+  assert.equal(run(j).frames, 24)
+})
+test('WanVideo image encoder normalizes frame counts to its four-frame stride', () => {
+  const j = job()
+  j.graph['3'] = {
+    class_type: 'WanVideoImageToVideoEncode',
+    inputs: { num_frames: 84, width: 832, height: 480 },
+  }
+  assert.equal(run(j).frames, 81)
+  j.graph['3'].inputs.num_frames = 85
+  assert.equal(run(j).frames, 85)
+})
+test('duplicate, unordered or contradictory history cannot create a fresh receipt', () => {
+  const mutations = [
+    (j) => j.messages.reverse(),
+    (j) => j.messages.push(j.messages.shift()),
+    (j) => j.messages.push(j.messages[2]),
+    (j) => j.messages.push(j.messages[1]),
+    (j) => j.messages.splice(2, 0, j.messages[0]),
+    (j) => j.messages.splice(1, 0, ['execution_cached', { prompt_id: j.signal.id, nodes: ['9'] }]),
+    (j) => j.messages[1][1].nodes.push(null),
+    (j) => j.messages[1][1].nodes.push({}),
+    (j) => (j.signal.cached = ['4']),
+    (j) => (j.messages[1][1].timestamp = j.signal.end + 1),
+  ]
+  for (const change of mutations) {
+    const j = job()
+    change(j)
+    const r = run(j)
+    assert.ok(r === null || (!isTimed(r) && !canShare(r)), String(change))
+  }
 })

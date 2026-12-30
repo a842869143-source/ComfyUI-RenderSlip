@@ -1,11 +1,12 @@
+import { limit } from './journal.ts'
 import { Collector } from './collector.ts'
 import type { ComfyAPI } from './collector.ts'
-import { clean, pack, unpack } from './records.ts'
+import { clean, isTimed, pack, unpack } from './records.ts'
 import type { Slip, Lang } from './records.ts'
 
 export type Entry = { key: number; slip: Slip }
 const storageKey = 'renderslip.session.v1'
-export const keep = 30
+export const keep = limit
 type StorageArea = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 export class Session {
   rows: Entry[] = []
@@ -14,6 +15,10 @@ export class Session {
   count = 0
   memoryOnly = false
   hide = false
+  baseline: number | null = null
+  get live() {
+    return this.collector.live
+  }
   private collector: Collector
   private storage?: StorageArea
   private listeners = new Set<() => void>()
@@ -26,9 +31,10 @@ export class Session {
     this.collector = new Collector(
       api,
       (r, n) => {
-        this.rows = [{ key: n, slip: clean(r) }, ...this.rows]
-          .sort((a, b) => b.key - a.key)
-          .slice(0, keep)
+        const next = [{ key: n, slip: clean(r) }, ...this.rows].sort((a, b) => b.key - a.key)
+        // An explicit baseline uses one slot. Never replace it with a later result.
+        if (next.length > keep) next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1)
+        this.rows = next
         this.notify(true)
       },
       (n) => {
@@ -47,9 +53,12 @@ export class Session {
       this.paused = p?.paused === true
       this.hide = p?.hide === true
       if (Array.isArray(p?.rows))
-        for (const wire of p.rows.slice(0, keep)) {
+        for (const [index, wire] of p.rows.slice(0, keep).entries()) {
           const slip = unpack(wire)
-          if (slip) this.rows.push({ key: --this.serial, slip })
+          if (!slip) continue
+          const key = --this.serial
+          this.rows.push({ key, slip })
+          if (p.baseline === index && isTimed(slip)) this.baseline = key
         }
     } catch {
       this.memoryOnly = true
@@ -64,6 +73,7 @@ export class Session {
             lang: this.lang,
             paused: this.paused,
             hide: this.hide,
+            baseline: this.rows.findIndex((r) => r.key === this.baseline),
             rows: this.rows.map((x) => pack(x.slip)),
           }),
         )
@@ -99,17 +109,26 @@ export class Session {
     this.hide = hide
     this.notify(true)
   }
+  pin(key: number | null) {
+    if (key !== null && !this.rows.some((e) => e.key === key && isTimed(e.slip))) return
+    this.baseline = key
+    this.notify(true)
+  }
   clear() {
+    this.baseline = null
     this.rows = []
     this.collector.reset()
     this.notify(true)
   }
   remove(key: number) {
+    if (this.baseline === key) this.baseline = null
     this.rows = this.rows.filter((r) => r.key !== key)
     this.notify(true)
   }
   update(key: number, slip: Slip) {
-    this.rows = this.rows.map((x) => (x.key === key ? { key, slip: clean(slip) } : x))
+    const row = clean(slip)
+    if (key === this.baseline && !isTimed(row)) this.baseline = null
+    this.rows = this.rows.map((x) => (x.key === key ? { key, slip: row } : x))
     this.notify(true)
   }
   dispose() {

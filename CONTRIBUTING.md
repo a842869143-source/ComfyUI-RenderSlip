@@ -18,6 +18,7 @@ Set `BROWSER_CHANNEL=chrome` to use an installed Chrome. If no supported browser
 - `src/capture.ts` interprets only recognized classes, numeric inputs and output file shapes.
 - `src/records.ts` defines the shared receipt projection and versioned links.
 - `src/Panel.tsx`, `src/Ticket.tsx` and `src/Share.tsx` implement the bilingual interface.
+- `src/analysis.ts` defines comparison and repeat eligibility. `src/journal.ts` holds search, sorting and session-file rules. Keep the on-screen fields and the group report aligned when changing them.
 - `src/site.tsx` is the static viewer. `src/art.ts` draws cards on a local canvas.
 - `web/renderslip.js` is the only file ComfyUI needs from the web build. Commit its regenerated version after edits. The build also writes the standalone viewer under `dist/`.
 

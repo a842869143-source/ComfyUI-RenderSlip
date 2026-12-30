@@ -30,7 +30,7 @@ export function Check({
     announce('')
   }
   const probe = async (file?: File) => {
-    if (!file) return
+    if (!file || pending) return
     busy(true)
     announce(t('Reading local metadata…', '正在读取本地信息…'))
     try {
@@ -66,6 +66,16 @@ export function Check({
     </label>
   )
   const submit = () => {
+    if (pending) return
+    if (draft.confirmed && (!draft.width || !draft.height || (clip && !draft.duration))) {
+      announce(
+        t(
+          'Add dimensions and, for video, length before marking the output checked.',
+          '请补全尺寸和视频时长，再标记为已核对。',
+        ),
+      )
+      return
+    }
     try {
       onSave(clean(draft))
     } catch {

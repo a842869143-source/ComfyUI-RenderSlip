@@ -8,8 +8,29 @@ export interface ComfyAPI {
   removeEventListener(name: string, cb: (e: CustomEvent) => void): void
   fetchApi(path: string, opts: RequestInit): Promise<Response>
 }
-type Job = { signal: Signal; seq: number; client?: string }
-const progress = ['execution_start', 'execution_cached', ...terminal]
+export type LiveProgress = Readonly<{
+  phase: 'running' | 'finalizing'
+  elapsedMs: number
+  step: number
+  total: number
+}>
+type Job = {
+  signal: Signal
+  seq: number
+  client?: string
+  started: number
+  progress: { step: number; total: number; node?: string } | null
+}
+type Pending = { controller: AbortController; elapsedMs: number }
+const events = [
+  'execution_start',
+  'execution_cached',
+  'executing',
+  'progress',
+  'progress_state',
+  ...terminal,
+]
+const elapsed = (job: Job) => Math.max(0, Math.floor(performance.now() - job.started))
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const timestamp = (x: unknown) => (typeof x === 'number' && Number.isSafeInteger(x) && x > 0 ? x : 0)
 const limit = 8 * 1024 * 1024
@@ -41,7 +62,7 @@ async function boundedJSON(resp: Response) {
 // No modification of the graph or queue. Each popup-free listener operates on one tab.
 export class Collector {
   private active = new Map<string, Job>()
-  private finishing = new Map<string, AbortController>()
+  private finishing = new Map<string, Pending>()
   private done = new Set<string>()
   private listening = false
   private seq = 0
@@ -60,13 +81,27 @@ export class Collector {
     this.onCount = onCount
     this.retry = retry
   }
+  // The panel can read this on demand. No interval or storage writes run in the
+  // collector, and the local clock is never used to construct a receipt.
+  get live(): LiveProgress | null {
+    const job = Array.from(this.active.values()).at(-1)
+    if (job)
+      return {
+        phase: 'running',
+        elapsedMs: elapsed(job),
+        step: job.progress?.step ?? 0,
+        total: job.progress?.total ?? 0,
+      }
+    const last = Array.from(this.finishing.values()).at(-1)
+    return last ? { phase: 'finalizing', elapsedMs: last.elapsedMs, step: 0, total: 0 } : null
+  }
   private count() {
     this.onCount(this.active.size + this.finishing.size)
   }
   start() {
     if (this.listening) return
     this.listening = true
-    for (const type of progress) this.api.addEventListener(type, this.event)
+    for (const type of events) this.api.addEventListener(type, this.event)
     this.api.addEventListener('reconnecting', this.disconnect)
   }
   private disconnect = () => {
@@ -74,7 +109,7 @@ export class Collector {
     this.count()
   }
   reset() {
-    for (const controller of this.finishing.values()) controller.abort()
+    for (const { controller } of this.finishing.values()) controller.abort()
     this.finishing.clear()
     this.active.clear()
     this.done.clear()
@@ -83,13 +118,20 @@ export class Collector {
   stop() {
     if (!this.listening) return
     this.listening = false
-    for (const type of progress) this.api.removeEventListener(type, this.event)
+    for (const type of events) this.api.removeEventListener(type, this.event)
     this.api.removeEventListener('reconnecting', this.disconnect)
     this.reset()
   }
   private event = (e: CustomEvent) => {
     const d: unknown = e.detail
-    if (!this.listening || !isObject(d) || !idOK(d.prompt_id)) return
+    if (!this.listening) return
+    // ComfyApi flattens 'executing' to a display node id. Without a prompt id
+    // it is only useful for clearing a stale step when one job is running.
+    if (e.type === 'executing' && !isObject(d)) {
+      if (this.active.size === 1) this.active.values().next().value!.progress = null
+      return
+    }
+    if (!isObject(d) || !idOK(d.prompt_id)) return
     const id = d.prompt_id
     if (this.done.has(id) || this.finishing.has(id)) return
     if (e.type === 'execution_start') {
@@ -98,6 +140,8 @@ export class Collector {
         signal: { id, start: timestamp(d.timestamp), end: 0, event: '', oom: false, cached: [] },
         seq: ++this.seq,
         client: this.api.clientId,
+        started: performance.now(),
+        progress: null,
       })
       this.count()
       return
@@ -105,11 +149,51 @@ export class Collector {
     const job = this.active.get(id)
     // Includes broadcast interruptions and jobs started before this tab connected.
     if (!job) return
+    if (e.type === 'progress') {
+      const { value, max, node } = d
+      job.progress =
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value >= 0 &&
+        typeof max === 'number' &&
+        Number.isFinite(max) &&
+        max > 0 &&
+        value <= max
+          ? {
+              step: value,
+              total: max,
+              node: typeof node === 'string' && node.length <= 256 ? node : undefined,
+            }
+          : null
+      return
+    }
+    if (e.type === 'executing') {
+      job.progress = null
+      return
+    }
+    if (e.type === 'progress_state') {
+      // A state snapshot can invalidate an old bar. It cannot supply a new
+      // ratio, since it also contains completed and unrelated nodes.
+      const node = job.progress?.node
+      if (node && isObject(d.nodes)) {
+        const current = Object.hasOwn(d.nodes, node) ? d.nodes[node] : null
+        if (!isObject(current) || current.state !== 'running') job.progress = null
+      }
+      return
+    }
     if (e.type === 'execution_cached') {
       if (Array.isArray(d.nodes)) job.signal.cached = d.nodes.slice(0, 50000).filter(idOK)
       return
     }
     if (!terminal.includes(e.type)) return
+    // ComfyUI can warn about an individually blocked node using execution_error
+    // without ending the run. A real terminal event comes from add_message().
+    if (
+      e.type === 'execution_error' &&
+      d.exception_type === 'ExecutionBlocked' &&
+      d.timestamp == null
+    )
+      return
     this.active.delete(id)
     job.signal.end = timestamp(d.timestamp)
     job.signal.event = e.type
@@ -122,10 +206,10 @@ export class Collector {
       return
     }
     const controller = new AbortController()
-    this.finishing.set(id, controller)
+    this.finishing.set(id, { controller, elapsedMs: elapsed(job) })
     this.count()
     void this.finish(job, controller).finally(() => {
-      if (this.finishing.get(id) === controller) {
+      if (this.finishing.get(id)?.controller === controller) {
         this.finishing.delete(id)
         this.count()
       }

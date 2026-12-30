@@ -1,3 +1,6 @@
+import { useState } from 'preact/hooks'
+import { compareEvidence } from './analysis.ts'
+import type { ComparisonReason } from './analysis.ts'
 import { contourSVG } from './art.ts'
 import {
   duration,
@@ -54,7 +57,15 @@ export function detailRows(r: Slip, l: Lang): Array<[string, string]> {
     [t('Until stopped', '停止前用时'), isFailed(r) && r.ms ? duration(r.ms, l) : '—'],
   ]
 }
-export function DataTable({ rows, lang }: { rows: Slip[]; lang: Lang }) {
+export function DataTable({
+  rows,
+  lang,
+  diffOnly = false,
+}: {
+  rows: Slip[]
+  lang: Lang
+  diffOnly?: boolean
+}) {
   const t = tr(lang)
   const a = detailRows(rows[0], lang)
   const b = rows[1] ? detailRows(rows[1], lang) : null
@@ -73,6 +84,7 @@ export function DataTable({ rows, lang }: { rows: Slip[]; lang: Lang }) {
         {order.map((i) => {
           const [k, v] = a[i]
           const other = b?.[i][1]
+          if (diffOnly && b && v === other) return null
           if (v === '—' && (!other || other === '—')) return null
           return (
             <tr key={i} class={b && v !== other ? 'diff' : ''}>
@@ -175,10 +187,40 @@ export function Ticket({ row: r, lang: l, demo = false }: { row: Slip; lang: Lan
     </article>
   )
 }
+function reasonText(items: ComparisonReason[], l: Lang) {
+  const t = tr(l)
+  const labels: Record<ComparisonReason, string> = {
+    'not-sampled': t('No successful sampling pair', '两条不都是成功采样'),
+    'multiple-files': t('Batch output', '批量输出'),
+    incomplete: t('Missing or hidden fields', '部分条件缺失或已隐藏'),
+    media: t('Output type', '输出类型'),
+    model: t('Model', '模型系列'),
+    task: t('Input type', '输入方式'),
+    hardware: t('Hardware', '硬件'),
+    size: t('Dimensions', '画面尺寸'),
+    video: t('Video length or rate', '视频规格'),
+    sampling: t('Sampling settings', '采样参数'),
+    cache: t('Cache count', '缓存数'),
+    evidence: t('Source or review', '来源或核对状态'),
+  }
+  return items.map((x) => labels[x]).join(l === 'zh' ? '、' : ', ')
+}
 export function Comparison({ rows, lang: l }: { rows: Slip[]; lang: Lang }) {
   const t = tr(l)
   const diff = delta(rows, l)
   const max = Math.max(...rows.map((r) => r.ms))
+  const { comparable, reasons, percent } = compareEvidence(rows[0], rows[1])
+  const a = detailRows(rows[0], l)
+  const n = detailRows(rows[1], l).filter(([, value], i) => a[i][1] !== value).length
+  const [only, showOnly] = useState(true)
+  const change =
+    percent === null || !percent
+      ? ''
+      : Math.abs(percent) < 0.1
+        ? '< 0.1%'
+        : (percent > 0 ? '+' : '−') +
+          Math.abs(percent).toLocaleString('en-US', { maximumFractionDigits: 1 }) +
+          '%'
   return (
     <div class="comp">
       <div class="bars">
@@ -197,19 +239,55 @@ export function Comparison({ rows, lang: l }: { rows: Slip[]; lang: Lang }) {
           </div>
         ))}
       </div>
-      {diff && <strong class="delta">{diff}</strong>}
-      <p class="hint">
-        {diff
-          ? t(
-              'Raw times only. Different settings, hardware and cache can affect the result.',
-              '参数、硬件和缓存都会影响用时。',
-            )
-          : t(
-              'Different job types or unsuccessful runs. Timing comparison is off.',
-              '任务类型不同或有未完成的任务，不计算用时差。',
-            )}
-      </p>
-      <DataTable rows={rows} lang={l} />
+      {diff && (
+        <div class="delta-line">
+          <strong class="delta">{diff}</strong>
+          {change && (
+            <span class="percent" title={t('Elapsed time relative to A', '用时相对 A 的变化')}>
+              {change}
+            </span>
+          )}
+        </div>
+      )}
+      <div class={'judgement' + (comparable ? ' match' : '')}>
+        <Icon name={comparable ? 'check' : 'info'} size={16} />
+        <span>
+          {comparable
+            ? t(
+                'Recorded settings match. This does not establish identical workflows.',
+                '已记录的条件一致，仍无法确认工作流完全相同。',
+              )
+            : !diff
+              ? t(
+                  'Timing comparison is off. Verify the output type, file count and run status.',
+                  '输出类型、文件数或运行状态不适合直接计算用时差。',
+                )
+              : t(
+                  'Raw time only. Check these conditions before interpreting the gap. ',
+                  '仅比较实际用时，判断原因前请核对',
+                ) +
+                reasonText(reasons, l) +
+                (l === 'zh' ? '。' : '')}
+        </span>
+      </div>
+      {n > 0 ? (
+        <div class="compare-controls">
+          <strong>
+            {l === 'zh' ? n + ' 项不同' : n + (n === 1 ? ' difference' : ' differences')}
+          </strong>
+          <label class="choice">
+            <input
+              type="checkbox"
+              checked={only}
+              onChange={(e) => showOnly(e.currentTarget.checked)}
+            />
+            {t('Changes only', '只看差异')}
+          </label>
+        </div>
+      ) : (
+        <p class="hint">{t('All displayed fields match.', '两条记录显示的字段相同。')}</p>
+      )}
+      <DataTable rows={rows} lang={l} diffOnly={only && n > 0} />
     </div>
   )
 }

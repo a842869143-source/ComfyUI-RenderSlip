@@ -135,7 +135,16 @@ export const linkFor = (rows: Slip[], lang: Lang, demo: boolean) =>
 export function delta(rows: Slip[], l: Lang) {
   const [a, b] = rows
   const t = tr(l)
-  if (!a || !b || !isTimed(a) || !isTimed(b) || a.kind !== b.kind || a.status !== b.status) return ''
+  if (
+    !a ||
+    !b ||
+    !isTimed(a) ||
+    !isTimed(b) ||
+    a.kind !== b.kind ||
+    a.status !== b.status ||
+    a.files !== b.files
+  )
+    return ''
   const diff = b.ms - a.ms
   if (!diff) return t('Equal elapsed time', '两次用时相同')
   return (

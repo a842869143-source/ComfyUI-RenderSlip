@@ -1,6 +1,16 @@
 import icon from '../site/icon.svg'
 
 const paths = {
+  pin: 'm15 3 6 6-3 1-4 5v4l-9-9h4l5-4 1-3ZM9 15l-6 6',
+  chart: 'M3 19.5h18M6 15.5v-5m6 5v-12m6 12V7',
+  list: 'M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1',
+  timer: 'M9 2h6m-3 0v3m7 2 1.5-1.5M12 9v4l3 2m5-2a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z',
+  search: 'M17 10.3a6.7 6.7 0 1 1-13.4 0 6.7 6.7 0 1 1 13.4 0ZM15.1 15.1l5.3 5.3',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.3 1.3m11.4 11.4L19 19M5 19l1.3-1.3M18 6l1-1M16.4 12a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 1 1 8.8 0Z',
+  moon: 'M20.7 14.3A9 9 0 0 1 9.7 3.4a9 9 0 1 0 11 10.9Z',
+  folder: 'M3 7v-2a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18',
+  info: 'M12 11v5m0-9v.25M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z',
+  enter: 'M20 5v11H4m5-5-5 5 5 5',
   next: 'M9 5l7 7-7 7',
   back: 'M20 12H4m7-7-7 7 7 7',
   close: 'M5 5l14 14M5 19 19 5',
@@ -36,9 +46,9 @@ export function Icon({ name, size = 17 }: { name: IconName; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       aria-hidden="true"
     >
       <path d={paths[name]} />

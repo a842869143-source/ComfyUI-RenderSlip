@@ -1,6 +1,7 @@
+import { analyze } from './analysis.ts'
 import { encode } from 'uqr'
 import type { Slip, Lang } from './records.ts'
-import { duration, gpuLabel, isFailed, isTimed, modelLabel, result } from './records.ts'
+import { redact, duration, gpuLabel, isFailed, isTimed, modelLabel, result } from './records.ts'
 import {
   clockText,
   delta,
@@ -138,18 +139,28 @@ function qr(c: Ctx, url: string) {
     for (let x = 0; x < n; x++)
       if (grid[y][x]) c.fillRect(left + x * cell, top + y * cell, cell, cell)
 }
-function label(c: Ctx, r: Slip, x: number, width: number, l: Lang, large: boolean) {
+function label(c: Ctx, r: Slip, x: number, width: number, l: Lang, large: boolean, exact = false) {
   const t = tr(l)
   const timed = isTimed(r)
-  const metric = timed ? clockText(r.ms) : result(r, l)
+  const metric = timed ? (exact ? r.ms / 1000 + 's' : clockText(r.ms)) : result(r, l)
   const d = r.ms >= 3600000 ? 'HH:MM:SS' : 'MM:SS'
   const info = timed
-    ? metricLabel(r, l) + (r.ms >= 60000 ? '   /   ' + d : '')
+    ? metricLabel(r, l) + (metric.includes(':') ? '   /   ' + d : '')
     : r.ms && isFailed(r)
-      ? t('Stopped after ', '停止于 ') + duration(r.ms, l)
+      ? t('Stopped after ', '停止前用时 ') + duration(r.ms, l)
       : metricLabel(r, l)
   text(c, info, x, 191, width, 30, fog, 500)
   text(c, metric, x - 4, 366, width, large ? 186 : 142, paper, 700, 'left', timed ? -6 : -2)
+}
+// Resolve only while this preview is current. A privacy toggle can redraw the
+// canvas while an earlier export still has the original pixels queued.
+export function previewPNG(canvas: HTMLCanvasElement, current: () => boolean) {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob && current()) resolve(blob)
+      else reject(Error('Unavailable or outdated preview'))
+    }, 'image/png')
+  })
 }
 export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo = false) {
   const t = tr(lang),
@@ -186,23 +197,14 @@ export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo 
   c.restore()
   logo(c)
   const tag = demo ? t('SAMPLE DATA', '演示数据') : t('SELF-REPORTED', '用户自报')
-  text(
-    c,
-    'COMFYUI   /   ' + (b ? 'A + B' : '01') + '     •     ' + tag,
-    1376,
-    82,
-    845,
-    24,
-    b || demo ? '#ffb28d' : fog,
-    600,
-    'right',
-    1.6,
-  )
+  text(c, 'COMFYUI     /     ' + tag, 1376, 82, 845, 24, demo ? '#ffb28d' : fog, 600, 'right', 1.6)
   if (b) {
+    // Don't print two identical clocks next to a non-zero difference.
+    const precise = isTimed(a) && isTimed(b) && a.ms !== b.ms && clockText(a.ms) === clockText(b.ms)
     for (const [i, r] of rows.entries()) {
       const x = 64 + i * 685
       text(c, i ? 'B' : 'A', x, 195, 50, 38, orange, 700)
-      label(c, r, x + 60, 570, lang, false)
+      label(c, r, x + 60, 570, lang, false, precise)
     }
     line(c, 713, 159, 713, 369, '#3e525c')
   } else {
@@ -213,9 +215,10 @@ export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo 
     text(c, k, 65, y, 171, 26, muted, 500)
     text(c, v, 262, y, 790, 38, ink, 650, 'left', -0.8)
   }
+  const source = (r: Slip) => (isFailed(r) ? t('Event log', '事件记录') : originLabel(r, lang))
   if (b) {
     const diff = delta(rows, lang)
-    text(c, diff || t('Run comparison', '两次执行对比'), 64, 504, 980, 45, ink, 700, 'left', -1)
+    text(c, diff || t('Settings comparison', '参数对比'), 64, 504, 980, 45, ink, 700, 'left', -1)
     for (const [i, r] of rows.entries()) {
       const y = 565 + 108 * i
       text(c, i ? 'B' : 'A', 65, y + 16, 58, 36, '#bc4318', 700)
@@ -231,15 +234,18 @@ export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo 
         'left',
         -0.6,
       )
-      text(c, setting(r, lang) + '   ·   ' + originLabel(r, lang), 130, y + 42, 920, 27, muted, 500)
+      const batch = r.files > 1 ? '   ·   ' + r.files + t(' files', ' 个文件') : ''
+      text(c, setting(r, lang) + batch + '   ·   ' + source(r), 130, y + 42, 920, 27, muted, 500)
       if (!i) line(c, 65, y + 64, 1040, y + 64, '#deded7')
     }
     text(
       c,
-      t(
-        'Raw elapsed times. Settings and cache state may differ.',
-        '原始用时对比。两次的设置和缓存状态可能不同。',
-      ),
+      diff
+        ? t(
+            'Raw elapsed times. Settings and cache state may differ.',
+            '原始用时对比。两次的设置和缓存状态可能不同。',
+          )
+        : t('No elapsed time comparison for these runs.', '这两条记录不计算用时差。'),
       65,
       774,
       970,
@@ -260,14 +266,19 @@ export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo 
     line(c, 65, 715, 1040, 715, '#d8dcd6')
     const footer = [
       result(a, lang),
-      originLabel(a, lang),
+      source(a),
       a.confirmed ? t('User checked', '已核对') : a.files > 1 ? a.files + t(' files', ' 个文件') : '',
       a.cached ? a.cached + t(' cached nodes', ' 个节点命中缓存') : '',
     ].filter(Boolean)
     text(c, footer.join('    ·    '), 65, 769, 982, 26, muted, 500)
   }
   qr(c, url)
-  text(c, t('Open receipt', '扫码看详情'), 1270, 765, 280, 25, ink, 600, 'center')
+  const scan = demo
+    ? t('Open sample', '扫码看示例')
+    : b
+      ? t('Open comparison', '扫码看对比')
+      : t('Open receipt', '扫码看详情')
+  text(c, scan, 1270, 765, 280, 25, ink, 600, 'center')
   for (const x of [0, w]) {
     c.fillStyle = '#f6f5ef'
     c.beginPath()
@@ -275,4 +286,105 @@ export function paint(canvas: HTMLCanvasElement, rows: Slip[], lang: Lang, demo 
     c.fill()
   }
   return url
+}
+
+// The repeat card is a flat graphic. It contains no per-run links, QR payload or hidden metadata.
+export function paintRepeats(
+  canvas: HTMLCanvasElement,
+  rows: Slip[],
+  lang: Lang,
+  hide: boolean,
+  demo = false,
+) {
+  const t = tr(lang),
+    w = 1440,
+    h = 810,
+    fold = 456
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  const [group] = analyze(rows).groups
+  if (!ctx || !group || group.count !== rows.length) return false
+  const c = ctx
+  const r = redact(rows[0], hide)
+  const ordered = rows.map((row) => row.ms).reverse()
+  const seconds = (n: number) => n / 1000 + t(' s', ' 秒')
+  c.fillStyle = paper
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = ink
+  c.fillRect(0, 0, w, fold)
+  logo(c)
+  const tag = demo ? t('SAMPLE DATA', '示例数据') : t('SELF-REPORTED', '用户自报')
+  text(c, 'COMFYUI     /     ' + tag, w - 62, 83, 670, 24, '#ffaf84', 700, 'right', 1.1)
+  const label = t('Median time', '用时中位数') + '   /   ' + ordered.length + t(' runs', ' 次复测')
+  text(c, label, 63, 184, 535, 31, fog, 540)
+  text(c, seconds(group.medianMs), 58, 314, 530, 115, paper, 710, 'left', -3)
+  const { fastestMs: lo, slowestMs: hi } = group
+  const low = seconds(lo),
+    high = seconds(hi)
+  text(c, low + '   –   ' + high, 65, 393, 528, 33, fog, 540)
+  // Draw a line over the measured range. Keep exact, unrounded axis limits visible.
+  const x0 = 772,
+    x1 = w - 82,
+    y0 = 160,
+    y1 = 351
+  const x = (i: number) => x0 + (i * (x1 - x0)) / (ordered.length - 1)
+  const y = (n: number) => (hi === lo ? (y0 + y1) / 2 : y1 - ((n - lo) * (y1 - y0)) / (hi - lo))
+  const range = lo === hi ? [lo] : [lo, hi]
+  for (const n of range) {
+    text(c, seconds(n), x0 - 28, y(n) + 9, 126, 25, fog, 500, 'right')
+    if (n !== group.medianMs) line(c, x0 - 6, y(n), x1 + 6, y(n), '#38505b')
+  }
+  line(c, x0 - 6, y(group.medianMs), x1 + 6, y(group.medianMs), '#b1c8cd', true)
+  c.lineWidth = 5
+  c.strokeStyle = orange
+  c.lineJoin = 'round'
+  c.beginPath()
+  ordered.forEach((n, i) => (i ? c.lineTo(x(i), y(n)) : c.moveTo(x(i), y(n))))
+  c.stroke()
+  for (const [i, n] of ordered.entries()) {
+    c.beginPath()
+    c.arc(x(i), y(n), ordered.length > 18 ? 5 : 9, 0, Math.PI * 2)
+    c.fillStyle = i === ordered.length - 1 ? orange : ink
+    c.fill()
+    c.lineWidth = ordered.length > 18 ? 3 : 4
+    c.strokeStyle = i === ordered.length - 1 ? paper : orange
+    c.stroke()
+  }
+  text(c, t('First', '最早'), x0 - 6, 410, 160, 24, fog, 550)
+  text(c, t('Latest', '最新'), x1 + 6, 410, 160, 24, fog, 550, 'right')
+  line(c, 986, 401, 1040, 401, '#b1c8cd', true)
+  text(c, t('Median', '中位数'), 1053, 410, 142, 24, fog, 550)
+  const fields = [
+    [
+      t('Model', '模型'),
+      [modelLabel(r, lang), r.kind === 'video' ? inputLabel(r, lang) : t('Image', '图片')].join(
+        '   /   ',
+      ),
+    ],
+    [t('Device', '设备'), gpuLabel(r, lang)],
+    [t('Settings', '参数'), setting(r, lang)],
+  ]
+  for (const [i, [key, val]] of fields.entries()) {
+    text(c, key, 66, 538 + i * 70, 175, 28, muted, 520)
+    text(c, val, 258, 540 + i * 70, 1115, 39, ink, 660, 'left', -0.65)
+  }
+  line(c, 65, 718, 1375, 718, '#d8dcd6')
+  const source = [
+    originLabel(r, lang),
+    r.confirmed ? t('User checked', '已核对') : '',
+    r.cached + t(r.cached === 1 ? ' cache hit' : ' cache hits', ' 个缓存节点'),
+    t('Queue excluded', '不含排队'),
+  ]
+    .filter(Boolean)
+    .join('    ·    ')
+  text(c, source, 65, 770, 934, 26, muted, 510)
+  text(c, t('Repeat runs', '同条件复测'), 1375, 770, 340, 28, '#a4380e', 650, 'right')
+  for (const x of [0, w]) {
+    c.fillStyle = '#f3f4ef'
+    c.beginPath()
+    c.arc(x, fold, 19, 0, Math.PI * 2)
+    c.fill()
+  }
+  return true
 }

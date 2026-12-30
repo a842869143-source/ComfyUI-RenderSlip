@@ -21,8 +21,10 @@ ComfyUI/
 1. Restart the ComfyUI server, reload the web client and find the ticket icon in the sidebar. The extension has no Python dependencies of its own. No install script or model is required.
 2. Try **Explore a sample run**. For a real checkpoint-free test, connect Empty Image to Save Image and queue a fresh output. A subsequent cache hit is marked separately.
 3. Leave this browser tab open while running your usual graph. RenderSlip only listens to jobs started after the extension loads. Use one saved output branch when possible. A preview alone is insufficient.
-4. Check actual output before sharing. You can open a local file to read dimensions and video duration, edit estimates, compare with another run or save CSV. Export before closing the tab.
-5. **Share** previews what is included. Anyone with the link or QR code can read the fields. Hide hardware if necessary. A link is a shareable record, not an access-controlled document.
+4. Pick **Check output** for a single sampling result. Read the local file or correct the estimates. **Pin as A** keeps this result handy. After changing a setting, use **Compare to A**. Clear **Changes only** for the full table.
+5. To see a typical run, change only the seed and keep saving one file. Open **Repeats**. Two matching sampling runs form a group. Inspect any unmatched row for missing fields. A cold start can have a different cache count and appear separately.
+6. **History** searches the latest 30 records, including a pinned baseline. Export the current selection as CSV or session JSON before closing the tab. Reopen the JSON locally via **Open receipt or session**, or [open the viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats) and choose **Open receipt**. The file stays separate from live captures.
+7. Review the fields under **Share** or **Share group**. Anyone with the link or QR code can read its fields. Hide hardware before sharing if necessary. A session exported with hidden devices can still be viewed, but those records cannot be regrouped by device.
 
 If the icon is missing, check for an extra nested directory or a duplicate installation, then reload the browser without its cache. Confirm that web extensions and this custom node are enabled. The extension was tested with ComfyUI v0.50.0 and frontend 1.62.3. With a restrictive server configuration, ask its operator to enable access to single-item history and device stats.
 
@@ -38,8 +40,10 @@ To update a Git install, run `git pull --ff-only` in this plugin directory and r
 1. 重启 ComfyUI 服务并刷新浏览器，点击侧栏的票根图标。点「中」可切换中文。
 2. 点「体验示例与对比」。也可以用「空图像 → 保存图像」执行一个不需要模型的真实任务。再次命中缓存时会分开标记。
 3. 保持标签页打开，照常运行工作流。插件只记录加载之后收到的新任务。建议只保留一个保存分支，单纯预览不足以确认成片。
-4. 分享前检查实际文件。可选取成片读取时长和尺寸、手动核对参数、粘贴朋友的单张票根进行对比，或从「最近运行」导出 CSV。关掉标签页前请保存所需记录。
-5. 「分享」会列出公开字段。收到链接或二维码的人都能看到这些数值，必要时勾选「隐藏设备和内存」。
+4. 单文件采样后，点「核对输出」，选取本地文件读取尺寸和时长，或修正推断的参数。点「设为基准 A」，改完参数运行下一次后点「与 A 对比」。取消「只看差异」可查看所有字段。
+5. 只换种子，每次保存一个结果，点「复测」。至少两条采样记录的条件相符才会成组。首次运行命中的缓存数可能不同，点开未分组记录可查看原因。
+6. 「历史」可搜索最近 30 条记录，固定的基准占一个名额。关闭标签页前把所选记录导出为 CSV 或整组 JSON。之后点「打开票根或整组记录」，或在[查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats)点「打开票根」即可查看。导入的文件不会并入采集历史。
+7. 点「分享」或「分享复测报告」核对公开字段。收到链接或二维码的人都能读取其中的数值，必要时可隐藏设备和内存。隐藏设备后导出的整组 JSON 仍可查看，但其中的记录无法重新按设备分组。
 
 没有图标时，检查是否多套了一层目录、重复安装、禁用了插件，或浏览器仍使用旧缓存。已验证 ComfyUI v0.50.0 和前端 1.62.3。服务器需允许读取单条历史与设备信息。
 

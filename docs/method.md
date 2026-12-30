@@ -31,14 +31,35 @@ Dimensions, steps, family and input mode are estimates from recognized classes o
 
 Since v1.0.1, a Wan receipt distinguishes a generic family, Wan 2.1 and Wan 2.2. A restricted loader name can suggest a version. Multiple conflicting hints keep it generic. The main RenderSlip v0.4.0 catalog interprets its Wan family key as 2.2, so only a user-checked 2.2 video is eligible. Older generic links still open in this viewer. Confirm the version in the extension before transferring. LTX remains a broad family.
 
+## Live view, comparisons and repeated runs
+
+The live clock uses the browser's monotonic clock while the sidebar is open. Progress is for the **current node**. A node change clears the old step count. Closing the panel does not stop capture. A lost connection, a pause or clearing capture state discards in-flight observations. The live preview never supplies the elapsed value on a final receipt.
+
+**A/B** shows the signed change in elapsed time relative to A. For two eligible sampling receipts it is `100 × (B − A) / A`. A negative value means B took less time. If the settings differ, treat the gap as descriptive. A status, media or file-count mismatch can prevent a direct time comparison. A pinned A uses one of the 30 slots, leaving up to 29 other receipts. Unpinning does not delete the record.
+
+**Repeats** groups at least two single-output, successful sampling runs. Hardware must be visible and the model family, dimensions and steps must be known. Video needs an input type and duration. The comparison checks these fields for equality.
+
+| Condition | Fields used for grouping |
+| --- | --- |
+| Output and model | Media kind, family, input task, width and height |
+| Hardware | Device identifier, VRAM capacity and system RAM as recorded |
+| Video | Duration, frame count and FPS, including whether a field is unknown |
+| Execution | Steps, recognized sampler count and number of cached nodes |
+| Evidence | Workflow estimate, file or manual source, and user check status |
+
+Sort the times to find the median. With an even sample count, average the two central values. No outliers or warmups are automatically discarded. The chart is chronological and scaled to the observed range. Its dashed line marks the median. Select a point or use the arrow keys to inspect the exact time. The PNG has no embedded link. The Markdown report lists every time, oldest first.
+
+Matching records can still use different checkpoints, node identities, drivers, prompts, seeds, queues or power limits. Repeat with the same graph and environment, change only the seed, and review cache behavior. The app cannot establish that one parameter caused the difference.
+
 ## Data and sharing
 
-- Session storage holds up to 30 projected receipts and this tab's language, pause and hardware preferences. Browser session restoration may retain tab data. If storage is blocked, the extension falls back to memory. Clearing the plugin does not clear existing ComfyUI history, media, downloads, browser history or links already sent.
+- Session storage holds up to 30 projected receipts and this tab's language, pause, hardware visibility and optional baseline selection. Browser session restoration may retain tab data. If storage is blocked, the extension falls back to memory. Clearing the plugin does not clear existing ComfyUI history, media, downloads, browser history or links already sent.
 - The projection excludes prompt text, arbitrary workflow data, seed, raw hardware names, model file names, embedded raw error messages, timestamps, input and output paths, thumbnails, binary media and job IDs.
 - **Hide device and memory** removes device identity, memory capacity and system RAM from new exports and links. Review every export. Hiding them afterward cannot revoke earlier copies.
 - A link and its QR code carry up to two receipts in a URL fragment. The viewer uses a fixed local parser with no telemetry, accounts or remote data lookup. Normal web hosting still receives requests for the page and its static assets. Browser history, extensions, link processors and anyone receiving a link may read the fragment. It is not encrypted or authenticated.
 - Pasted links are parsed locally without fetching the URL. Comparisons imported into the panel are transient and do not enter the automatic run history. A QR code contains the complete shareable receipt, including fields not drawn on the card.
 - **JSON** in the share panel uses `renderslip-capture/v1` for one or two runs. **Offline app JSON** uses `renderslip/v1` only for a checked, compatible single video. CSV snapshots follow chronological order. Each of its three millisecond timing columns has a different meaning. Reused or inconclusive runs have blank timing cells.
+- **Session JSON** uses `renderslip-session/v1` with 1–30 compact receipts. A filter restricts which rows enter the export. CSV lists the oldest entry first. Session JSON stores the newest first to match the default sidebar. Display sorting does not change either order. Opened files have a separate, temporary selection. They never change the live baseline or get merged into capture history. A hidden hardware field cannot be reconstructed. These records stay out of new repeat groups.
 
 ## 中文要点
 
@@ -47,3 +68,9 @@ Since v1.0.1, a Wan receipt distinguishes a generic family, Wan 2.1 and Wan 2.2.
 从工作流读出的模型、步数、尺寸、帧数和时长都是线索。插帧、裁剪、分阶段采样或自定义缓存可能使推断失效。请核对实际输出。文件由用户自行选择，插件无法证明文件与任务的对应关系。读文件后会移除推断的帧率和帧数。
 
 插件会在浏览器内存中接触服务器返回的原始历史和设备信息，只在标签页会话里保存固定结构的字段。浏览器恢复会话时可能恢复这些记录。分享链接的片段和二维码包含可读的全部分享字段，不能撤销或当作防伪凭证。查看页面时托管方会收到正常的静态资源请求。浏览器扩展或消息软件也可能读取链接，请只分享愿意公开的内容。
+
+侧栏计时器使用本机时钟，进度条只表示当前节点。最终票根依据服务器时间。固定的 A 占用 30 条记录中的一个位置。可比采样的变化率按 `100 × (B − A) / A` 计算，负值表示 B 用时更短。不同条件之间的差额只能描述现象。
+
+「复测」只纳入单文件成功采样。模型系列、可见设备、尺寸和步数必须已知，视频还需输入类型和时长。按输出类型、模型、任务、设备和内存容量、尺寸、时长、帧数和帧率、采样步数、采样器数、缓存节点数、参数来源和核对状态分组。至少两次才展示统计。中位数按用时排序后取中间值，偶数次取中间两项的平均数。保留慢速记录和预热。图表按运行顺序绘制，纵轴为实际用时范围。相同的缓存数不能证明是同一批节点。
+
+单次或双条票根使用 `renderslip-capture/v1`。整组记录使用 `renderslip-session/v1`，每份 1 至 30 条。CSV 最早在前，整组 JSON 最新在前，均不受显示排序影响。文件在本地只读预览，不会追加到自动采集的历史。隐藏设备后无法还原设备，也无法重新分组。复测 PNG 不带链接，Markdown 会列出每次用时。

@@ -306,7 +306,7 @@ export function pack(r: Slip) {
   ].join('~')
 }
 export function unpack(value: string): Slip | null {
-  if (typeof value !== 'string' || value.length > 220 || !/^[a-z0-9~.]+$/.test(value)) return null
+  if (typeof value !== 'string' || value.length > 220 || !/^[a-z0-9~.-]+$/.test(value)) return null
   const [status, kind, device, family, task, origin, confirmed, ...rest] = value.split('~')
   if (rest.length !== numericKeys.length || rest.some((x) => !/^\d{1,9}(\.\d{1,3})?$/.test(x)))
     return null

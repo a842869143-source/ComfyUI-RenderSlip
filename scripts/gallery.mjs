@@ -2,7 +2,7 @@
 // Requires local Chrome and FFmpeg with libwebp / libwebp_anim.
 import { chromium } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { serve } from './serve.mjs'
 import { contourSVG } from '../src/art.ts'
 const service = await serve()
@@ -45,7 +45,7 @@ const animate = (pattern, out) =>
     '-i',
     pattern,
     '-frames:v',
-    '2',
+    '3',
     '-c:v',
     'libwebp_anim',
     '-quality',
@@ -63,25 +63,48 @@ async function gallery(lang) {
   const images = []
   const panels = []
   try {
+    await tab.route(/^http:\/\/127\.0\.0\.1:\d+\/(?:host)?(?:\?.*)?$/, (r) =>
+      r.fulfill({
+        path: new URL(r.request().url()).pathname === '/host' ? 'e2e/host.html' : 'dist/index.html',
+        contentType: 'text/html; charset=utf-8',
+      }),
+    )
     await tab.goto(service.url + '/host?lang=' + lang)
     await tab.locator('aside').evaluate((el) => {
       el.style.width = '100%'
-      el.style.background = '#1d2024'
+      el.style.background = '#1b2024'
     })
-    await tab.locator('.empty button').first().click()
-    for (const mode of ['runs', 'compare', 'share']) {
-      if (mode === 'compare') await tab.locator('.home-actions button').nth(1).click()
-      if (mode === 'share') await tab.locator('.actions .primary').click()
+    const screen = async () => {
       await tab.mouse.move(0, 0)
       await tab.waitForTimeout(180)
-      const image = await tab.screenshot({ clip: { x: 0, y: 0, width: 340, height: 630 } })
+      const image = await tab.screenshot({ clip: { x: 0, y: 0, width: 340, height: 662 } })
       panels.push('data:image/png;base64,' + image.toString('base64'))
     }
-    for (const pair of [false, true]) {
-      await tab.goto(service.url + '/?lang=' + lang + (pair ? '#compare' : '#demo'))
-      await tab.locator('canvas').waitFor()
+    // Only synthetic runs are used for the screenshots. No real queue or stored history.
+    await tab.evaluate(() => {
+      for (const ms of [268400, 273110, 251200, 264500, 261920]) window.fixture.run({ ms })
+    })
+    await tab.waitForSelector('.ticket[data-status="sampled"]')
+    await screen()
+    const tabs = tab.locator('.section-switch button')
+    await tabs.nth(2).click()
+    await tab.waitForSelector('.group-report')
+    await screen()
+    await tabs.first().click()
+    await tab.locator('.history-tools .mini').first().click()
+    await tab.locator('.home-actions button').nth(1).click()
+    await tab.waitForSelector('.comp')
+    await tab.locator('.compare-controls input').uncheck()
+    await screen()
+    for (const hash of ['#demo', '#compare', '#repeats']) {
+      await tab.goto(service.url + '/?lang=' + lang + hash)
+      const canvas = tab.locator(hash === '#repeats' ? '.guide .print' : '.card-preview .print')
+      await canvas.waitFor()
       await tab.waitForTimeout(100)
-      images.push(await tab.locator('canvas').evaluate((el) => el.toDataURL()))
+      const data = await canvas.evaluate((el) => el.toDataURL())
+      images.push(data)
+      if (hash === '#repeats')
+        await writeFile(tmp + 'repeat-' + lang + '.png', Buffer.from(data.split(',')[1], 'base64'))
     }
     for (const [shape, w, h] of [
       ['wide', 1280, 574],
@@ -90,12 +113,14 @@ async function gallery(lang) {
       await paint.setViewportSize({ width: w, height: h })
       for (const theme of ['light', 'dark']) {
         const path = 'hero-' + lang + '-' + shape + '-' + theme
-        for (let i = 0; i < 2; i++) {
-          const title = zh ? '每次运行，留一张票根。' : 'A receipt for every run.'
+        for (let i = 0; i < images.length; i++) {
+          const title = zh ? '这次快了多少？' : 'Did that change save time?'
           const description = zh
-            ? '照常运行工作流，自动记录用时。<br>分享参数和结果，提示词留在本地。'
-            : 'Capture timings, compare two runs and share the numbers without your prompt.'
-          const caption = zh ? ['单次记录', '两次对比'][i] : ['ONE RUN', 'A + B'][i]
+            ? '自动记录用时，对比每次改动。<br>复测看中位数，分享不带提示词。'
+            : 'Time ComfyUI runs, spot cache hits and share the median without your prompt.'
+          const caption = zh
+            ? ['单次记录', '两次对比', '复测趋势'][i]
+            : ['ONE RUN', 'A / B', 'REPEATS'][i]
           const html =
             '<!doctype html><html lang="' +
             lang +
@@ -122,11 +147,9 @@ async function gallery(lang) {
             images[i] +
             '"/><div class="index"><span>' +
             caption +
-            '</span><i class="' +
-            (i ? '' : 'active') +
-            '"></i><i class="' +
-            (i ? 'active' : '') +
-            '"></i></div>' +
+            '</span>' +
+            images.map((_, j) => '<i class="' + (i === j ? 'active' : '') + '"></i>').join('') +
+            '</div>' +
             '</body></html>'
           await paint.setContent(html)
           await paint.screenshot({ path: tmp + path + '-' + i + '.png' })
@@ -137,38 +160,35 @@ async function gallery(lang) {
       }
     }
     const captions = zh
-      ? ['查看记录', '核对差异', '分享票根']
-      : ['Review the run', 'Compare changes', 'Share the card']
-    await paint.setViewportSize({ width: 1200, height: 751 })
+      ? ['核对票根', '查看复测', '比较改动']
+      : ['Check the run', 'Inspect repeats', 'Review changes']
     const screens = panels.map(
       (src, i) =>
-        '<div><header><b>0' +
+        '<div class="shot"><header><b>0' +
         (i + 1) +
-        '</b> ' +
+        '</b>' +
         captions[i] +
         '</header><section><img src="' +
         src +
         '"/></section></div>',
     )
-    await paint.setContent(
-      '<!doctype html><html lang="' +
-        lang +
-        '"><style>section{position:relative;width:340px;border-radius:15px;overflow:hidden;margin:auto;box-shadow:0 10px 18px #0b22351c}section:after{content:"";position:absolute;inset:auto 0 0;height:43px;background:linear-gradient(transparent,#1d2024 95%)}img{display:block}body{margin:0;background:#e9eee9;color:#172935;display:flex;justify-content:space-evenly}header{font:650 25px "Segoe UI",Arial,sans-serif;height:80px;display:flex;align-items:center;gap:13px;letter-spacing:-.03em}b{font:600 20px Consolas,monospace;color:#a23a16}img{width:340px;border-radius:15px;box-shadow:0 12px 21px #142c3418}</style><body>' +
-        screens.join('') +
-        '</body></html>',
-    )
-    await paint.screenshot({ path: tmp + 'sidebar-' + lang + '.png' })
-    still(tmp + 'sidebar-' + lang + '.png', out + 'sidebar-' + lang + '.webp')
-    await paint.setViewportSize({ width: 388, height: 736 })
-    await paint.setContent(
-      '<!doctype html><html lang="' +
-        lang +
-        '"><style>section{position:relative;width:340px;border-radius:15px;overflow:hidden;margin:auto;box-shadow:0 10px 18px #0b22351c}section:after{content:"";position:absolute;inset:auto 0 0;height:43px;background:linear-gradient(transparent,#1d2024 95%)}img{display:block}body{margin:0;background:#e9eee9;color:#172935;text-align:center}header{font:650 22px "Segoe UI",Arial,sans-serif;height:80px;display:flex;justify-content:center;align-items:center;gap:13px}b{font:600 20px Consolas,monospace;color:#a23a16}img{width:340px;border-radius:15px;box-shadow:0 8px 22px #122d381a}</style><body>' +
-        screens[0] +
-        '</body></html>',
-    )
-    await paint.screenshot({ path: tmp + 'sidebar-narrow-' + lang + '.png' })
-    still(tmp + 'sidebar-narrow-' + lang + '.png', out + 'sidebar-narrow-' + lang + '.webp')
+    for (const narrow of [false, true]) {
+      const path = 'sidebar-' + (narrow ? 'narrow-' : '') + lang
+      await paint.setViewportSize({ width: narrow ? 392 : 1200, height: 820 })
+      await paint.setContent(
+        '<!doctype html><html lang="' +
+          lang +
+          '"><style>' +
+          css +
+          '</style><body class="gallery"><main>' +
+          (narrow ? screens[1] : screens.join('')) +
+          '</main><footer><span>RenderSlip &nbsp; / &nbsp; ComfyUI</span><span>' +
+          (zh ? '界面示例 · 模拟数据' : 'Interface preview · Sample data') +
+          '</span></footer></body></html>',
+      )
+      await paint.screenshot({ path: tmp + path + '.png' })
+      still(tmp + path + '.png', out + path + '.webp')
+    }
     console.log('Rendered', lang)
   } finally {
     await tab.close()

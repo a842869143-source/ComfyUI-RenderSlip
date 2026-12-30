@@ -19,15 +19,19 @@ export function machine(raw: unknown): Device {
     .replace(/^(?:cuda|hip|xpu):\d+\s+/i, '')
     .replace(/\s+:\s+.*$/, '')
     .replace(/^(?:NVIDIA\s+)?(?:GeForce\s+)?/i, '')
-    .replace(/^AMD Radeon\s+/i, '')
     .replace(/\s+GPU$/i, '')
     .replace(/\s+/g, ' ')
     .trim()
   const norm = (v: string) => v.toLowerCase().replace(/[™®]|\(r\)|\(tm\)|[\s-]/gi, '')
+  // RX cards use the short RX label. The integrated 8060S retains "Radeon"
+  // and some drivers append "Graphics". Never match a model substring.
+  const label = norm(name)
+    .replace(/^amdradeon(?=rx)/, '')
+    .replace(/^(?:amd)?radeon8060s(?:graphics)?$/, 'radeon8060s')
   const hits = Object.keys(hardware).filter(
     (id) =>
       !['hidden', 'unknown', 'apple', 'cpu', 'cuda', 'intel', 'amd'].includes(id) &&
-      norm(hardware[id]) === norm(name),
+      norm(hardware[id]) === label,
   )
   let device =
     hits.length === 1
@@ -171,6 +175,15 @@ function collectFiles(outputs: unknown): Attachment[] {
   }
   return files
 }
+function sourceId(input: unknown) {
+  return Array.isArray(input) &&
+    input.length === 2 &&
+    Number.isInteger(input[1]) &&
+    input[1] >= 0 &&
+    (typeof input[0] === 'string' || Number.isSafeInteger(input[0]))
+    ? String(input[0])
+    : null
+}
 function ancestry(graph: Dict, roots: string[]): GraphNode[] {
   const queue = [...roots]
   const seen = new Set<string>()
@@ -184,14 +197,10 @@ function ancestry(graph: Dict, roots: string[]): GraphNode[] {
     if (!type) continue
     const inputs = object(node.inputs)
     result.push({ id, type, inputs })
-    for (const input of Object.values(inputs))
-      if (
-        Array.isArray(input) &&
-        input.length === 2 &&
-        Number.isInteger(input[1]) &&
-        ['string', 'number'].includes(typeof input[0])
-      )
-        queue.push(String(input[0]))
+    for (const input of Object.values(inputs)) {
+      const parent = sourceId(input)
+      if (parent) queue.push(parent)
+    }
   }
   return result
 }
@@ -205,15 +214,55 @@ function mediaType(nodes: GraphNode[]): Kind {
     : 'other'
 }
 const dimension =
-  /^(?:Empty.*(?:LatentImage|LatentVideo|VideoLatent|Video|Latent|Image)|.*(?:ImageToVideo|TextToVideo|FirstLastFrameToVideo|LatentVideo)|ImageScale|VHS_LoadVideo|H3.*Video)/i
+  /^(?:Empty.*(?:LatentImage|LatentVideo|VideoLatent|Video|Latent|Image)|.*(?:ImageToVideo|TextToVideo|FirstLastFrameToVideo|LatentVideo)|WanVideoEmptyEmbeds|LTXVImgToVideo|ImageScale|VHS_LoadVideo|H3.*Video)/i
 const sampler =
-  /^(?:KSampler(?:Advanced|SelectSteps|With.*)?|SamplerCustom(?:Advanced)?|WanVideoSampler.*|.*KSampler(?:Advanced)?|.*VideoSampler|.*H3Sampler|SamplerDPMAdaptive|FluxSampler|.*UltimateSDUpscale)$/i
+  /^(?:KSampler(?:Advanced|SelectSteps|With.*)?|SamplerCustom(?:Advanced)?|WanVideoSampler(?:FromSettings|v2)?|.*KSampler(?:Advanced)?|.*VideoSampler|.*H3Sampler|FluxSampler|.*UltimateSDUpscale)$/i
+const scheduler =
+  /^(?:(?:Basic|Karras|Exponential|Polyexponential|Laplace|SDTurbo|BetaSampling|VP|LTXV)Scheduler|WanVideoScheduler(?:v2)?)$/i
 const isVideoMaker =
-  /CreateVideo|VHS_VideoCombine|VideoCombine|SaveAnimated|SaveWebm|SaveVideo|LTXVConditioning|VideoToAnimated/i
+  /CreateVideo|VHS_VideoCombine|VideoCombine|SaveAnimated|SaveWebm|SaveVideo|VideoToAnimated/i
 const frameChanging =
-  /interpolat|rife|vfi|frame.?blend|frame.?duplic|Video.?Trim|TrimVideo|PingPong|VideoSlice|ImageFromBatch|ImageBatch|FrameRate|RepeatImageBatch|SelectEvery/i
+  /interpolat|rife|vfi|frame.?blend|frame.?duplic|Video.?Trim|TrimVideo|PingPong|Video.?Slice|ConcatenateVideo|ImageFromBatch|ImageBatch|FrameRate|RepeatImageBatch|SelectEvery|VHS_(?:Merge|Split|Duplicate|Select)(?:Latents|Images|Masks)/i
 const resize =
   /Upscale|Crop|PadImage|ImageResize|Rescale|LatentResize|ResizeImage|ResizeVideo|ExtendVideo|Rotate|ScaleBy|Composite|Outpaint/i
+function configuredSteps(nodes: GraphNode[], sampler: GraphNode) {
+  // Only a direct settings/sigma source governs this sampler. Other schedules
+  // can feed unrelated conditioning, or be split into unknown partial ranges.
+  const linked = (input: unknown) => {
+    const id = sourceId(input)
+    return id ? nodes.find((n) => n.id === id) : undefined
+  }
+  const config = linked(sampler.inputs.sampler_inputs)
+  const source =
+    sampler.type === 'WanVideoSamplerFromSettings' && config?.type === 'WanVideoSamplerSettings'
+      ? config
+      : sampler
+  const schedule = linked(source.inputs.sigmas) ?? linked(source.inputs.scheduler)
+  return pickOne([
+    num(source.inputs.steps, bounds.steps),
+    schedule && scheduler.test(schedule.type) ? num(schedule.inputs.steps, bounds.steps) : 0,
+  ])
+}
+function configuredFrames(sizes: GraphNode[], producers: GraphNode[]) {
+  const lengths: number[] = []
+  for (const { type, inputs } of sizes) {
+    for (const key of ['length', 'num_frames', 'frames']) {
+      if (!Object.hasOwn(inputs, key)) continue
+      const frames = num(inputs[key], bounds.frames)
+      if (!frames || (inputs.batch_size != null && inputs.batch_size !== 1)) return 0
+      // WanVideoWrapper's image encoder rounds down to a 4n + 1 frame count.
+      lengths.push(type === 'WanVideoImageToVideoEncode' ? frames - ((frames - 1) % 4) : frames)
+    }
+  }
+  if (lengths.length) return pickOne(lengths)
+  // An empty image used as conditioning is not a count of output frames.
+  const sources = new Set(producers.map((n) => sourceId(n.inputs.images)))
+  return pickOne(
+    sizes
+      .filter((n) => n.type === 'EmptyImage' && sources.has(n.id))
+      .map((n) => num(n.inputs.batch_size, bounds.frames)),
+  )
+}
 function params(nodes: GraphNode[], kind: Kind, multiple: boolean) {
   const samplers = nodes.filter((n) => sampler.test(n.type))
   const sizes = nodes.filter((n) => dimension.test(n.type))
@@ -223,17 +272,7 @@ function params(nodes: GraphNode[], kind: Kind, multiple: boolean) {
   const dims = !multiple && !nodes.some((n) => resize.test(n.type))
   const width = dims ? field(sizes, ['width'], bounds.width) : 0
   const height = dims ? field(sizes, ['height'], bounds.height) : 0
-  const steps =
-    samplers.length === 1
-      ? field(
-          [
-            ...samplers,
-            ...nodes.filter((n) => /^(?:Basic|Karras|Exponential|LTXV)Scheduler$/.test(n.type)),
-          ],
-          ['steps'],
-          bounds.steps,
-        )
-      : 0
+  const steps = samplers.length === 1 ? configuredSteps(nodes, samplers[0]) : 0
   const isClip = kind === 'video' && !multiple
   const fps = isClip ? field(producers, ['fps', 'frame_rate'], bounds.fps, true) : 0
   const changed = nodes.some(
@@ -241,32 +280,27 @@ function params(nodes: GraphNode[], kind: Kind, multiple: boolean) {
       frameChanging.test(n.type) ||
       n.inputs.extra_latents != null ||
       n.inputs.add_cond_latents != null ||
+      n.inputs.meta_batch != null ||
+      (n.inputs.audio != null &&
+        (n.inputs.trim_to_audio === true ||
+          n.inputs.trim_to_audio === 'True' ||
+          Array.isArray(n.inputs.trim_to_audio))) ||
       n.inputs.pingpong === true ||
+      Array.isArray(n.inputs.pingpong) ||
+      Array.isArray(n.inputs.loop_count) ||
       !!num(n.inputs.loop_count, 1000),
   )
-  const frames =
-    isClip && !changed
-      ? field(sizes, ['length', 'num_frames', 'frames'], bounds.frames) ||
-        field(
-          sizes.filter((n) => n.type === 'EmptyImage'),
-          ['batch_size'],
-          bounds.frames,
-        )
-      : 0
+  const frames = isClip && !changed ? configuredFrames(sizes, producers) : 0
   const duration = fps && frames ? num(frames / fps, bounds.duration, true) : 0
   const task: Task =
     kind !== 'video'
       ? 'other'
-      : nodes.some(
-            (n) =>
-              /FirstLastFrameToVideo/i.test(n.type) ||
-              (n.inputs.start_image != null && n.inputs.end_image != null),
-          )
+      : nodes.some((n) => n.inputs.start_image != null && n.inputs.end_image != null)
         ? 'flf'
         : nodes.some(
               (n) =>
-                /ImageToVideo|WanI2V/i.test(n.type) &&
-                ['start_image', 'image', 'init_image', 'start_frame'].some(
+                /ImageToVideo|ImgToVideo|WanI2V|FirstLastFrameToVideo/i.test(n.type) &&
+                ['start_image', 'end_image', 'image', 'init_image', 'start_frame'].some(
                   (k) => n.inputs[k] != null,
                 ),
             )
@@ -287,18 +321,38 @@ export function capture(data: unknown, signal: Signal, device: Device, client?: 
   if (client && typeof owner === 'string' && owner !== client) return null
   const history = object(job.status)
   const messages = list(history.messages).filter(
-    (m) => Array.isArray(m) && isObject(m[1]) && m[1].prompt_id === signal.id,
+    (m) =>
+      Array.isArray(m) &&
+      isObject(m[1]) &&
+      m[1].prompt_id === signal.id &&
+      (m[0] === 'execution_start' || m[0] === 'execution_cached' || terminal.includes(m[0])),
   )
-  const start = messages.find((m) => m[0] === 'execution_start')?.[1],
-    end = messages.find((m) => terminal.includes(m[0]))
-  if (!start || !end || end[0] !== signal.event || !terminal.includes(signal.event)) return null
+  const timeline = messages.filter((m) => m[0] !== 'execution_cached')
+  if (
+    timeline.length !== 2 ||
+    timeline[0][0] !== 'execution_start' ||
+    timeline[1][0] !== signal.event ||
+    !terminal.includes(signal.event)
+  )
+    return null
+  const start = timeline[0][1],
+    end = timeline[1]
   if (signal.start && start.timestamp && signal.start !== start.timestamp) return null
   if (signal.end && end[1].timestamp && signal.end !== end[1].timestamp) return null
   const ms = clock(start.timestamp, end[1].timestamp)
-  const cache = messages.find((m) => m[0] === 'execution_cached')?.[1]
-  const cached = new Set<string>(
-    (Array.isArray(cache?.nodes) ? cache.nodes : signal.cached).map(String),
-  )
+  // Require a single ordered start → cache → terminal sequence for new timings.
+  const cache = messages.length === 3 && messages[1][0] === 'execution_cached' ? messages[1][1] : null
+  const evidence =
+    Array.isArray(cache?.nodes) &&
+    (cache.timestamp == null ||
+      (Number.isSafeInteger(cache.timestamp) &&
+        cache.timestamp >= start.timestamp &&
+        cache.timestamp <= end[1].timestamp)) &&
+    cache.nodes.length <= bounds.cached &&
+    cache.nodes.every(
+      (id: unknown) => (typeof id === 'string' && id.length > 0) || Number.isSafeInteger(id),
+    )
+  const cached = evidence ? new Set<string>(cache.nodes.map(String)) : new Set(signal.cached)
   const outputs = collectFiles(job.outputs)
   // If both a poster and video were saved, inspect the branch that wrote video.
   const selected = outputs.some((x) => x.kind === 'video')
@@ -334,6 +388,7 @@ export function capture(data: unknown, signal: Signal, device: Device, client?: 
   const cachedOutput = roots.some((id) => cached.has(id))
   if (
     complete &&
+    evidence &&
     ((!!samplers.length && samplers.every((n) => cached.has(n.id))) ||
       (roots.length > 0 && roots.every((id) => cached.has(id))))
   ) {
@@ -343,7 +398,8 @@ export function capture(data: unknown, signal: Signal, device: Device, client?: 
   const fresh =
     complete &&
     ms > 0 &&
-    Array.isArray(cache?.nodes) &&
+    evidence &&
+    signal.cached.every((id) => cached.has(id)) &&
     !cachedOutput &&
     !cachedSample &&
     roots.length === 1 &&

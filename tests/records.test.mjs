@@ -1,3 +1,4 @@
+import { readJournal, writeJournal } from '../src/journal.ts'
 import { csv } from '../src/csv.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -246,4 +247,15 @@ test('legacy generic Wan and Wan 2.1 remain shareable without turning into a Wan
   }
   assert.equal(toPlatform({ ...demoA, confirmed: true, family: 'wan22' }).run.family, 'wan')
   assert.equal(toPlatform({ ...demoA, confirmed: false, family: 'wan22' }), null)
+})
+
+test('every catalog device round-trips in tab storage, shared links and session backups', () => {
+  for (const device of Object.keys(hardware)) {
+    const row = clean({ ...demoA, device, vram: platformMemory[device] || 0 })
+    assert.deepEqual(unpack(pack(row)), row, device)
+    assert.deepEqual(readShared(shareURL([row], 'zh')), [row], device)
+    assert.deepEqual(readJournal(writeJournal([row], false)), [row], device)
+  }
+  assert.equal(unpack(pack(demoA).replace('4060l', 'not-a-device')), null)
+  assert.equal(delta([demoA, { ...demoB, files: 3 }], 'en'), '')
 })

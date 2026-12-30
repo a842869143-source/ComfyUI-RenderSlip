@@ -165,6 +165,7 @@ test('review a video, check handoff, hide hardware in every format and decode th
   const file = await save
   const png = await readFile(await file.path())
   expect(await qr(page, png)).toEqual(link)
+  await page.locator('.share-more summary').click()
   await button(page, 'Copy text').click()
   expect(await page.evaluate(() => window.lastCopied)).not.toMatch(/4060|32 GB|8 GB/)
   const json = page.waitForEvent('download')
@@ -300,7 +301,7 @@ test('CSV export freezes the preview, redacts hardware and excludes new arrivals
   await run(page)
   await run(page, { ms: 110, steps: 7, cached: ['4'] })
   await expect(page.locator('.runlist li')).toHaveCount(2)
-  await button(page, 'Export runs to CSV').click()
+  await button(page, 'Export CSV / JSON').click()
   await run(page, { ms: 78923, steps: 8 })
   await page.getByLabel('Hide device and memory').check()
   const exported = page.waitForEvent('download')

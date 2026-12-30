@@ -26,6 +26,23 @@ The runtime ZIP was unpacked into a fresh ComfyUI base directory. The nine cases
 
 Two isolated browser clients then interleaved eight jobs on one server with the panels closed. Each received only its own four results, in order. A simulated interruption on one side did not add a receipt on the other. The main app's decoder and file importer also accepted all 920 supported combinations after the patch, using only confirmed Wan 2.2 records for its Wan category.
 
+## Version 1.1.0
+
+The extension ran in a fresh offline ComfyUI v0.50.0 base directory with frontend 1.62.3, Python 3.12, CPU-only PyTorch and a separate Chrome profile. The test used an untrained CPU model fixture with the native KSampler. No public model was downloaded. The test node and synthetic inputs are excluded from the distributed ZIPs.
+
+| Queue inputs, in order | Observed receipts |
+| --- | --- |
+| Save an empty image, repeat it unchanged, then save a video without a sampler | Media export, cache reuse, media export |
+| Warm up the sampler and run three new seeds | Four sampling receipts. The first had a different cache count, the remaining three formed a repeat group. |
+| Repeat the last seed, change the steps, then sample a video | Cache reuse and two sampling receipts |
+| An intentional exception, a simulated memory error and an interruption | Three distinct stop states |
+
+The GitHub and Registry runtime packages were checked separately. In each installation all 13 records survived a tab reload. Two browser clients then queued eight interleaved sampling jobs with different step counts. Each received only its own four new results. The browser played the synthetic MP4, checked the file locally and read 320 × 192 at two seconds. These tests establish capture behavior only. The CPU elapsed times are not GPU benchmarks.
+
+Both the link decoder and JSON importer from RenderSlip v0.4.0 accepted all 920 supported device, model and input combinations. Hiding the device disabled the main-app handoff in every case. No physical GPU measurements are implied.
+
+The automated tests also exercise pin retention at 30 entries, localized search, delayed history and image callbacks, chart navigation, raw chronological Markdown values, frozen CSV and session exports, exact PNG preview matching, local reopening and a viewer that makes no requests during import or comparison. An accessibility smoke test covers the shadow root and both viewer themes. The 260 px sidebar and 320 px viewer are checked for horizontal overflow.
+
 ## Reproduce the smoke test without a checkpoint
 
 1. Install the release in a disposable ComfyUI environment. Restart the server and refresh the browser.

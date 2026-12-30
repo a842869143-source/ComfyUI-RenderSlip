@@ -3,6 +3,7 @@ import type { ComfyAPI } from './collector.ts'
 import { Session } from './session.ts'
 import { Panel } from './Panel.tsx'
 import common from './common.css'
+import journalStyle from './journal.css'
 import styles from './panel.css'
 
 // The host imports are emitted at the top of the single extension bundle.
@@ -70,7 +71,7 @@ app.registerExtension({
             'height:100%;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain'
           const shadow = root.attachShadow({ mode: 'open' })
           const style = document.createElement('style')
-          style.textContent = common + '\n' + styles
+          style.textContent = [common, journalStyle, styles].join('\n')
           mount = document.createElement('div')
           shadow.append(style, mount)
           container.append(root)

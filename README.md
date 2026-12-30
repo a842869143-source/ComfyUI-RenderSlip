@@ -1,6 +1,7 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en"><strong>Live demo</strong></a> &ensp;·&ensp;
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#compare">Compare two runs</a> &ensp;·&ensp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats">Repeat runs</a> &ensp;·&ensp;
   <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
   <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">Download ZIP</a> &ensp;·&ensp;
   <a href="README.zh-CN.md">简体中文</a>
@@ -13,15 +14,15 @@
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/hero-en-narrow-light.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-en-wide-still.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-en-wide-dark.webp">
-    <img width="100%" alt="RenderSlip for ComfyUI. Example receipts show one run and a 20 vs 12 step comparison." src="docs/media/hero-en-wide-light.webp">
+    <img width="100%" alt="RenderSlip for ComfyUI. Sample receipts show a single run, an A/B comparison and five repeat runs." src="docs/media/hero-en-wide-light.webp">
   </picture>
 </a>
 
-**RenderSlip** adds a ticket icon to the ComfyUI sidebar. Run a workflow as usual. See the elapsed time, output settings and cache evidence, then send a single card or an A/B comparison. Your recipient can open it in a browser without ComfyUI.
+**RenderSlip** adds a ticket icon to the ComfyUI sidebar. Pin a result, change a setting, then compare the next run against it. To see how long a typical run takes, change just the seed and check the median and range.
 
-- **No graph edits.** No extra Python packages, model downloads, API keys or accounts.
-- **Cache-aware timing.** A repeated run that skipped sampling stays out of successful timings.
-- **Private by default.** No automatic uploads. Prompts, paths, raw errors, seeds and media stay out of receipts. You can hide the device too.
+- **Keep your workflow.** No extra nodes, Python packages, model downloads or account.
+- **See what ran.** Watch the current node, spot a cache hit and separate sampling from media processing.
+- **Share the evidence.** Send a card or Markdown report without prompts, seeds, paths or media. You can hide the device too.
 
 ## Install
 
@@ -39,21 +40,21 @@ Restart ComfyUI and refresh the browser. Open **RenderSlip** using the ticket ic
 
 **Try it without a checkpoint.** Pick **Explore a sample run** in the sidebar, or connect **Empty Image → Save Image** and run it twice. The first fresh save is a media export. An unchanged repeat that reuses the output becomes a cache hit.
 
-## From a run to a comparison
+## From one run to a repeatable comparison
 
-<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#compare">
+<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats">
   <picture>
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/sidebar-narrow-en.webp">
-    <img width="100%" alt="Sample data. The sidebar shows a ticket, changed settings and a share preview with a QR code." src="docs/media/sidebar-en.webp">
+    <img width="100%" alt="Sample data. The sidebar shows a run receipt, the repeat chart and an A/B comparison." src="docs/media/sidebar-en.webp">
   </picture>
 </a>
 
-1. **Record.** Leave the browser tab open and queue a workflow that saves a video or image. Capture also works with the sidebar closed.
-2. **Check.** Inspect the output. For a single sampling result, select the saved file to read its dimensions and video duration locally. Or correct the estimated fields by hand.
-3. **Compare.** Use a previous run or paste a friend's single receipt link. Changed fields move to the top. An elapsed difference alone does not establish which setting caused it.
-4. **Share.** Preview the included fields, hide hardware if desired, and save a PNG, copy a link or export JSON. The recipient can add their own run and send back an A/B card.
+1. **Record.** Leave your browser tab open and run a workflow that saves an image or video. The sidebar can stay closed. For one sampled output, use **Check output** to read its dimensions and duration locally.
+2. **Compare.** Choose **Pin as A**, then **Compare to A** after the next run. Clear **Changes only** to review every field. You can also paste someone else's single-run link.
+3. **Repeat.** Change just the seed. **Repeats** groups runs with matching recorded conditions. Two or more produce a median and range. Scrub the chart to read exact times. Expand the ungrouped list to find missing fields.
+4. **Share.** Copy a link, PNG or Markdown for one or two runs. Save a group chart or copy a report with every time in seconds. All demos use illustrative values.
 
-The demo uses illustrative numbers. **CSV** exports a snapshot of this tab's last 30 receipts, with separate columns for sampling runs, media processing and time before a failure or interruption.
+**Coming back later?** In **History**, search by model, device or dimensions, filter by status and export CSV or session JSON before closing the tab. Drop a JSON file into **Open receipt** in the [viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en) to inspect it locally. Imported records stay separate from live captures.
 
 ## What counts as a run?
 
@@ -69,11 +70,11 @@ The GPU label describes the first device ComfyUI reports. Its memory is capacity
 
 ## Where the data goes
 
-The plugin requests **one matching history entry** and device stats from your current ComfyUI server when a job ends. It stores a limited set of fields in tab session storage. Use **Settings** to pause or clear it. The original ComfyUI history and files stay untouched.
+The plugin requests **one matching history entry** and device stats from your current ComfyUI server when a job ends. Each tab keeps up to 30 receipts, including one optional pinned baseline. Use **Settings** to pause or clear it. The original ComfyUI history and files stay untouched.
 
 Receipt links hold the values after `#`. The [static viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/) parses them locally. Anyone with a link, QR code or file can read those values. Receipts are self-reported and editable. Treat them as context for a retest.
 
-For a supported, user-checked video, **Open in RenderSlip** transfers the result into the [RenderSlip video benchmark app](https://a842869143-source.github.io/renderslip/). Offline users can download its separate v1 JSON. Neither action publishes a benchmark. For Wan, the main app supports **2.2**. Other or unknown versions can still be shared here. Use v1.0.1 or newer for this version check.
+For a supported, user-checked video, **Open in RenderSlip** transfers the result into the [RenderSlip video benchmark app](https://a842869143-source.github.io/renderslip/). Offline users can download its separate v1 JSON. Neither action publishes a benchmark. For Wan, the main app supports **2.2**. Other or unknown versions can still be shared here.
 
 ## Compatibility and contributions
 

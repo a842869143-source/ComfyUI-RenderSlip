@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { paint } from './art.ts'
+import { paint, previewPNG } from './art.ts'
+import { markdown } from './shareText.ts'
 import { clipboardText, linkFor, setting, timing, tr } from './format.ts'
 import {
   gpuLabel,
@@ -20,10 +21,13 @@ export function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
   a.href = url
   a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
+  try {
+    document.body.append(a)
+    a.click()
+  } finally {
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
 }
 export function external(url: string) {
   return {
@@ -80,44 +84,104 @@ export function Share({
   children?: ComponentChildren
 }) {
   const t = tr(l)
-  const [message, setMessage] = useState('')
-  const [manual, setManual] = useState('')
+  const [feedback, setFeedback] = useState<{ message: string; manual?: string } | null>(null)
+  const request = useRef(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const rows = useMemo(() => input.map((r) => redact(r, hide && !demo)), [input, demo, hide])
+  const rows = useMemo(
+    () => input.map((r) => redact(r, hide && !demo)),
+    [input[0], input[1], demo, hide],
+  )
   const row = rows[0]
   const link = linkFor(rows, l, demo)
   const appURL = !demo && rows.length === 1 ? platformURL(row, l) : null
   const name = demo ? 'renderslip-demo' : rows.length === 2 ? 'renderslip-compare' : 'renderslip-run'
-  useEffect(() => {
-    setMessage('')
-    setManual('')
+  // Ignore late clipboard replies and PNG callbacks when a different preview
+  // is active. Already completed copies belong to the user and can't be revoked.
+  const begin = () => {
+    const id = ++request.current
+    setFeedback(null)
+    return () => request.current === id
+  }
+  useLayoutEffect(() => {
+    setFeedback(null)
+    return () => {
+      request.current++
+    }
   }, [link])
   useEffect(() => {
-    if (message) {
-      const timer = setTimeout(() => setMessage(''), 3500)
+    if (feedback && !feedback.manual) {
+      const timer = setTimeout(
+        () => setFeedback((active) => (active === feedback ? null : active)),
+        4500,
+      )
       return () => clearTimeout(timer)
     }
-  }, [message])
+  }, [feedback])
   const copy = async (value: string) => {
-    setManual('')
+    const current = begin()
     try {
       await navigator.clipboard.writeText(value)
-      setMessage(t('Copied to clipboard', '已复制到剪贴板'))
+      if (current()) setFeedback({ message: t('Copied to clipboard', '已复制到剪贴板') })
     } catch {
-      setMessage(t('Select and copy the text below.', '请选中下方文字复制。'))
-      setManual(value)
+      if (current())
+        setFeedback({
+          message: t('Select and copy the text below.', '请选中下方文字复制。'),
+          manual: value,
+        })
     }
   }
-  const download = () =>
-    canvasRef.current?.toBlob((blob) => {
-      if (blob) save(blob, name + '.png')
-      else setMessage(t('Could not save the image.', '图片保存失败。'))
-    }, 'image/png')
+  const image = async (copyToClipboard: boolean) => {
+    const current = begin()
+    const canvas = canvasRef.current
+    try {
+      if (!canvas) throw Error('No preview')
+      const png = previewPNG(canvas, current)
+      if (copyToClipboard) {
+        // Write during the click, before waiting for the PNG. A denied request
+        // can reject before the browser even reads the ClipboardItem promise.
+        void png.catch(() => {})
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+        if (current()) setFeedback({ message: t('Image copied', '图片已复制') })
+      } else {
+        const blob = await png
+        if (current()) save(blob, name + '.png')
+      }
+    } catch {
+      if (current())
+        setFeedback({
+          message: copyToClipboard
+            ? t(
+                'Image copy unavailable. Choose Save PNG instead.',
+                '无法复制图片，请点「保存图片」。',
+              )
+            : t('Could not save the image. Try Copy link.', '图片保存失败，请试试复制链接。'),
+        })
+    }
+  }
+  const downloadJSON = (platform: boolean) => {
+    begin()
+    const body = platform ? JSON.stringify(toPlatform(row), null, 2) : receiptJSON(rows)
+    try {
+      save(
+        new Blob([body], { type: 'application/json' }),
+        (platform ? 'renderslip-v1' : name) + '.json',
+      )
+    } catch {
+      setFeedback({
+        message: t('Download unavailable. Copy the JSON below.', '暂时无法下载，请复制下方 JSON。'),
+        manual: body,
+      })
+    }
+  }
   const nativeShare = async () => {
+    const current = begin()
     try {
       await navigator.share({ title: 'RenderSlip', url: link })
     } catch (err) {
-      if (!(err instanceof Error && err.name === 'AbortError')) await copy(link)
+      if (current() && !(err instanceof Error && err.name === 'AbortError'))
+        setFeedback({
+          message: t('Sharing unavailable. Try Copy link.', '系统分享不可用，请试试复制链接。'),
+        })
     }
   }
   const hasDevice = input.some((r) => r.device !== 'hidden')
@@ -147,7 +211,14 @@ export function Share({
         {site && <h2>{t('Save or share', '保存与分享')}</h2>}
         {!demo && onHide && hasDevice && (
           <label class="choice">
-            <input type="checkbox" checked={hide} onChange={(e) => onHide(e.currentTarget.checked)} />
+            <input
+              type="checkbox"
+              checked={hide}
+              onChange={(e) => {
+                begin()
+                onHide(e.currentTarget.checked)
+              }}
+            />
             {t('Hide device and memory', '隐藏设备和内存')}
           </label>
         )}
@@ -161,46 +232,66 @@ export function Share({
                 )}
           </p>
         )}
-        <div class="actions">
+        <div class="actions share-main">
           <button class="primary" onClick={() => copy(link)}>
             <Icon name="link" />
             {t('Copy link', '复制链接')}
           </button>
-          <button onClick={download}>
+          <button onClick={() => image(false)}>
             <Icon name="download" />
             {t('Save PNG', '保存图片')}
           </button>
-          <button class="soft" onClick={() => copy(clipboardText(rows, l, demo))}>
-            <Icon name="copy" />
-            {t('Copy text', '复制文案')}
+          <button class="soft" onClick={() => image(true)}>
+            <Icon name="image" />
+            {t('Copy image', '复制图片')}
           </button>
-          {!demo && (
-            <button
-              class="soft"
-              onClick={() =>
-                save(new Blob([receiptJSON(rows)], { type: 'application/json' }), name + '.json')
-              }
-            >
-              <Icon name="code" />
-              JSON
+          <button
+            class="soft"
+            aria-label={t('Copy Markdown', '复制 Markdown')}
+            title={t('Copy Markdown', '复制 Markdown')}
+            onClick={() => copy(markdown(rows, l, demo))}
+          >
+            <Icon name="copy" />
+            Markdown
+          </button>
+        </div>
+        <details class="share-more">
+          <summary>{t('More formats', '更多格式')}</summary>
+          <div class="actions">
+            <button class="soft" onClick={() => copy(clipboardText(rows, l, demo))}>
+              <Icon name="copy" />
+              {t('Copy text', '复制文案')}
+            </button>
+            {!demo && (
+              <button class="soft" onClick={() => downloadJSON(false)}>
+                <Icon name="code" />
+                JSON
+              </button>
+            )}
+            {typeof navigator.share === 'function' && (
+              <button class="soft" onClick={nativeShare}>
+                <Icon name="export" />
+                {t('Share…', '系统分享')}
+              </button>
+            )}
+          </div>
+          {appURL && (
+            <button class="soft offline" onClick={() => downloadJSON(true)}>
+              <Icon name="download" size={15} />
+              {t('Offline app JSON', '离线版专用 JSON')}
             </button>
           )}
-          {typeof navigator.share === 'function' && (
-            <button class="soft" onClick={nativeShare}>
-              <Icon name="export" />
-              {t('Share…', '系统分享')}
-            </button>
-          )}
+        </details>
+        <div class="announce" role="status" aria-atomic="true">
+          {feedback?.message}
         </div>
-        <div class="announce" role="status">
-          {message}
-        </div>
-        {manual && (
+        {feedback?.manual && (
           <textarea
             class="manual"
             aria-label={t('Copy manually', '手动复制')}
             readOnly
-            value={manual}
+            spellcheck={false}
+            value={feedback.manual}
             onFocus={(e) => e.currentTarget.select()}
           />
         )}
@@ -210,26 +301,12 @@ export function Share({
             <Icon name="external" size={15} />
           </a>
         )}
-        {appURL && (
-          <button
-            class="soft offline"
-            onClick={() =>
-              save(
-                new Blob([JSON.stringify(toPlatform(row), null, 2)], { type: 'application/json' }),
-                'renderslip-v1.json',
-              )
-            }
-          >
-            <Icon name="download" size={15} />
-            {t('Offline app JSON', '离线版专用 JSON')}
-          </button>
-        )}
         {!appURL && !demo && !site && rows.length === 1 && isSample(row) && row.kind === 'video' && (
           <p class="hint">
             {row.family === 'wan' || row.family === 'wan21'
               ? t(
-                  'RenderSlip only accepts Wan 2.2. Check the version before opening a run there.',
-                  '主站目前仅收录 Wan 2.2，请先核对模型版本。当前票根可独立分享。',
+                  'For Wan, the main app supports 2.2. Check the model version before transferring.',
+                  '主站的 Wan 系列仅支持 2.2。请先核对模型版本，当前票根可独立分享。',
                 )
               : row.confirmed
                 ? t(

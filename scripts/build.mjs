@@ -26,9 +26,16 @@ await build({
 })
 if (!process.argv.includes('--plugin')) {
   await mkdir('dist', { recursive: true })
-  await Promise.all(
-    ['index.html', 'icon.svg'].map((file) => copyFile('site/' + file, 'dist/' + file)),
+  await copyFile('docs/media/registry-banner.png', 'dist/preview.png')
+  // Some browsers re-request the favicon after replaceState(). Inline the small mark
+  // so opening a private receipt after initial load triggers no HTTP requests.
+  const html = await readFile('site/index.html', 'utf8')
+  const icon = await readFile('site/icon.svg')
+  await writeFile(
+    'dist/index.html',
+    html.replace('./icon.svg', 'data:image/svg+xml;base64,' + icon.toString('base64')),
   )
+  await copyFile('site/icon.svg', 'dist/icon.svg')
   await Promise.all(['LICENSE', 'NOTICE'].map((file) => copyFile(file, 'dist/' + file + '.txt')))
   await build({
     ...shared,

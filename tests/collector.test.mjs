@@ -53,6 +53,96 @@ function setup(get) {
   c.start()
   return { host, rows, c, counts }
 }
+test('live progress is node-local, bounded by the active prompt and never part of a receipt', async () => {
+  const { host, rows, c } = setup()
+  const j = job({ id: 'private-id', start: 10, ms: 55555 })
+  const send = (type, fields) => host.dispatchEvent(evt([type, fields]))
+  const progress = { prompt_id: j.signal.id, node: '12:7', value: 3, max: 20 }
+  send('progress', progress)
+  assert.equal(c.live, null)
+  host.send(j, j.messages.slice(0, 1))
+  assert.equal(c.live.phase, 'running')
+  const before = c.live.elapsedMs
+  assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  send('progress', { ...progress, prompt_id: 'another' })
+  send('progress', { value: 5, max: 20 })
+  send('progress_state', {
+    prompt_id: j.signal.id,
+    nodes: { '12:7': { state: 'running', value: 17, max: 20 } },
+  })
+  assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  send('progress', progress)
+  await wait(8)
+  assert.ok(c.live.elapsedMs > before && c.live.elapsedMs < j.signal.end)
+  assert.deepEqual([c.live.step, c.live.total], [3, 20])
+  assert.deepEqual(Object.keys(c.live).sort(), ['elapsedMs', 'phase', 'step', 'total'])
+  assert.equal(host.calls.length, 0)
+  send('progress_state', { prompt_id: j.signal.id, nodes: { '12:7': { state: 'finished' } } })
+  assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  send('progress', progress)
+  send('executing', 'another-node')
+  assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  for (const [value, max] of [
+    [-1, 2],
+    [3, 0],
+    [20, 10],
+    [Infinity, 1],
+    [NaN, 2],
+    [2, '3'],
+  ]) {
+    send('progress', { ...progress, value, max })
+    assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  }
+  send('progress', progress)
+  host.send(j, j.messages.slice(1))
+  assert.equal(c.live.phase, 'finalizing')
+  assert.deepEqual([c.live.step, c.live.total], [0, 0])
+  await until(() => rows.length)
+  assert.equal(c.live, null)
+  assert.equal(rows[0].row.ms, 55555)
+  assert.doesNotMatch(JSON.stringify(rows), /private-id|12:7|elapsedMs|running/)
+  c.stop()
+})
+test('newest running prompt owns live progress, a reconnect or pause drops it', () => {
+  const { host, c } = setup()
+  const a = job({ id: 'a' })
+  const b = job({ id: 'b' })
+  host.send(a, [a.messages[0], ['progress', { prompt_id: 'a', value: 5, max: 10 }]])
+  assert.equal(c.live.step, 5)
+  host.send(b, [b.messages[0], ['progress', { prompt_id: 'b', value: 2, max: 8 }]])
+  host.dispatchEvent(evt(['progress', { prompt_id: 'a', value: 6, max: 10 }]))
+  host.dispatchEvent(evt(['executing', { prompt_id: 'a', node: '8' }]))
+  assert.deepEqual([c.live.step, c.live.total], [2, 8])
+  host.dispatchEvent(new CustomEvent('reconnecting'))
+  assert.equal(c.live, null)
+  host.send(a, [a.messages[0]])
+  c.stop()
+  assert.equal(c.live, null)
+  host.send(b)
+  assert.equal(c.live, null)
+  assert.equal(host.calls.length, 0)
+})
+test('finalization freezes the local stopwatch and never overrides a newer active job', async () => {
+  const gate = Promise.withResolvers()
+  const { host, rows, c } = setup(async (data) => {
+    await gate.promise
+    return Response.json(data)
+  })
+  host.send(job({ id: 'first' }))
+  const end = c.live
+  assert.equal(end.phase, 'finalizing')
+  await wait(5)
+  assert.deepEqual(c.live, end)
+  const next = job({ id: 'next' })
+  host.send(next, [next.messages[0]])
+  assert.equal(c.live.phase, 'running')
+  gate.resolve()
+  await until(() => rows.length === 1)
+  assert.equal(c.live.phase, 'running')
+  c.reset()
+  assert.equal(c.live, null)
+  c.stop()
+})
 test('listens once, waits for history, reads only its own run with GET and ignores duplicate events', async () => {
   let attempts = 0
   const { host, rows, counts, c } = setup((data) => Response.json(attempts++ ? data : {}))
@@ -91,6 +181,18 @@ test('broadcast interruption, stale success, reconnect, invalid IDs and foreign 
   host.send(job({ id: 'wrong-tab', owner: 'stranger' }))
   await wait(15)
   assert.equal(rows.length, 0)
+  c.stop()
+})
+test('a nonterminal ExecutionBlocked notification cannot steal the final receipt', async () => {
+  const { host, rows, c } = setup()
+  const j = job()
+  const blocked = ['execution_error', { prompt_id: j.signal.id, exception_type: 'ExecutionBlocked' }]
+  host.send(j, [j.messages[0], blocked, j.messages[1]])
+  assert.equal(c.live.phase, 'running')
+  assert.equal(host.calls.length, 0)
+  host.send(j, [j.messages[2]])
+  await until(() => rows.length)
+  assert.equal(rows[0].row.status, 'sampled')
   c.stop()
 })
 test('batch jobs display in start order, even if earlier history arrives late', async () => {
