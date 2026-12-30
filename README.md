@@ -55,6 +55,8 @@ Restart ComfyUI and refresh the browser. Open **RenderSlip** using the ticket ic
 
 **Coming back later?** In **History**, search by model, device or dimensions, filter by status and export CSV or session JSON before closing the tab. Drop a JSON file into **Open receipt** in the [viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en) to inspect it locally. Imported records stay separate from live captures.
 
+**Working offline?** [Download the single-file viewer](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html), open it in Chrome and select **Open receipt**. You can review JSON and save a chart without starting ComfyUI. Keep device information in your own session if you want to regroup runs. Hide it when exporting a chart for others.
+
 ## What counts as a run?
 
 | Evidence | How RenderSlip treats it |

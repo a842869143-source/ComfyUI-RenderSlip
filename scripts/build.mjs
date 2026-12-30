@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { packViewer } from './offline.mjs'
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 const shared = {
   bundle: true,
@@ -53,4 +54,5 @@ if (!process.argv.includes('--plugin')) {
     target: 'es2022',
   })
   await writeFile('dist/.nojekyll', '')
+  await packViewer(version)
 }

@@ -56,6 +56,8 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 
 **想下次接着看？** 在「历史」搜索模型、设备或尺寸，按状态筛选，再导出 CSV 或整组 JSON。关闭标签页前请保存需要的记录。将 JSON 拖到[查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)的「打开票根」区域即可本地查看，不会把文件并入正在采集的记录。
 
+**断网也能看。** 下载[单文件查看器](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html)，用 Chrome 打开，点「打开票根」选择 JSON。查看和导出图片都不用启动 ComfyUI。想让记录按设备和参数分组，导出 JSON 时请保留设备信息，分享图片时再隐藏。
+
 ## 每条记录如何判断
 
 | 证据 | 处理方式 |

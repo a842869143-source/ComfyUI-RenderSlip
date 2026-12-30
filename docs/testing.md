@@ -43,6 +43,10 @@ Both the link decoder and JSON importer from RenderSlip v0.4.0 accepted all 920 
 
 The automated tests also exercise pin retention at 30 entries, localized search, delayed history and image callbacks, chart navigation, raw chronological Markdown values, frozen CSV and session exports, exact PNG preview matching, local reopening and a viewer that makes no requests during import or comparison. An accessibility smoke test covers the shadow root and both viewer themes. The 260 px sidebar and 320 px viewer are checked for horizontal overflow.
 
+### Offline viewer
+
+Open `RenderSlip-Viewer.html` in Chrome with the network disconnected. Change languages, open a session JSON from **History**, choose **Repeats** and save a chart with the device hidden. The desktop file shares its JavaScript and CSS with the site. Its tests compare these resources, verify the embedded script hash, check the PNG dimensions and fail on any HTTP request during review. Links to documentation and other sites still need a connection.
+
 ## Reproduce the smoke test without a checkpoint
 
 1. Install the release in a disposable ComfyUI environment. Restart the server and refresh the browser.
