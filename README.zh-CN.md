@@ -1,9 +1,8 @@
 <p align="center">
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh"><strong>打开示例</strong></a> &ensp;·&ensp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">对比演示</a> &ensp;·&ensp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">复测演示</a> &ensp;·&ensp;
-  <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
-  <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">下载插件</a> &ensp;·&ensp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh"><strong>演示</strong></a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">对比</a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">复测</a> &thinsp;·&thinsp;
+  <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">下载 ZIP</a> &thinsp;·&thinsp;
   <a href="README.md">English</a>
 </p>
 

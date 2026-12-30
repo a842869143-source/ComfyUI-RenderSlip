@@ -1,10 +1,9 @@
 <p align="center">
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en"><strong>Live demo</strong></a> &ensp;·&ensp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#compare">Compare two runs</a> &ensp;·&ensp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats">Repeat runs</a> &ensp;·&ensp;
-  <a href="https://registry.comfy.org/nodes/renderslip">Comfy Registry</a> &ensp;·&ensp;
-  <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">Download ZIP</a> &ensp;·&ensp;
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en"><strong>Demo</strong></a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#compare">A/B</a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats">Repeats</a> &thinsp;·&thinsp;
+  <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">ZIP</a> &thinsp;·&thinsp;
+  <a href="README.zh-CN.md">中文</a>
 </p>
 
 <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en">
