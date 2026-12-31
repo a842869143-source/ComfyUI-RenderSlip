@@ -21,15 +21,27 @@ export function Preview({
   const trigger = useRef<HTMLButtonElement>(null)
   const modal = useRef<HTMLDialogElement>(null)
   const surface = useRef<HTMLDivElement>(null)
-  const [actual, scale] = useState(false)
+  const [size, setSize] = useState('')
+  // Keep the chosen point in view when switching from fit to native pixels.
+  const [actual, scale] = useState<{ x: number; y: number } | null>(null)
   useLayoutEffect(() => {
+    const slot = surface.current
+    if (!slot) return
+    slot.scrollTo(
+      actual ? slot.scrollWidth * actual.x - slot.clientWidth / 2 : 0,
+      actual ? slot.scrollHeight * actual.y - slot.clientHeight / 2 : 0,
+    )
+  }, [actual])
+  useLayoutEffect(() => {
+    const src = canvas.current
+    setSize(src ? src.width + ' × ' + src.height : '')
     const dialog = modal.current
     const slot = surface.current
     return () => {
       if (dialog?.open) dialog.close()
       slot?.replaceChildren()
     }
-  }, [stamp, lang])
+  }, [stamp, lang, canvas])
   function open() {
     const src = canvas.current,
       dialog = modal.current,
@@ -44,7 +56,7 @@ export function Preview({
     if (!ctx) return
     ctx.drawImage(src, 0, 0)
     slot.replaceChildren(copy)
-    scale(false)
+    scale(null)
     trigger.current?.focus({ preventScroll: true })
     dialog.showModal()
     slot.scrollTo(0, 0)
@@ -58,17 +70,15 @@ export function Preview({
       }}
     >
       {children}
-      <button
-        class="art-expand"
-        type="button"
-        title={label}
-        aria-label={label}
-        aria-haspopup="dialog"
-        ref={trigger}
-        onClick={open}
-      >
-        <Icon name="expand" size={16} />
-      </button>
+      <div class="art-caption">
+        <span>
+          PNG <span>{size}</span>
+        </span>
+        <button class="art-expand" type="button" aria-haspopup="dialog" ref={trigger} onClick={open}>
+          <Icon name="expand" size={15} />
+          {label}
+        </button>
+      </div>
       <dialog
         class="art-dialog"
         ref={modal}
@@ -83,13 +93,7 @@ export function Preview({
       >
         <div class="art-header">
           <span>RenderSlip</span>
-          <button
-            type="button"
-            onClick={() => {
-              scale(!actual)
-              surface.current?.scrollTo(0, 0)
-            }}
-          >
+          <button type="button" onClick={() => scale(actual ? null : { x: 0, y: 0 })}>
             <Icon name={actual ? 'expand' : 'search'} size={15} />
             {actual ? t('Fit', '适应窗口') : t('Actual size', '原始尺寸')}
           </button>
@@ -105,6 +109,19 @@ export function Preview({
         <div
           class={'art-surface' + (actual ? ' actual' : '')}
           ref={surface}
+          onClick={(e) => {
+            if (!(e.target instanceof HTMLCanvasElement)) return
+            const rect = e.target.getBoundingClientRect()
+            scale(
+              actual
+                ? null
+                : {
+                    x: (e.clientX - rect.left) / rect.width,
+                    y: (e.clientY - rect.top) / rect.height,
+                  },
+            )
+            e.currentTarget.focus({ preventScroll: true })
+          }}
           tabIndex={0}
           role="region"
           aria-label={t(

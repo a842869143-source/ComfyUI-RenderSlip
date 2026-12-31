@@ -1,6 +1,6 @@
 [project]
 name = "renderslip"
-version = "1.2.0"
+version = "1.2.1"
 description = "Track execution time and cache hits in ComfyUI. Compare repeat groups, estimate a batch and share local reports without prompts or media."
 license = {file = "LICENSE"}
 requires-python = ">=3.10"

@@ -321,7 +321,7 @@
   box-shadow: var(--paper-shadow);
 }
 .rs .duel-card > button {
-  margin-top: 13px;
+  margin-top: 5px;
   font-size: 14px;
   min-height: 42px;
   width: 100%;
@@ -339,38 +339,50 @@
   display: none;
 }
 .rs .art-preview {
-  position: relative;
   min-width: 0;
+  container: art / inline-size;
 }
 .rs .art-preview > canvas {
   cursor: zoom-in;
 }
-.rs .art-preview .art-expand {
+.rs .art-caption {
   display: flex;
-  position: absolute;
-  inset: auto 6px 6px auto;
-  z-index: 1;
-  min-height: 32px;
-  height: 32px;
-  width: 32px;
-  padding: 0;
-  margin: 0;
-  border: 1px solid #ffffff55;
-  color: #fff;
-  background: #10232ee6;
-  box-shadow: 0 3px 18px #06192924;
-  border-radius: 9px;
-  opacity: 0;
-  transition: opacity 0.15s;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
 }
-.rs .art-preview:hover .art-expand,
-.rs .art-preview .art-expand:focus-visible {
-  opacity: 1;
+.rs .art-caption > span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rs .art-caption > span span {
+  margin-inline-start: 4px;
+}
+.rs .art-caption .art-expand {
+  min-height: 36px;
+  margin-left: auto;
+  width: auto;
+  padding: 5px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--teal);
+  gap: 5px;
+}
+.rs .art-caption .art-expand:hover {
+  background: var(--tint);
+}
+@container art (max-width: 248px) {
+  .rs .art-caption > span span {
+    display: none;
+  }
 }
 .rs .art-dialog {
   max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 24px);
-  width: min(1200px, calc(100vw - 24px), 142dvh);
+  width: min(1200px, calc(100vw - 24px), max(250px, calc((100dvh - 88px) * 1.6)));
   position: fixed;
   margin: auto;
   inset: 0;
@@ -382,6 +394,9 @@
   box-shadow: 0 20px 86px #030d1960;
   overflow: hidden;
   overscroll-behavior: contain;
+}
+.rs .art-dialog:has(.art-surface.actual) {
+  width: min(1460px, calc(100vw - 24px));
 }
 .rs .art-dialog[open] {
   display: flex;
@@ -437,13 +452,10 @@
   max-width: none;
   margin: 0;
   border-radius: 0;
-  cursor: default;
+  cursor: zoom-in;
 }
 .rs .art-preview .art-surface.actual canvas {
   width: 1440px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rs .art-preview .art-expand {
-    transition: none;
-  }
+  margin-inline: auto;
+  cursor: zoom-out;
 }

@@ -5,7 +5,7 @@
 <a id="start"></a>
 ## Start
 
-**Version 1.2.0** is available in the [GitHub release](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/tag/v1.2.0). The Registry can show an earlier version. Check the version number and keep a single installation active.
+**Version 1.2.1** is available in the [GitHub release](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/tag/v1.2.1). The Registry can show an earlier version. Check the version number and keep a single installation active.
 
 **ComfyUI Manager** — Search for **RenderSlip** by `a842869143-source`. With Comfy CLI, use `comfy node install renderslip`. If this guide is already in your Manager installation, skip to step 1.
 
@@ -26,7 +26,7 @@ ComfyUI/
 4. Pick **Check output** for a single sampling result. Read the local file or correct the estimates. **Pin as A** keeps this result handy. After changing a setting, use **Compare to A**. Clear **Changes only** for the full table.
 5. To see a typical run, change only the seed and keep saving one file. Open **Repeats**. Two matching sampling runs form a group. Inspect any unmatched row for missing fields. A cold start can have a different cache count and appear separately.
 6. **History** searches the latest 30 records, including a pinned baseline. Export the current selection as CSV, a session JSON or a printable HTML report before closing the tab. Reopen the JSON locally via **Open receipt or session**, or [open the viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats) and choose **Open receipt**. The file stays separate from live captures.
-7. Select a card to enlarge it and use Esc to return. Review the fields under **Share** or **Share group**. Anyone with the link or QR code can read its fields. Hide hardware before sharing if necessary. A session exported with hidden devices can still be viewed, but those records cannot be regrouped by device.
+7. Open a card and tap a detail to zoom in. Tap again to fit or press Esc to return. Review the fields under **Share** or **Share group**. Anyone with the link or QR code can read its fields. Hide hardware before sharing if necessary. A session exported with hidden devices can still be viewed, but those records cannot be regrouped by device.
 
 ### Explore the tools
 
@@ -42,7 +42,7 @@ To update a Git install, run `git pull --ff-only` in this plugin directory and r
 <a id="zh"></a>
 ## 中文快速开始
 
-**使用 1.2.0** 可直接从 [GitHub 发布页](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/tag/v1.2.0) 安装。Registry 的版本可能较早，请先核对版本号。
+**使用 1.2.1** 可直接从 [GitHub 发布页](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/tag/v1.2.1) 安装。Registry 的版本可能较早，请先核对版本号。
 
 **管理器安装**　在 ComfyUI Manager 搜索 **RenderSlip**，核对发布者 `a842869143-source`。使用 Comfy CLI 可执行 `comfy node install renderslip`。如果已经通过管理器安装，请直接从第 1 步开始，确保只启用一份插件。
 
@@ -54,7 +54,7 @@ To update a Git install, run `git pull --ff-only` in this plugin directory and r
 4. 单文件采样后，点「核对输出」，选取本地文件读取尺寸和时长，或修正推断的参数。点「设为基准 A」，改完参数运行下一次后点「与 A 对比」。取消「只看差异」可查看所有字段。
 5. 只换种子，每次保存一个结果，点「复测」。至少两条采样记录的条件相符才会成组。首次运行命中的缓存数可能不同，点开未分组记录可查看原因。
 6. 「历史」可搜索最近 30 条记录，固定的基准占一个名额。关闭标签页前把所选记录导出为 CSV、整组 JSON 或可打印的 HTML 报告。之后点「打开票根或整组记录」，或在[查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats)点「打开票根」即可查看。导入的文件不会并入采集历史。
-7. 点「分享」或「分享复测报告」核对公开字段。点卡片可放大，按 Esc 返回。收到链接或二维码的人都能读取其中的数值，必要时可隐藏设备和内存。隐藏设备后导出的整组 JSON 仍可查看，但其中的记录无法重新按设备分组。
+7. 点「分享」或「分享复测报告」核对公开字段。打开大图，点一下放大局部，再点一次恢复全图，按 Esc 返回。收到链接或二维码的人都能读取其中的数值，必要时可隐藏设备和内存。隐藏设备后导出的整组 JSON 仍可查看，但其中的记录无法重新按设备分组。
 
 ### 试用新功能
 

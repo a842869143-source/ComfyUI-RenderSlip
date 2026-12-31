@@ -26,7 +26,7 @@
 <a id="install"></a>
 ## 安装
 
-使用 **1.2.0** 推荐从 GitHub 安装。只启用一个副本，更新前先确认原来用的是哪种方式。
+使用 **1.2.1** 推荐从 GitHub 安装。只启用一个副本，更新前先确认原来用的是哪种方式。
 
 - **ZIP**　[下载插件](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip)并解压到 `ComfyUI/custom_nodes/`。确认 `ComfyUI-RenderSlip/__init__.py` 只在一层插件目录内。
 - **Git**　在 `ComfyUI/custom_nodes/` 下运行下方命令。已用 Git 安装的用户可在插件目录执行 `git pull --ff-only`。
@@ -66,7 +66,7 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 [打开查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#groups)并同时选取两份整组 JSON，或在一份记录旁粘贴另一组的复测链接。两份文件独立分组。即使设置完全相同，也能比较改动前后的两批数据。
 
 - **读图**　圆点和菱形是各次用时，竖线标记中位数。先核对下方差异项，再解释变化。图像和视频放在一起时，界面不计算百分比。
-- **分享**　点卡片放大，选择「原始尺寸」核对细节，按 Esc 返回。可导出对比图或复制带原始秒数的 Markdown。复测链接含设备信息，启用隐藏硬件后可改发脱敏图或报告。已有链接仍保留原字段。
+- **分享**　打开大图，点想看的数字就能放大到原始尺寸。再点一次看全图，按 Esc 返回。可导出对比图或复制带原始秒数的 Markdown。复测链接含设备信息，启用隐藏硬件后可改发脱敏图或报告。已有链接仍保留原字段。
 - **留档**　在「历史」筛选并导出。CSV 适合表格，整组 JSON 可继续分析，HTML 报告可以断网阅读和打印。导入文件不会并入正在采集的记录。关闭标签页前请保存需要的结果。
 
 **想离线复测？** 用 Chrome 打开[单文件查看器](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html)，选择「打开票根」。想让记录按原始条件分组，请给自己保留一份含硬件信息的 JSON，分享时再隐藏。

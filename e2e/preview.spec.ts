@@ -76,3 +76,65 @@ test('the sidebar keeps its active screen on Escape and an obsolete enlarged pre
   await expect(page.locator('.art-surface canvas')).toHaveCount(0)
   await expect(page.locator('.duel .manual')).not.toHaveValue(/4060|RTX| GB/)
 })
+
+test('the preview control is discoverable without hover and never covers the artwork', async ({
+  page,
+}) => {
+  for (const [width, lang, name] of [
+    [320, 'en', 'Enlarge preview'],
+    [1380, 'zh', '放大预览'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const hash of ['#demo', '#compare', '#repeats', '#groups']) {
+      await page.goto('/?lang=' + lang + hash)
+      const art = page.locator('.art-preview')
+      const control = button(page, name)
+      await expect(control).toHaveText(name)
+      await expect(control).toHaveCSS('opacity', '1')
+      await control.focus()
+      await control.hover()
+      const visual = await art.locator(':scope > canvas').boundingBox()
+      const tap = await control.boundingBox()
+      expect(tap!.y).toBeGreaterThanOrEqual(visual!.y + visual!.height)
+      expect(tap!.height).toBeGreaterThanOrEqual(36)
+      expect(await art.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+      await expect(art.locator('.art-caption')).toContainText(
+        '1440 × ' + (hash === '#groups' ? '900' : '810'),
+      )
+    }
+  }
+})
+
+test('touch can inspect a chosen detail, return to fit and open a landscape card without scrolling', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true })
+  try {
+    const tab = await ctx.newPage()
+    await tab.route(/^http:\/\/127\.0\.0\.1:48767\/(?:\?.*)?$/, (r) =>
+      r.fulfill({ path: 'dist/index.html', contentType: 'text/html; charset=utf-8' }),
+    )
+    await tab.goto('http://127.0.0.1:48767/?lang=zh#groups')
+    const enlarge = button(tab, '放大预览')
+    await enlarge.tap()
+    const card = tab.getByRole('dialog').locator('canvas')
+    const slot = tab.getByRole('dialog').getByRole('region')
+    const bounds = await card.boundingBox()
+    await card.tap({ position: { x: bounds!.width * 0.85, y: bounds!.height * 0.85 } })
+    await expect.poll(() => slot.evaluate((el) => el.scrollLeft)).toBeGreaterThan(800)
+    await expect.poll(() => slot.evaluate((el) => el.scrollTop)).toBeGreaterThan(170)
+    await expect(slot).toBeFocused()
+    await tab.touchscreen.tap(190, 310)
+    await expect(button(tab, '原始尺寸')).toBeVisible()
+    await tab.setViewportSize({ width: 796, height: 320 })
+    const fit = await slot.evaluate((el) => [
+      el.scrollWidth - el.clientWidth,
+      el.scrollHeight - el.clientHeight,
+    ])
+    expect(fit).toEqual([0, 0])
+    await button(tab, '关闭预览').tap()
+    await expect(enlarge).toBeFocused()
+  } finally {
+    await ctx.close()
+  }
+})

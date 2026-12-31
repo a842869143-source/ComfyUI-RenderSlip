@@ -47,7 +47,7 @@ The automated tests also exercise pin retention at 30 entries, localized search,
 
 Open `RenderSlip-Viewer.html` in Chrome with the network disconnected. Change languages, open a session JSON from **History**, choose **Repeats** and save a chart with the device hidden. The desktop file shares its JavaScript and CSS with the site. Its tests compare these resources, verify the embedded script hash, check the PNG dimensions and fail on any HTTP request during review. Links to documentation and other sites still need a connection.
 
-## Version 1.2.0
+## Versions 1.2.0 and 1.2.1
 
 The GitHub runtime ZIP was loaded into an isolated offline ComfyUI v0.50.0 host with frontend 1.62.3 and CPU PyTorch. The test used a tiny, untrained fixture and repeated the 13 scenarios listed for 1.1.0. Only the fixture and the packaged extension were enabled. This checks the integration on a real queue. Timings from the fixture do not represent a GPU or a production model.
 
@@ -55,6 +55,8 @@ The GitHub runtime ZIP was loaded into an isolated offline ComfyUI v0.50.0 host 
 - Two clients ran four additional jobs each. Each tab received only its own receipts.
 - A separate pass opened all 13 records in the offline reader. It checked the timeline, three-run repeat group, a masked printable report, CSV and PNG. Browser tests also cover two independent session files, group links, stale image exports, a 260 px shadow-root panel and a 320 px standalone viewer.
 - Both RenderSlip v0.4.0 import paths accepted the same 920 synthetic combinations across 46 device identifiers, four model families and five task keys. Masked entries were unavailable for handoff. These checks do not exercise the physical devices.
+
+The 1.2.1 preview tests also check that the control is visible without hover and sits outside the artwork. A Chrome touch emulation test opens the lower right detail of the chart, returns to fit, rotates to a short landscape viewport, then closes the dialog and verifies keyboard focus.
 
 ### Manual checks for the new views
 

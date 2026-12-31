@@ -25,7 +25,7 @@
 
 ## Install
 
-For **1.2.0**, use the GitHub ZIP or Git. Keep only one installation active.
+For **1.2.1**, use the GitHub ZIP or Git. Keep only one installation active.
 
 - **ZIP** — [Download the plugin](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip) and extract it into `ComfyUI/custom_nodes/`. Check that `ComfyUI-RenderSlip/__init__.py` sits just one directory below `custom_nodes`.
 - **Git** — Run the command below in `ComfyUI/custom_nodes/`. For an existing Git install, use `git pull --ff-only` in the plugin directory.
@@ -65,7 +65,7 @@ Restart ComfyUI and refresh the browser. Click the ticket icon to open **RenderS
 [Open the viewer](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#groups) and select two session JSON files together. You can also open one session and paste a group link. Files stay separate, so you can compare two batches even if every recorded setting matches.
 
 - **Read the chart.** Circles and diamonds show individual runs on one time scale. The vertical marks are medians. Check the differences below the chart before interpreting the result. The viewer skips percentage changes across different media types.
-- **Share.** Click a card to enlarge it. Check the values at **Actual size**, then press Esc to return. Save the comparison PNG or copy Markdown with every raw time. Group links include hardware. Hide it to share a masked image or report instead. Existing links keep their original fields.
+- **Share.** Open a card, then select a detail to see it at full resolution. Select it again to fit the card or press Esc to return. Save the comparison PNG or copy Markdown with every raw time. Group links include hardware. Hide it to share a masked image or report instead. Existing links keep their original fields.
 - **Keep a copy.** Filter **History** before exporting. Use CSV for spreadsheets, session JSON for analysis or a printable HTML report for readers. A file preview stays separate from live captures. Save what you need before closing the tab.
 
 **Working offline?** Open the [single-file viewer](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html) in Chrome and choose **Open receipt**. Keep device details in your own JSON so repeats can be grouped. Hide them when sharing a chart or report.
