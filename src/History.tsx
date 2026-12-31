@@ -1,9 +1,13 @@
+import { BatchPlan } from './BatchPlan.tsx'
+import { FileReport, RunStrip } from './RunStrip.tsx'
+import { GroupLab } from './GroupLab.tsx'
+import type { SessionTab } from './GroupLab.tsx'
 import { ShareGroup } from './GroupShare.tsx'
 import { useState } from 'preact/hooks'
 import { analyze, missingFields } from './analysis.ts'
 import type { RunGroup } from './analysis.ts'
 import type { Entry } from './session.ts'
-import type { Lang } from './records.ts'
+import type { Lang, Slip } from './records.ts'
 import { gpuLabel, isSample, isTimed, modelLabel, timeText } from './records.ts'
 import { originLabel, inputLabel, setting, tr } from './format.ts'
 import { emptyQuery, filterRows, alignedWindow, firstAndLast } from './journal.ts'
@@ -66,14 +70,17 @@ export function History({
   query,
   change,
   onExport,
+  reportPreview,
   ...list
 }: ListProps & {
   query: Query
   change: (next: Query) => void
   onExport?: (visible: Entry[]) => void
+  reportPreview?: { masked: boolean; mask: (v: boolean) => void; demo: boolean }
 }) {
   const t = tr(l)
   const shown = filterRows(rows, query)
+  const chronological = alignedWindow(rows, query)
   const filters: [Filter, string][] = [
     ['all', t('All runs', '全部记录')],
     ['sampled', t('Sampling runs', '含采样')],
@@ -129,6 +136,12 @@ export function History({
           <option value="fastest">{t('Fast samples first', '采样用时升序')}</option>
         </select>
       </div>
+      <div class="session-overview">
+        <RunStrip rows={chronological} lang={l} onSelect={list.onSelect} />
+        {reportPreview !== undefined && shown.length > 0 && (
+          <FileReport rows={chronological} lang={l} {...reportPreview} />
+        )}
+      </div>
       <div class="list-legend">
         <span role="status">
           {l === 'zh'
@@ -141,11 +154,7 @@ export function History({
           </button>
         )}
         {onExport && (
-          <button
-            class="mini"
-            disabled={!shown.length}
-            onClick={() => onExport(alignedWindow(rows, query))}
-          >
+          <button class="mini" disabled={!shown.length} onClick={() => onExport(chronological)}>
             <Icon name="download" size={14} />
             {t('Export', '导出')}
           </button>
@@ -340,6 +349,7 @@ function Unmatched({ rows, lang: l, onSelect, groups }: ListProps & { groups: Ru
   )
 }
 type RepeatsProps = {
+  onMask?: (hidden: boolean) => void
   hide?: boolean
   demo?: boolean
   rows: Entry[]
@@ -347,6 +357,7 @@ type RepeatsProps = {
   onPair: (a: Entry, b: Entry) => void
   onSelect: (row: Entry) => void
   onExport?: (group: Entry[]) => void
+  onDuel?: () => void
 }
 export function Repeats({
   rows,
@@ -354,6 +365,8 @@ export function Repeats({
   onPair,
   onSelect,
   onExport,
+  onDuel,
+  onMask,
   hide = false,
   demo = false,
 }: RepeatsProps) {
@@ -373,6 +386,15 @@ export function Repeats({
           .filter(Boolean)
           .join(l === 'zh' ? '，' : ', ')}
       </div>
+      {onDuel && report.groups.length > 0 && (
+        <button class="group-launch full" onClick={onDuel}>
+          <Icon name="groups" />
+          {report.groups.length > 1
+            ? t('Compare groups', '比较复测组')
+            : t('Compare with a session', '与另一组记录对比')}
+          <Icon name="next" size={14} />
+        </button>
+      )}
       {!report.groups.length && (
         <div class="empty-message">
           <Icon name="chart" size={29} />
@@ -435,7 +457,8 @@ export function Repeats({
                 </button>
               )}
             </div>
-            {!demo && <ShareGroup members={members} lang={l} hide={hide} />}
+            <BatchPlan rows={members.map((e) => e.slip)} lang={l} demo={demo} />
+            {!demo && <ShareGroup members={members} lang={l} hide={hide} onMask={onMask} />}
             <details>
               <summary>{t('Runs in this group', '本组记录')}</summary>
               <RunList lang={l} rows={members} onSelect={onSelect} />
@@ -471,12 +494,20 @@ export function FileHistory({
   onPair,
   onClose,
   hide,
+  onMask,
   active,
   pinned,
+  startAt = 'runs',
+  demo = false,
+  other,
 }: {
   active: boolean
+  startAt?: SessionTab
+  demo?: boolean
+  other?: Slip[]
   pinned?: number
-  hide?: boolean
+  onMask: (hidden: boolean) => void
+  hide: boolean
   rows: Entry[]
   lang: Lang
   onOpen: (row: Entry) => void
@@ -484,39 +515,68 @@ export function FileHistory({
   onClose: () => void
 }) {
   const [query, setQuery] = useState(emptyQuery)
-  const [showGroups, groups] = useState(false)
+  const [tab, setTab] = useState<SessionTab>(other ? 'groups' : startAt)
+  const [peer, setPeer] = useState(other)
   if (!active) return null
   const t = tr(l)
   return (
     <section class="file-history">
-      <div class="list-legend">
-        <strong>
-          {t('Session file', '本次打开的记录文件')} · {rows.length}
-        </strong>
-        <button class="mini" onClick={onClose}>
-          {t('Close file', '关闭文件')}
-          <Icon name="close" size={15} />
-        </button>
-      </div>
-      <p class="hint">
-        {t(
-          'Local preview only. These runs stay outside your history.',
-          '只在本地预览，不会合并到采集记录中。',
-        )}
-      </p>
-      <div class="section-switch">
-        <button aria-pressed={!showGroups} onClick={() => groups(false)}>
-          {t('Runs', '记录')}
-        </button>
-        <button aria-pressed={showGroups} onClick={() => groups(true)}>
-          {t('Repeats', '复测')}
-        </button>
-      </div>
-      {showGroups ? (
-        <Repeats hide={hide} rows={rows} lang={l} onPair={onPair} onSelect={onOpen} />
+      {!demo && (
+        <>
+          <div class="list-legend">
+            <strong>
+              {startAt === 'repeats'
+                ? t('Shared group', '分享的复测组')
+                : t('Session file', '本次打开的记录文件')}{' '}
+              · {rows.length}
+            </strong>
+            <button class="mini" onClick={onClose}>
+              {t('Close file', '关闭文件')}
+              <Icon name="close" size={15} />
+            </button>
+          </div>
+          <p class="hint">
+            {t(
+              'Local preview only. These runs stay outside your history.',
+              '只在本地预览，不会合并到采集记录中。',
+            )}
+          </p>
+          <div class="section-switch">
+            <button aria-pressed={tab === 'runs'} onClick={() => setTab('runs')}>
+              {t('Runs', '记录')}
+            </button>
+            <button aria-pressed={tab === 'repeats'} onClick={() => setTab('repeats')}>
+              {t('Repeats', '复测')}
+            </button>
+            <button aria-pressed={tab === 'groups'} onClick={() => setTab('groups')}>
+              {t('Groups', '组间对比')}
+            </button>
+          </div>
+        </>
+      )}
+      {tab === 'groups' && !demo ? (
+        <GroupLab
+          rows={rows.map((e) => e.slip)}
+          lang={l}
+          hidden={hide}
+          onMask={onMask}
+          peer={peer}
+          onPeer={setPeer}
+        />
+      ) : tab === 'repeats' && !demo ? (
+        <Repeats
+          hide={hide}
+          onMask={onMask}
+          rows={rows}
+          lang={l}
+          onPair={onPair}
+          onSelect={onOpen}
+          onDuel={() => setTab('groups')}
+        />
       ) : (
         <History
           pinned={pinned}
+          reportPreview={{ masked: hide, mask: onMask, demo }}
           rows={rows}
           lang={l}
           query={query}

@@ -12,9 +12,13 @@ import { Share } from './Share.tsx'
 import { Archive, CaptureBar, Empty, Settings } from './Controls.tsx'
 import { History, Repeats, RunList } from './History.tsx'
 import { SessionViewer } from './SessionViewer.tsx'
+import { GroupLab, exampleGroups } from './GroupLab.tsx'
+import { RunProfile } from './RunProfile.tsx'
+import { RepeatExample } from './RepeatExample.tsx'
 import { emptyQuery } from './journal.ts'
 
-type Screen = 'home' | 'archive' | 'settings' | 'choose' | 'compare' | 'check' | 'share' | 'file'
+type Screen =
+  'home' | 'archive' | 'settings' | 'choose' | 'compare' | 'check' | 'share' | 'file' | 'duel'
 type Tab = 'runs' | 'history' | 'repeats'
 
 export function Panel({ session: s }: { session: Session }) {
@@ -31,7 +35,15 @@ export function Panel({ session: s }: { session: Session }) {
   const [pair, setPair] = useState<Slip[]>([])
   const [outside, source] = useState<Slip | null>(null)
   const [archive, snapshotExport] = useState<Entry[]>([])
-  const [file, loaded] = useState<{ rows: Slip[]; journal: boolean } | null>(null)
+  const [file, loaded] = useState<{
+    rows: Slip[]
+    journal: boolean
+    peer?: Slip[]
+    group?: boolean
+  } | null>(null)
+  const [duelRows, hold] = useState<Slip[]>([])
+  const [peer, setPeer] = useState<Slip[]>()
+  const [sampleView, sampleTab] = useState<'run' | 'repeats' | 'groups'>('run')
   const [demo, showDemo] = useState(false)
   const [removing, confirm] = useState<number | null>(null)
   const [dark, theme] = useState(true)
@@ -53,6 +65,7 @@ export function Panel({ session: s }: { session: Session }) {
     compare: t('Compare runs', '对比两次执行'),
     share: t('Share preview', '分享预览'),
     file: t('Open locally', '在本地打开'),
+    duel: t('Compare groups', '复测组对比'),
   }
   const changeTab = (next: Tab) => {
     switchTab(next)
@@ -62,6 +75,9 @@ export function Panel({ session: s }: { session: Session }) {
     snap(null)
     setPair([])
     loaded(null)
+    if (!sample) sampleTab('run')
+    hold([])
+    setPeer(undefined)
     snapshotExport([])
     source(null)
     confirm(null)
@@ -125,7 +141,7 @@ export function Panel({ session: s }: { session: Session }) {
     }
     if (!first.current) title.current?.focus({ preventScroll: true })
     first.current = false
-  }, [screen, selected, demo, tab, file])
+  }, [screen, selected, demo, tab, file, sampleView])
   useEffect(() => {
     const host = (root.current?.getRootNode() as ShadowRoot)?.host
     if (!host) return
@@ -181,11 +197,12 @@ export function Panel({ session: s }: { session: Session }) {
         </h2>
         <button
           class="square lang"
+          lang={l === 'en' ? 'zh-CN' : 'en'}
           title={l === 'en' ? '切换到中文' : 'Switch to English'}
           aria-label={l === 'en' ? '切换到中文' : 'Switch to English'}
           onClick={() => s.toggleLanguage()}
         >
-          {l === 'en' ? '中' : 'EN'}
+          {l === 'en' ? '中文' : 'English'}
         </button>
         {home && !demo && (
           <button
@@ -212,6 +229,25 @@ export function Panel({ session: s }: { session: Session }) {
           </button>
         </div>
       )}
+      {home && demo && (
+        <div
+          class="section-switch demo-switch"
+          role="group"
+          aria-label={t('Sample views', '演示视图')}
+        >
+          <button aria-pressed={sampleView === 'run'} onClick={() => sampleTab('run')}>
+            {t('Run', '票根')}
+          </button>
+          <button aria-pressed={sampleView === 'repeats'} onClick={() => sampleTab('repeats')}>
+            {t('Repeats', '复测')}
+          </button>
+          <button aria-pressed={sampleView === 'groups'} onClick={() => sampleTab('groups')}>
+            {t('Groups', '组间对比')}
+          </button>
+        </div>
+      )}
+      {home && demo && sampleView === 'repeats' && <RepeatExample lang={l} compact />}
+      {home && demo && sampleView === 'groups' && <GroupLab lang={l} rows={exampleGroups} demo />}
       {home && !demo && (
         <>
           {s.rows.length > 0 && (
@@ -234,7 +270,7 @@ export function Panel({ session: s }: { session: Session }) {
         </>
       )}
       {home && !r && <Empty session={s} example={() => reset(true)} onLoad={openFile} />}
-      {home && r && tab === 'history' && (
+      {home && !demo && r && tab === 'history' && (
         <>
           <History
             rows={s.rows}
@@ -252,18 +288,42 @@ export function Panel({ session: s }: { session: Session }) {
           </button>
         </>
       )}
-      {home && r && tab === 'repeats' && (
+      {home && !demo && r && tab === 'repeats' && (
         <Repeats
           rows={s.rows}
           lang={l}
           hide={s.hide}
+          onMask={(v) => s.setHidden(v)}
           onSelect={focusRun}
+          onDuel={() => {
+            hold(s.rows.map((e) => e.slip))
+            setPeer(undefined)
+            open('duel')
+          }}
           onPair={(a, b) => compare(a.slip, b.slip)}
           onExport={exportRows}
         />
       )}
 
-      {home && r && tab === 'runs' && (
+      {screen === 'duel' && (
+        <>
+          <p class="hint frozen-note">
+            {t(
+              'Snapshot of the current session. Later runs stay out of the comparison.',
+              '已固定当前记录，新完成的任务不会混入对比。',
+            )}
+          </p>
+          <GroupLab
+            rows={duelRows}
+            peer={peer}
+            onPeer={setPeer}
+            hidden={s.hide}
+            onMask={(v) => s.setHidden(v)}
+            lang={l}
+          />
+        </>
+      )}
+      {home && r && tab === 'runs' && (!demo || sampleView === 'run') && (
         <>
           {!demo && selected !== null && cur?.key !== s.rows[0]?.key && (
             <button
@@ -337,6 +397,7 @@ export function Panel({ session: s }: { session: Session }) {
               )}
             </p>
           )}
+          {!demo && cur && <RunProfile key={cur.key} lang={l} profile={s.profile(cur.key)} />}
           <Evidence row={r} lang={l} demo={demo} />
           {!demo && (
             <div class="history">
@@ -413,6 +474,8 @@ export function Panel({ session: s }: { session: Session }) {
           <SessionViewer
             runs={file.rows}
             direct={!file.journal}
+            peer={file.peer}
+            startAt={file.group ? 'repeats' : undefined}
             lang={l}
             hide={s.hide}
             onClose={() => reset()}
@@ -421,11 +484,22 @@ export function Panel({ session: s }: { session: Session }) {
           <ImportReceipt
             lang={l}
             onRead={(rows) => loaded({ rows, journal: false })}
-            onJournal={(rows) => loaded({ rows, journal: true })}
+            onJournal={(rows, group) => loaded({ rows, group, journal: true })}
+            onTwo={(rows, peer) => loaded({ rows, peer, journal: true })}
           />
         ))}
       {screen === 'archive' && <Archive session={s} input={archive} />}
-      {screen === 'settings' && <Settings session={s} onLoad={openFile} />}
+      {screen === 'settings' && (
+        <Settings
+          session={s}
+          onLoad={openFile}
+          onClear={() => {
+            setQuery(emptyQuery)
+            select(null)
+            changeTab('runs')
+          }}
+        />
+      )}
       {screen === 'check' &&
         snapshot &&
         (currentVisible ? (

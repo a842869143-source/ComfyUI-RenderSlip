@@ -1,7 +1,7 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh"><strong>演示</strong></a> &thinsp;·&thinsp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare">对比</a> &thinsp;·&thinsp;
-  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">复测</a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#groups">组间对比</a> &thinsp;·&thinsp;
+  <a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#session">时间线</a> &thinsp;·&thinsp;
   <a href="https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip">下载 ZIP</a> &thinsp;·&thinsp;
   <a href="README.md">English</a>
 </p>
@@ -13,50 +13,63 @@
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/hero-zh-narrow-light.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/hero-zh-wide-still.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-zh-wide-dark.webp">
-    <img width="100%" alt="RenderSlip 在 ComfyUI 中自动记录用时。示例展示单次票根、参数对比和五次复测趋势。" src="docs/media/hero-zh-wide-light.webp">
+    <img width="100%" alt="RenderSlip 在 ComfyUI 中自动记录用时。示例展示单次票根、参数差异、复测趋势和两组中位数。" src="docs/media/hero-zh-wide-light.webp">
   </picture>
 </a>
 
-**RenderSlip** 在 ComfyUI 侧栏记录每次执行。把一条结果设为基准，改完参数就能看到下次少用了多少时间。想知道通常要等多久，可以只换种子连跑几次，查看中位数和用时范围。
+**RenderSlip** 在 ComfyUI 侧栏给每次运行留一张票根。它把排队、实际执行和缓存命中分开，记录每次用时和参数。无需改工作流、接新节点、下载模型或注册账号。
 
-- **不用改工作流。** 无需接新节点、安装额外 Python 依赖、下载模型或注册账号。
-- **看清实际执行。** 实时查看当前节点进度。含采样、仅处理、复用缓存和失败分开记录。
-- **按需分享。** 图片和 Markdown 报告不带提示词、路径、种子、报错原文或媒体。分享前还可隐藏设备和内存。
+**先试一个问题**　[把采样步数从 20 改到 30](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#groups)，两组各跑五次，中位数相差多少？点「交换两组」看看基准怎样影响百分比。页面使用模拟数据，打开自己的记录后在本地计算。
+
+[安装](#install) · [单次对比](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#compare) · [复测与批量计划](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats) · [离线查看器](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html)
 
 <a id="install"></a>
 ## 安装
 
-安装方式**三选一**。如果之前手动安装过，请确保只启用一份插件。
+使用 **1.2.0** 推荐从 GitHub 安装。只启用一个副本，更新前先确认原来用的是哪种方式。
 
-- **ComfyUI Manager**　在管理器搜索 [RenderSlip](https://registry.comfy.org/nodes/renderslip)，核对发布者 `a842869143-source`。使用 Comfy CLI 可执行 `comfy node install renderslip`。
-- **ZIP**　如果管理器中还没有所需版本，可以[下载插件 ZIP](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip)，解压到 `ComfyUI/custom_nodes/`。
-- **Git**　进入 `ComfyUI/custom_nodes/` 后执行下面的命令。
+- **ZIP**　[下载插件](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/ComfyUI-RenderSlip.zip)并解压到 `ComfyUI/custom_nodes/`。确认 `ComfyUI-RenderSlip/__init__.py` 只在一层插件目录内。
+- **Git**　在 `ComfyUI/custom_nodes/` 下运行下方命令。已用 Git 安装的用户可在插件目录执行 `git pull --ff-only`。
+- **Manager**　搜索 [RenderSlip](https://registry.comfy.org/nodes/renderslip)，核对发布者 `a842869143-source`。Comfy CLI 命令为 `comfy node install renderslip`。这两种方式安装 Registry 当前提供的版本，使用新功能前请核对版本号。
 
 ```sh
 git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 ```
 
-重启 ComfyUI，刷新浏览器，点击侧栏的票根图标。仓库已包含构建好的扩展，普通用户不需要 Node.js。
+重启 ComfyUI，刷新浏览器，点击侧栏的票根图标。插件自带编译好的脚本，无需额外的 Python 包或 Node.js。
 
-**没有模型也能试。** 在侧栏点「体验示例与对比」，或把「空图像」接到「保存图像」后运行两次。第一次新保存会标为「仅处理」，原样再跑如命中输出缓存，会标为「复用缓存」。
+**没有模型也能试。** 点「体验示例与对比」，或把「空图像」接到「保存图像」后运行两次。第一次新保存会显示「仅处理」，原样再跑如命中输出缓存，会显示「复用缓存」。
 
-## 从一次运行到一组复测
+## 看清每一次运行
 
-<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#repeats">
+<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#session">
   <picture>
     <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/sidebar-narrow-zh.webp">
-    <img width="100%" alt="模拟数据。侧栏展示票根、复测用时曲线和两次执行的差异。" src="docs/media/sidebar-zh.webp">
+    <img width="100%" alt="侧栏演示数据。核对执行票根，从时间线识别缓存和异常，查看分组复测。" src="docs/media/sidebar-zh.webp">
   </picture>
 </a>
 
-1. **记录**　保持浏览器标签页打开，照常运行带保存节点的工作流。收起侧栏也能记录。单文件采样后点「核对输出」，可在本地读取实际尺寸和时长。
-2. **对比**　点「设为基准 A」，下一次运行后点「与 A 对比」。默认只列差异，取消勾选可核对全部条件。也能粘贴朋友的单次分享链接。
-3. **复测**　只换种子，保留相同参数和保存方式。「复测」按已记录条件分组，至少两次才显示统计。拖动曲线看每次用时，展开未分组记录可查看原因。
-4. **分享**　单次和对比可复制链接、图片或 Markdown。整组可保存趋势图，或复制包含每次原始秒数的报告。示例使用模拟数据。
+1. **记录和核对**　保持浏览器标签页打开，照常运行带保存节点的工作流。收起侧栏也能记录。保存单个采样结果后，点「核对输出」在本地读取实际尺寸和时长。
+2. **找耗时环节**　展开「耗时明细」核对服务端计时，切换「按阶段」和「按顺序」查看浏览器观察到的区间。网络延迟会影响这些估计，无法由此推算精确 GPU 用时。刷新后只保留票根。
+3. **筛选历史**　[时间线](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#session)按运行顺序排列。点柱子可回看票根，也可以用方向键移动、回车打开。只有含采样任务的用时计入合计。点「设为基准 A」可以对比下一次改动。
+4. **计划下一批**　只换种子，每次保存一个结果。至少两次条件相符的采样会形成一组。打开「复测 → 批量计划」，输入任务数估时，或输入可用分钟反推能完成几次。可以填写人民币或美元小时单价。估算按串行执行，不含排队。
 
-**想下次接着看？** 在「历史」搜索模型、设备或尺寸，按状态筛选，再导出 CSV 或整组 JSON。关闭标签页前请保存需要的记录。将 JSON 拖到[查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)的「打开票根」区域即可本地查看，不会把文件并入正在采集的记录。
+## 比较两组复测
 
-**断网也能看。** 下载[单文件查看器](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html)，用 Chrome 打开，点「打开票根」选择 JSON。查看和导出图片都不用启动 ComfyUI。想让记录按设备和参数分组，导出 JSON 时请保留设备信息，分享图片时再隐藏。
+<a href="https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#groups">
+  <picture>
+    <source media="(max-width: 660px), (min-width: 768px) and (max-width: 919px)" srcset="docs/media/compare-narrow-zh.webp">
+    <img width="100%" alt="两组各五次的示例。采样步数从 20 到 30，中位数从 264.5 秒变为 388.23 秒。" src="docs/media/compare-zh.webp">
+  </picture>
+</a>
+
+[打开查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh#groups)并同时选取两份整组 JSON，或在一份记录旁粘贴另一组的复测链接。两份文件独立分组。即使设置完全相同，也能比较改动前后的两批数据。
+
+- **读图**　圆点和菱形是各次用时，竖线标记中位数。先核对下方差异项，再解释变化。图像和视频放在一起时，界面不计算百分比。
+- **分享**　点卡片放大，选择「原始尺寸」核对细节，按 Esc 返回。可导出对比图或复制带原始秒数的 Markdown。复测链接含设备信息，启用隐藏硬件后可改发脱敏图或报告。已有链接仍保留原字段。
+- **留档**　在「历史」筛选并导出。CSV 适合表格，整组 JSON 可继续分析，HTML 报告可以断网阅读和打印。导入文件不会并入正在采集的记录。关闭标签页前请保存需要的结果。
+
+**想离线复测？** 用 Chrome 打开[单文件查看器](https://github.com/a842869143-source/ComfyUI-RenderSlip/releases/latest/download/RenderSlip-Viewer.html)，选择「打开票根」。想让记录按原始条件分组，请给自己保留一份含硬件信息的 JSON，分享时再隐藏。
 
 ## 每条记录如何判断
 
@@ -76,7 +89,7 @@ git clone https://github.com/a842869143-source/ComfyUI-RenderSlip.git
 
 分享数值放在链接的 `#` 后，[静态查看页](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=zh)在浏览器里解析。拥有链接、二维码或文件的人都能读取相应内容。票根由用户自报，可以编辑，适合作为复测线索。
 
-符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。主站目前仅支持 Wan 2.2。其他版本或版本未知的结果仍可在插件内分享。
+符合条件的视频经用户核对后，可直接在 [RenderSlip 视频实测平台](https://a842869143-source.github.io/renderslip/?lang=zh) 打开。使用离线版时可另存专用 v1 JSON。两者都不会自动公开投稿。对于 Wan 系列，主站目前只接收明确为 2.2 的记录。其他 Wan 版本及版本未知的结果仍可在插件内分享。
 
 ## 兼容性与反馈
 

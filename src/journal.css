@@ -211,14 +211,15 @@
   background: var(--muted);
 }
 .rs .r-status.sampled {
-  background: var(--ok);
+  background: var(--signal);
 }
 .rs .r-status.failed,
+.rs .r-status.cancelled,
 .rs .r-status.oom {
   background: var(--danger);
 }
 .rs .r-status.exported {
-  background: var(--accent);
+  background: var(--teal);
 }
 .rs .r-detail {
   display: block;
@@ -416,7 +417,7 @@
 .rs .group-report details + details {
   margin-top: 0;
 }
-.rs .group-report .group-copy button {
+.rs .group-report .group-copy :is(.actions, .share-series) > button {
   width: 100%;
   margin-bottom: 7px;
 }

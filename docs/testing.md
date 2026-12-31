@@ -47,6 +47,22 @@ The automated tests also exercise pin retention at 30 entries, localized search,
 
 Open `RenderSlip-Viewer.html` in Chrome with the network disconnected. Change languages, open a session JSON from **History**, choose **Repeats** and save a chart with the device hidden. The desktop file shares its JavaScript and CSS with the site. Its tests compare these resources, verify the embedded script hash, check the PNG dimensions and fail on any HTTP request during review. Links to documentation and other sites still need a connection.
 
+## Version 1.2.0
+
+The GitHub runtime ZIP was loaded into an isolated offline ComfyUI v0.50.0 host with frontend 1.62.3 and CPU PyTorch. The test used a tiny, untrained fixture and repeated the 13 scenarios listed for 1.1.0. Only the fixture and the packaged extension were enabled. This checks the integration on a real queue. Timings from the fixture do not represent a GPU or a production model.
+
+- On six sampled jobs, the displayed execution time, queue wait and cache marker intervals matched the corresponding server history. The browser trace identified an observed sampling interval. The cache-only rerun produced no new timing.
+- Two clients ran four additional jobs each. Each tab received only its own receipts.
+- A separate pass opened all 13 records in the offline reader. It checked the timeline, three-run repeat group, a masked printable report, CSV and PNG. Browser tests also cover two independent session files, group links, stale image exports, a 260 px shadow-root panel and a 320 px standalone viewer.
+- Both RenderSlip v0.4.0 import paths accepted the same 920 synthetic combinations across 46 device identifiers, four model families and five task keys. Masked entries were unavailable for handoff. These checks do not exercise the physical devices.
+
+### Manual checks for the new views
+
+1. Open [the sample history](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#session). Fourteen marks represent ten sampled jobs plus a cache hit, processing-only job, unresolved result and stopped job. Filter to sampling jobs. The total stays the same.
+2. In [Groups](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#groups), compare the five-run medians of 264.5 s and 388.23 s. Swap the baseline. The difference changes sign and the percentage uses the new denominator. Hide hardware and check that the card and Markdown agree.
+3. In [Repeats](https://a842869143-source.github.io/ComfyUI-RenderSlip/?lang=en#repeats), open **Batch planner**. Ten runs at the illustrated median take 44 min 5 s. A 60-minute window fits 13 complete runs at that pace.
+4. Export two sessions with hardware retained. Open them together and verify their counts stay separate even when the recorded conditions match. Reopen one session with hardware hidden. It should still be readable and explain why grouping is unavailable.
+
 ## Reproduce the smoke test without a checkpoint
 
 1. Install the release in a disposable ComfyUI environment. Restart the server and refresh the browser.

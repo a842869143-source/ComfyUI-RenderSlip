@@ -45,7 +45,7 @@ const animate = (pattern, out) =>
     '-i',
     pattern,
     '-frames:v',
-    '3',
+    '4',
     '-c:v',
     'libwebp_anim',
     '-quality',
@@ -72,7 +72,7 @@ async function gallery(lang) {
     await tab.goto(service.url + '/host?lang=' + lang)
     await tab.locator('aside').evaluate((el) => {
       el.style.width = '100%'
-      el.style.background = '#1b2024'
+      el.style.background = '#111b27'
     })
     const screen = async () => {
       await tab.mouse.move(0, 0)
@@ -82,29 +82,59 @@ async function gallery(lang) {
     }
     // Only synthetic runs are used for the screenshots. No real queue or stored history.
     await tab.evaluate(() => {
+      for (const ms of [397950, 388230, 373500]) window.fixture.run({ ms, steps: 30 })
+      window.fixture.run({ ms: 20, cached: ['4', '9'] })
+      for (const ms of [391730, 381400]) window.fixture.run({ ms, steps: 30 })
+      window.fixture.run({ event: 'execution_error', ms: 8231 })
       for (const ms of [268400, 273110, 251200, 264500, 261920]) window.fixture.run({ ms })
     })
     await tab.waitForSelector('.ticket[data-status="sampled"]')
     await screen()
     const tabs = tab.locator('.section-switch button')
+    await tabs.nth(1).click()
+    await tab.locator('.strip-bar').nth(11).waitFor()
+    await screen()
     await tabs.nth(2).click()
-    await tab.waitForSelector('.group-report')
+    await tab.locator('.group-report').first().waitFor()
     await screen()
-    await tabs.first().click()
-    await tab.locator('.history-tools .mini').first().click()
-    await tab.locator('.home-actions button').nth(1).click()
-    await tab.waitForSelector('.comp')
-    await tab.locator('.compare-controls input').uncheck()
-    await screen()
-    for (const hash of ['#demo', '#compare', '#repeats']) {
+    for (const hash of ['#demo', '#compare', '#repeats', '#groups']) {
       await tab.goto(service.url + '/?lang=' + lang + hash)
-      const canvas = tab.locator(hash === '#repeats' ? '.guide .print' : '.card-preview .print')
+      const canvas = tab.locator(
+        hash === '#groups'
+          ? '.duel-card canvas'
+          : hash === '#repeats'
+            ? '.guide .print'
+            : '.card-preview .print',
+      )
       await canvas.waitFor()
       await tab.waitForTimeout(100)
       const data = await canvas.evaluate((el) => el.toDataURL())
       images.push(data)
-      if (hash === '#repeats')
-        await writeFile(tmp + 'repeat-' + lang + '.png', Buffer.from(data.split(',')[1], 'base64'))
+      if (hash === '#repeats' || hash === '#groups')
+        await writeFile(
+          tmp + (hash === '#groups' ? 'groups-' : 'repeat-') + lang + '.png',
+          Buffer.from(data.split(',')[1], 'base64'),
+        )
+    }
+    // Show the live comparison controls, a legible common axis and the sample disclosure.
+    for (const mobile of [false, true]) {
+      await tab.setViewportSize({ width: mobile ? 412 : 1420, height: 1480 })
+      await tab.emulateMedia({ colorScheme: mobile ? 'dark' : 'light', reducedMotion: 'reduce' })
+      await tab.goto(service.url + '/?lang=' + lang + '#groups')
+      await tab.locator('.duel-card canvas').waitFor()
+      const clip = await tab.evaluate((narrow) => {
+        const mast = document.querySelector('.mast').getBoundingClientRect()
+        const end = document.querySelector(narrow ? '.duel' : '.duel-mount').getBoundingClientRect()
+        return {
+          x: 0,
+          y: Math.ceil(mast.top + 1),
+          width: innerWidth,
+          height: Math.ceil(end.bottom - mast.top + (narrow ? 20 : 38)),
+        }
+      }, mobile)
+      const path = 'compare-' + (mobile ? 'narrow-' : '') + lang
+      await tab.screenshot({ path: tmp + path + '.png', clip })
+      still(tmp + path + '.png', out + path + '.webp')
     }
     for (const [shape, w, h] of [
       ['wide', 1280, 574],
@@ -114,13 +144,13 @@ async function gallery(lang) {
       for (const theme of ['light', 'dark']) {
         const path = 'hero-' + lang + '-' + shape + '-' + theme
         for (let i = 0; i < images.length; i++) {
-          const title = zh ? '这次快了多少？' : 'Did that change save time?'
+          const title = zh ? '调完参数，真的快了吗？' : 'Did that change save time?'
           const description = zh
-            ? '自动记录用时，对比每次改动。<br>复测看中位数，分享不带提示词。'
-            : 'Time ComfyUI runs, spot cache hits and share the median without your prompt.'
+            ? '看清每次执行，分辨缓存命中。<br>比较两组复测，估算下一批用时。'
+            : 'Spot cache hits, compare repeat runs and plan your next batch.'
           const caption = zh
-            ? ['单次记录', '两次对比', '复测趋势'][i]
-            : ['ONE RUN', 'A / B', 'REPEATS'][i]
+            ? ['单次记录', '两次对比', '复测趋势', '组间对比'][i]
+            : ['ONE RUN', 'A / B', 'REPEATS', 'GROUPS'][i]
           const html =
             '<!doctype html><html lang="' +
             lang +
@@ -129,12 +159,12 @@ async function gallery(lang) {
             '</style><body class="' +
             theme +
             '">' +
-            '<div class="grid"></div><div class="tape">' +
+            '<div class="grid"></div><div class="tape-mask"><div class="tape">' +
             contourSVG +
-            '</div>' +
+            '</div></div>' +
             '<div class="info"><div class="eyebrow"><img src="' +
             mark +
-            '"/>COMFYUI &nbsp;/&nbsp; SIDEBAR</div>' +
+            '"/>COMFYUI &nbsp;/&nbsp; RUN RECEIPTS</div>' +
             '<h1>RenderSlip</h1><h2>' +
             title +
             '</h2><p>' +
@@ -143,7 +173,9 @@ async function gallery(lang) {
             (zh ? '试用交互演示' : 'Try the live demo') +
             arrow +
             '</div></div>' +
-            '<img class="card" src="' +
+            '<img class="card' +
+            (i === 3 ? ' paired' : '') +
+            '" src="' +
             images[i] +
             '"/><div class="index"><span>' +
             caption +
@@ -160,8 +192,8 @@ async function gallery(lang) {
       }
     }
     const captions = zh
-      ? ['核对票根', '查看复测', '比较改动']
-      : ['Check the run', 'Inspect repeats', 'Review changes']
+      ? ['核对票根', '查看时间线', '分析复测']
+      : ['Check the run', 'Read the timeline', 'Compare repeats']
     const screens = panels.map(
       (src, i) =>
         '<div class="shot"><header><b>0' +

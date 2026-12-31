@@ -1,0 +1,193 @@
+.rs .run-profile {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.rs .run-profile > summary {
+  justify-content: start;
+  gap: 5px;
+  font-size: 12.5px;
+  padding: 10px 0;
+}
+.rs .run-profile > summary:after {
+  flex: none;
+  margin-inline-start: 4px;
+}
+.rs .run-profile > summary:hover,
+.rs .run-profile[open] > summary {
+  color: var(--accent);
+}
+.rs .profile-key {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-weight: 520;
+  font-size: 11.5px;
+  text-align: end;
+}
+.rs .run-profile h3,
+.rs .profile-server dl > div {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rs .run-profile h3 {
+  padding-block: 4px;
+  font-size: 12px;
+  font-weight: 670;
+}
+.rs .run-profile h3 span,
+.rs .profile-server dd,
+.rs .profile-list strong {
+  flex: none;
+  font-weight: 575;
+  white-space: nowrap;
+}
+.rs .profile-server dl > div {
+  padding-block: 2px;
+}
+.rs .profile-server dt,
+.rs .profile-server .profile-queue,
+.rs .profile-ratio,
+.rs .profile-ndx,
+.rs .run-profile p {
+  color: var(--muted);
+}
+.rs .profile-server .profile-queue {
+  border-top: 1px dashed var(--edge);
+  margin-top: 4px;
+  padding-top: 5px;
+}
+.rs .profile-observed {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 7px;
+}
+.rs .profile-switch {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.rs .profile-switch button,
+.rs .profile-more {
+  flex: 1;
+  border: 0;
+  padding: 5px 1px;
+  color: var(--muted);
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 525;
+  min-height: 32px;
+}
+.rs .profile-switch button[aria-pressed='true'] {
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--act);
+  font-weight: 670;
+}
+.rs .profile-more {
+  width: 100%;
+  color: var(--accent);
+}
+.rs .run-profile [data-phase] {
+  --phase: var(--muted);
+}
+.rs .run-profile [data-phase='load'] {
+  --phase: #608fce;
+}
+.rs .run-profile [data-phase='sample'] {
+  --phase: var(--act);
+}
+.rs .run-profile [data-phase='prepare'] {
+  --phase: #bd88cf;
+}
+.rs .run-profile [data-phase='decode'] {
+  --phase: #37b09b;
+}
+.rs .run-profile [data-phase='output'] {
+  --phase: #daa445;
+}
+.rs .run-profile [data-phase='overlap'] {
+  --phase: #9da64a;
+}
+.rs .run-profile [data-phase='gap'] {
+  --phase: var(--edge);
+}
+.rs .profile-ruler {
+  overflow: hidden;
+  display: flex;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--line);
+  margin: 12px 0 6px;
+}
+.rs .profile-ruler i,
+.rs .profile-stage i,
+.rs .profile-bar i {
+  display: block;
+  background: var(--phase);
+  height: 100%;
+}
+.rs .profile-ruler i + i {
+  box-shadow: inset 1px 0 var(--base);
+}
+.rs .profile-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs .profile-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.2em;
+  align-items: center;
+  gap: 4px 5px;
+  padding: 6px 0;
+}
+.rs .profile-stage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rs .profile-stage i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.rs .profile-ndx {
+  font-size: 11px;
+}
+.rs .profile-ratio {
+  text-align: end;
+}
+.rs .profile-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.rs .profile-bar i {
+  border-radius: inherit;
+}
+.rs .run-profile p {
+  font-size: 11.5px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+.rs .run-profile .profile-private {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+@container (max-width: 300px) {
+  .rs .run-profile > summary > svg {
+    display: none;
+  }
+  .rs .profile-list li {
+    font-size: 11.5px;
+  }
+}

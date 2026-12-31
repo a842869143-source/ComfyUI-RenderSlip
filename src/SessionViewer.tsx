@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks'
+import type { SessionTab } from './GroupLab.tsx'
 import { FileHistory } from './History.tsx'
 import { entries } from './journal.ts'
 import { Comparison, Evidence, Ticket } from './Ticket.tsx'
@@ -17,12 +18,18 @@ export function SessionViewer({
   onClose,
   hide = false,
   direct = false,
+  demo = false,
+  startAt,
+  peer,
 }: {
   runs: Slip[]
   lang: Lang
   onClose: () => void
   hide?: boolean
   direct?: boolean
+  demo?: boolean
+  startAt?: SessionTab
+  peer?: Slip[]
 }) {
   const t = tr(l)
   const rows = useMemo(() => entries(runs), [runs])
@@ -76,9 +83,13 @@ export function SessionViewer({
         </div>
       )}
       <FileHistory
+        demo={demo}
         active={!picked}
+        startAt={startAt}
+        other={peer}
         pinned={pin?.key}
         hide={hidden}
+        onMask={mask}
         rows={rows}
         lang={l}
         onOpen={(e) => set([e])}
@@ -94,9 +105,11 @@ export function SessionViewer({
                 ? t('Back to details', '返回详情')
                 : direct
                   ? t('Close file', '关闭文件')
-                  : t('All file records', '文件内全部记录')}
+                  : demo
+                    ? t('All sample runs', '示例全部记录')
+                    : t('All file records', '文件内全部记录')}
             </button>
-            <span>{t('Imported', '外部记录')}</span>
+            <span>{demo ? t('Sample data', '示例数据') : t('Imported', '外部记录')}</span>
           </div>
           {sharing ? (
             <Share input={picked.map((e) => e.slip)} lang={l} hide={hidden} onHide={mask} />
@@ -104,14 +117,14 @@ export function SessionViewer({
             <>
               {picked.length === 1 ? (
                 <>
-                  <Ticket row={one.slip} lang={l} />
-                  <Evidence row={one.slip} lang={l} />
+                  <Ticket row={one.slip} lang={l} demo={demo} />
+                  <Evidence row={one.slip} lang={l} demo={demo} />
                 </>
               ) : (
                 <Comparison rows={picked.map((e) => e.slip)} lang={l} />
               )}
               <div class="actions">
-                {picked.every((e) => canShare(e.slip)) && (
+                {!demo && picked.every((e) => canShare(e.slip)) && (
                   <button class="primary" onClick={() => share(true)}>
                     <Icon name="export" />
                     {t('Share', '分享')}

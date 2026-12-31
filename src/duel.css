@@ -1,0 +1,449 @@
+/* Both rows share one linear axis. Letters and point shapes distinguish A/B
+   without depending on the blue and orange inks. */
+.rs .duel {
+  --duel-blue: #126581;
+  --duel-orange: var(--accent);
+  container: duel / inline-size;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(12px, 3cqi, 24px);
+  font-size: 14px;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+}
+.rs.dark .duel {
+  --duel-blue: #78d7ef;
+}
+.rs .duel-A {
+  --series: var(--duel-blue);
+}
+.rs .duel-B {
+  --series: var(--duel-orange);
+}
+.rs .duel-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.rs .duel-set {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-size: 13px;
+}
+.rs .duel-set > span,
+.rs .duel-markhead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.rs .duel-set > span {
+  font-weight: 650;
+}
+.rs .duel-set em {
+  margin-inline-start: auto;
+  font-size: 12px;
+  font-weight: 500;
+  font-style: normal;
+  color: var(--muted);
+}
+.rs .duel-set b,
+.rs .duel-markhead b {
+  color: var(--series);
+  font-weight: 750;
+  font-size: 13px;
+}
+.rs .duel-set select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 6px;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 550;
+}
+.rs .duel-set select:hover {
+  border-color: var(--series);
+}
+.rs .duel-set select:disabled {
+  opacity: 1;
+  cursor: default;
+  color: var(--text);
+  background-color: var(--base);
+}
+.rs .duel-swap {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 0;
+  width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+}
+.rs .duel-swap svg {
+  transform: rotate(90deg);
+}
+
+.rs .duel-figure {
+  margin: 18px 0 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.rs .duel-figure figcaption,
+.rs .duel-figure figcaption span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rs .duel-figure figcaption {
+  justify-content: space-between;
+  padding-bottom: 3px;
+}
+.rs .duel-figure figcaption strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.rs .duel-figure figcaption span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rs .duel-figure figcaption i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rs .duel-figure figcaption b {
+  height: 14px;
+  border-left: 2px solid currentColor;
+  margin-left: 8px;
+}
+.rs .duel-row {
+  min-width: 0;
+  margin-top: 12px;
+}
+.rs .duel-markhead {
+  gap: 3px 8px;
+}
+.rs .duel-markhead b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rs .duel-markhead b::before {
+  content: '';
+  background: currentColor;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+.rs .duel-B .duel-markhead b::before,
+.rs .duel-B .duel-rail i {
+  border-radius: 1px;
+  rotate: 45deg;
+}
+.rs .duel-value {
+  font-size: clamp(19px, 4.1cqi, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.23;
+  font-weight: 680;
+  color: var(--series);
+}
+.rs .duel-markhead span {
+  color: var(--muted);
+  font-size: 12px;
+  width: 100%;
+}
+.rs .duel-rail {
+  position: relative;
+  color: var(--series);
+  margin: 6px;
+  min-height: 45px;
+}
+.rs .duel-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: 25% 100%;
+  border-right: 1px solid var(--line);
+}
+.rs .duel-rail::before,
+.rs .duel-span {
+  position: absolute;
+  content: '';
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--edge);
+}
+.rs .duel-span {
+  transform: translateY(-50%);
+  border-top: 3px solid color-mix(in srgb, currentColor 53%, transparent);
+}
+.rs .duel-med {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.rs .duel-med::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  border-inline: 5px solid transparent;
+  border-top: 6px solid currentColor;
+}
+.rs .duel-rail i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px var(--surface);
+  border-radius: 50%;
+}
+.rs .duel-axis {
+  margin: 8px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.rs .duel-axis.flat {
+  justify-content: center;
+}
+.rs .duel-axis span:nth-child(2) {
+  display: none;
+}
+.rs .duel-axis span:last-child {
+  text-align: right;
+}
+
+.rs .duel-finding {
+  display: grid;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.rs .duel-finding > div {
+  display: grid;
+  gap: 2px;
+}
+.rs .duel-finding span,
+.rs .duel-finding p,
+.rs .duel-finding small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.rs .duel-finding span {
+  font-weight: 600;
+  color: var(--text);
+}
+.rs .duel-change {
+  font-size: clamp(17px, 3.4cqi, 23px);
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.rs .duel-fields {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.rs .duel-fields :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding: 7px 3px;
+}
+.rs .duel-fields th:first-child {
+  width: 32%;
+}
+.rs .duel-fields thead {
+  background: var(--tint);
+}
+.rs .duel-fields thead th {
+  font-weight: 640;
+}
+.rs .duel-fields tbody th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.rs .duel-fields td {
+  font-weight: 600;
+}
+.rs .duel-fields td:nth-child(2) {
+  color: var(--duel-blue);
+}
+.rs .duel-fields td:last-child {
+  color: var(--duel-orange);
+}
+.rs .duel-fields tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+.rs .duel details {
+  margin: 0;
+}
+.rs .duel details[open] {
+  padding-bottom: 12px;
+}
+.rs .duel details:last-child[open] {
+  padding-bottom: 0;
+}
+.rs .duel summary {
+  font-size: 13px;
+  padding: 11px 0;
+}
+.rs .duel summary::after {
+  flex: none;
+}
+.rs .duel-shared > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  font-size: 13px;
+  padding: 4px 0;
+  gap: 8px;
+}
+.rs .duel-shared dt {
+  color: var(--muted);
+}
+.rs .duel-observations {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.rs .duel-observations + .duel-observations {
+  margin-top: 8px;
+}
+.rs .duel-actions {
+  display: grid;
+  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+.rs .duel .choice {
+  font-size: 13px;
+}
+.rs .duel .manual {
+  min-height: 190px;
+  resize: vertical;
+}
+@container duel (min-width:360px) {
+  .rs .duel-markhead span {
+    width: auto;
+    margin-inline-start: auto;
+  }
+  .rs .duel-axis span:nth-child(2) {
+    display: block;
+  }
+  .rs .duel-axis:not(.flat) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .rs .duel-fields :is(th, td) {
+    padding: 9px 8px;
+  }
+  .rs .duel-fields,
+  .rs .duel-finding span,
+  .rs .duel-finding p,
+  .rs .duel-markhead span {
+    font-size: 13px;
+  }
+}
+@container duel (min-width:445px) {
+  .rs .duel-picker {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: end;
+  }
+  .rs .duel-swap {
+    grid-row: auto;
+    grid-column: auto;
+    margin-bottom: 1px;
+  }
+  .rs .duel-swap svg {
+    transform: none;
+  }
+  .rs .duel-finding:has(.duel-change) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rs .duel-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 15px;
+    padding: 14px 0;
+  }
+  .rs .duel-rail {
+    margin-block: 8px;
+  }
+  .rs .duel-axis {
+    font-size: 12px;
+  }
+}
+@container duel (min-width:610px) {
+  .rs .duel-figure {
+    --value-space: clamp(185px, 28cqi, 265px);
+    padding-top: 16px;
+  }
+  .rs .duel-figure figcaption strong {
+    font-size: 16px;
+  }
+  .rs .duel-row {
+    display: grid;
+    grid-template-columns: var(--value-space) minmax(0, 1fr);
+    align-items: center;
+    margin-top: 18px;
+    column-gap: 12px;
+  }
+  .rs .duel-markhead span {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  .rs .duel-rail {
+    min-height: 58px;
+    margin-block: 0;
+  }
+  .rs .duel-axis {
+    margin-inline-start: calc(var(--value-space) + 12px);
+  }
+  .rs .duel-finding {
+    padding: 18px 0;
+  }
+  .rs .duel-finding:has(.duel-change) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .rs .duel-finding p,
+  .rs .duel-set select,
+  .rs .duel-fields,
+  .rs .duel summary,
+  .rs .duel .choice {
+    font-size: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .rs .duel-rail i,
+  .rs .duel-med,
+  .rs .duel-markhead b::before {
+    background: CanvasText;
+  }
+  .rs .duel-span {
+    border-color: CanvasText;
+  }
+}

@@ -1,3 +1,4 @@
+import { Preview } from './Preview.tsx'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { paint, previewPNG } from './art.ts'
@@ -188,7 +189,9 @@ export function Share({
   return (
     <section class="share">
       <div class="card-preview">
-        <Card rows={rows} lang={l} demo={demo} canvasRef={canvasRef} />
+        <Preview lang={l} canvas={canvasRef} stamp={link}>
+          <Card rows={rows} lang={l} demo={demo} canvasRef={canvasRef} />
+        </Preview>
         {site && (
           <div class="mobile-detail">
             {rows.map((item, i) => (

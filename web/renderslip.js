@@ -1,4 +1,4 @@
-/*! RenderSlip for ComfyUI v1.1.0 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
+/*! RenderSlip for ComfyUI v1.2.0 | MIT | Built from src/ | Preact and uqr licenses in NOTICE */
 import { app } from '../../scripts/app.js'
 import { api } from '../../scripts/api.js'
 
@@ -124,24 +124,24 @@ function T(t3) {
   };
 }
 function N(t3, r3, i3, f4, u3, o4, e3, l3, c3, a4) {
-  var s3, p3, v3, w2, d3, k2, b, m3, M, C3, j2, H2, I2, q, A3, O3, P3, T2, N2 = r3.type;
+  var s3, p3, v3, w2, d3, k2, b, m3, M, C3, j3, H2, I2, q, A3, O3, P3, T2, N2 = r3.type;
   if (r3.constructor !== h) return null;
   128 & i3.__u && (c3 = 32 & i3.__u, s3 = i3.__c.__z) && (r3.__u |= c3, p3 = o4 = [], 8 == s3.nodeType ? l3 = V(s3, o4) : o4.push(s3), l3 = o4[0] || l3), (s3 = n.__b) && s3(r3);
   n: if ("function" == typeof N2) {
     v3 = e3.length;
     try {
-      if (m3 = r3.props, M = (s3 = N2.prototype) && s3.render, C3 = (s3 = N2.contextType) && f4[s3.__c], j2 = s3 ? C3 ? C3.props.value : s3.__ : f4, (w2 = i3.__c) ? (r3.__c = w2, 2 & w2.__g && (w2.__g |= 1)) : (M ? r3.__c = w2 = new N2(m3, j2) : (r3.__c = w2 = new x(m3, j2), w2.constructor = N2, w2.render = G), C3 && C3.sub(w2), w2.state || (w2.state = {}), w2.__n = f4, w2.__g |= 8, w2.__h = [], w2.__k = []), M && (w2.__s || (w2.__s = w2.state), N2.getDerivedStateFromProps && (w2.__s == w2.state && (w2.__s = _({}, w2.__s)), _(w2.__s, N2.getDerivedStateFromProps(m3, w2.__s)))), d3 = w2.props, k2 = w2.state, w2.__v = r3, i3.__c) {
-        if (m3 !== d3 && M && !N2.getDerivedStateFromProps && w2.componentWillReceiveProps && w2.componentWillReceiveProps(m3, j2), r3.__v == i3.__v && !(8 & w2.__g) || !(4 & w2.__g) && w2.shouldComponentUpdate && false === w2.shouldComponentUpdate(m3, w2.__s, j2)) {
+      if (m3 = r3.props, M = (s3 = N2.prototype) && s3.render, C3 = (s3 = N2.contextType) && f4[s3.__c], j3 = s3 ? C3 ? C3.props.value : s3.__ : f4, (w2 = i3.__c) ? (r3.__c = w2, 2 & w2.__g && (w2.__g |= 1)) : (M ? r3.__c = w2 = new N2(m3, j3) : (r3.__c = w2 = new x(m3, j3), w2.constructor = N2, w2.render = G), C3 && C3.sub(w2), w2.state || (w2.state = {}), w2.__n = f4, w2.__g |= 8, w2.__h = [], w2.__k = []), M && (w2.__s || (w2.__s = w2.state), N2.getDerivedStateFromProps && (w2.__s == w2.state && (w2.__s = _({}, w2.__s)), _(w2.__s, N2.getDerivedStateFromProps(m3, w2.__s)))), d3 = w2.props, k2 = w2.state, w2.__v = r3, i3.__c) {
+        if (m3 !== d3 && M && !N2.getDerivedStateFromProps && w2.componentWillReceiveProps && w2.componentWillReceiveProps(m3, j3), r3.__v == i3.__v && !(8 & w2.__g) || !(4 & w2.__g) && w2.shouldComponentUpdate && false === w2.shouldComponentUpdate(m3, w2.__s, j3)) {
           r3.__v != i3.__v && (w2.props = m3, w2.state = w2.__s, w2.__g &= -9), r3.__e = i3.__e, r3.__k = i3.__k, r3.__k.some(function(n2) {
             n2 && (n2.__ = r3);
           }), y.push.apply(w2.__h, w2.__k), w2.__k = [], w2.__h.length && e3.push(w2), l3 = S(i3);
           break n;
         }
-        w2.componentWillUpdate && w2.componentWillUpdate(m3, w2.__s, j2), M && w2.componentDidUpdate && w2.__h.push(function() {
+        w2.componentWillUpdate && w2.componentWillUpdate(m3, w2.__s, j3), M && w2.componentDidUpdate && w2.__h.push(function() {
           w2.componentDidUpdate(d3, k2, b);
         });
       } else M && !N2.getDerivedStateFromProps && w2.componentWillMount && w2.componentWillMount(), M && w2.componentDidMount && w2.__h.push(w2.componentDidMount);
-      w2.context = j2, w2.props = m3, w2.__P = t3, w2.__g &= -5, H2 = n.__r, I2 = M ? 1 : 25;
+      w2.context = j3, w2.props = m3, w2.__P = t3, w2.__g &= -5, H2 = n.__r, I2 = M ? 1 : 25;
       do {
         w2.__g &= -9, H2 && H2(r3), s3 = w2.render(w2.props, w2.state = w2.__s, w2.context);
       } while (8 & w2.__g && --I2);
@@ -663,9 +663,9 @@ var timing = (r3, l3) => r3.ms && isTimed(r3) ? duration(r3.ms, l3) : result(r3,
 var clockText = (ms) => {
   if (!ms) return "—";
   if (ms < 6e4) return (ms / 1e3).toFixed(ms < 100 || ms > 59994 ? 3 : 2) + "s";
-  const seconds = Math.floor(ms / 1e3), h3 = Math.floor(seconds / 3600);
+  const seconds3 = Math.floor(ms / 1e3), h3 = Math.floor(seconds3 / 3600);
   const pad = (n2) => String(n2).padStart(2, "0");
-  return (h3 ? h3 + ":" : "") + (h3 ? pad(Math.floor(seconds / 60) % 60) : pad(Math.floor(seconds / 60))) + ":" + pad(seconds % 60);
+  return (h3 ? h3 + ":" : "") + (h3 ? pad(Math.floor(seconds3 / 60) % 60) : pad(Math.floor(seconds3 / 60))) + ":" + pad(seconds3 % 60);
 };
 var classification = (r3, l3) => {
   const t3 = tr(l3);
@@ -1144,6 +1144,126 @@ function capture(data, signal, device, client) {
   return clean({ ...details, status });
 }
 
+// src/profile.ts
+var maxChanges = 1024;
+function running(nodes, prompt) {
+  if (!isObject(nodes)) return null;
+  let found = null, n2 = 0;
+  for (const id in nodes) {
+    if (!Object.hasOwn(nodes, id)) continue;
+    if (++n2 > 4096) return null;
+    const state = nodes[id];
+    if (!isObject(state)) return null;
+    if (state.state === "finished" || state.state === "pending") continue;
+    if (state.state !== "running" || !id || id.length > 256 || state.prompt_id != null && state.prompt_id !== prompt || state.node_id != null && state.node_id !== id && !(Number.isSafeInteger(state.node_id) && String(state.node_id) === id))
+      return null;
+    if (found !== null) return false;
+    found = id;
+  }
+  return found;
+}
+function stageFor(active, graph, cached) {
+  if (active === false) return "overlap";
+  if (active === null || cached.has(active)) return "gap";
+  if (!isObject(graph) || !Object.hasOwn(graph, active)) return "other";
+  const node = graph[active];
+  const name = isObject(node) ? node.class_type : null;
+  if (typeof name !== "string" || name.length > 128) return "other";
+  if (/^(?:KSampler(?:Advanced)?|SamplerCustom(?:Advanced)?|WanVideoSampler(?:FromSettings|v2)?|FluxSampler|H3Sampler)$/i.test(
+    name
+  ))
+    return "sample";
+  if (/^(?:CheckpointLoader(?:Simple)?|UNETLoader|CLIPLoader|DualCLIPLoader|TripleCLIPLoader|VAELoader|LoraLoader(?:ModelOnly)?|ControlNetLoader|WanVideoModelLoader|DiffusionModelLoader|LoadImage|LoadVideo|VHS_LoadVideo)$/i.test(
+    name
+  ))
+    return "load";
+  if (/^(?:CLIPTextEncode(?:SDXL)?|WanImageToVideo|WanVideoImageToVideoEncode|VAEEncode(?:Tiled|ForInpaint)?|EmptyLatentImage|EmptyImage|LTXVImgToVideo)$/i.test(
+    name
+  ))
+    return "prepare";
+  if (/^(?:VAEDecode(?:Tiled)?|WanVideoDecode|LTXVVAEDecode|ImageScale(?:By)?|ImageUpscaleWithModel)$/i.test(
+    name
+  ))
+    return "decode";
+  if (/^(?:SaveImage|SaveVideo|SaveAnimatedWEBP|SaveAnimatedPNG|SaveWEBM|CreateVideo|VHS_VideoCombine|VideoCombine|PreviewImage)$/i.test(
+    name
+  ))
+    return "output";
+  return "other";
+}
+var ProgressTrace = class {
+  changes = [];
+  full = false;
+  observe(nodes, prompt, elapsed2) {
+    if (this.full) return;
+    const node = running(nodes, prompt);
+    const last = this.changes.at(-1);
+    if (node === (last?.node ?? null)) return;
+    if (!Number.isSafeInteger(elapsed2) || elapsed2 < (last?.at ?? 0) || elapsed2 > bounds.ms) return;
+    if (last?.at === elapsed2) {
+      last.node = node;
+      return;
+    }
+    if (this.changes.length >= maxChanges) {
+      this.full = true;
+      this.changes = [];
+      return;
+    }
+    this.changes.push({ at: elapsed2, node });
+  }
+  finish(elapsed2, serverMs, graph, cached) {
+    if (this.full) return { intervals: [], unavailable: "limit" };
+    if (!this.changes.length) return { intervals: [], unavailable: "missing" };
+    if (!Number.isSafeInteger(elapsed2) || elapsed2 < (this.changes.at(-1)?.at ?? 0) || elapsed2 > bounds.ms || Math.abs(serverMs - elapsed2) > Math.max(250, serverMs * 0.15))
+      return { intervals: [], unavailable: "lag" };
+    const intervals = [];
+    let from = 0, stage = "gap";
+    const close = (to) => {
+      const ms = to - from;
+      if (!ms) return;
+      const previous = intervals.at(-1);
+      if (previous?.stage === stage) intervals[intervals.length - 1] = { stage, ms: previous.ms + ms };
+      else intervals.push({ stage, ms });
+      from = to;
+    };
+    for (const entry of this.changes) {
+      close(entry.at);
+      stage = stageFor(entry.node, graph, cached);
+    }
+    close(elapsed2);
+    if (!intervals.some((i3) => i3.stage !== "gap")) return { intervals: [], unavailable: "missing" };
+    return { intervals, unavailable: null };
+  }
+};
+function timingFor(item, signal, slip, trace, elapsed2) {
+  if (!isObject(item) || !Array.isArray(item.prompt) || item.prompt[1] !== signal.id || !isTimed(slip) && !isFailed(slip) || !slip.ms)
+    return null;
+  const messages = isObject(item.status) && Array.isArray(item.status.messages) ? item.status.messages : [];
+  const timeline = messages.filter(
+    (m3) => Array.isArray(m3) && isObject(m3[1]) && m3[1].prompt_id === signal.id && (m3[0] === "execution_start" || m3[0] === "execution_cached" || m3[0] === signal.event)
+  );
+  const start = timeline.find(([event]) => event === "execution_start")?.[1].timestamp;
+  const end = timeline.find(([event]) => event === signal.event)?.[1].timestamp;
+  if (typeof start !== "number" || typeof end !== "number" || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start <= 0 || end - start !== slip.ms)
+    return null;
+  const queued = item.prompt[3]?.create_time;
+  const queuedMs = Number.isSafeInteger(queued) && queued > 0 && queued <= start && start - queued <= bounds.ms ? start - queued : null;
+  const cache = timeline.length === 3 && timeline[1][0] === "execution_cached" ? timeline[1][1] : null;
+  const ids = cache?.nodes;
+  const validCache = Array.isArray(ids) && ids.length <= bounds.cached && ids.every((id) => typeof id === "string" && id.length > 0 || Number.isSafeInteger(id));
+  const stamp = cache?.timestamp;
+  const beforeCacheMs = validCache && typeof stamp === "number" && Number.isSafeInteger(stamp) && stamp >= start && stamp <= end ? stamp - start : null;
+  const cached = validCache ? new Set(ids.map(String)) : new Set(signal.cached);
+  const observed = trace.finish(elapsed2, slip.ms, item.prompt[2], cached);
+  if (queuedMs === null && !beforeCacheMs && observed.unavailable === "missing") return null;
+  return { serverMs: slip.ms, queuedMs, beforeCacheMs, ...observed };
+}
+function totals(intervals) {
+  const sums = /* @__PURE__ */ new Map();
+  for (const { stage, ms } of intervals) sums.set(stage, (sums.get(stage) ?? 0) + ms);
+  return Array.from(sums, ([stage, ms]) => ({ stage, ms })).sort((a4, b) => b.ms - a4.ms);
+}
+
 // src/collector.ts
 var events = [
   "execution_start",
@@ -1255,6 +1375,7 @@ var Collector = class {
         seq: ++this.seq,
         client: this.api.clientId,
         started: performance.now(),
+        trace: new ProgressTrace(),
         progress: null
       });
       this.count();
@@ -1276,6 +1397,7 @@ var Collector = class {
       return;
     }
     if (e3.type === "progress_state") {
+      job.trace.observe(d3.nodes, id, elapsed(job));
       const node = job.progress?.node;
       if (node && isObject(d3.nodes)) {
         const current = Object.hasOwn(d3.nodes, node) ? d3.nodes[node] : null;
@@ -1302,9 +1424,10 @@ var Collector = class {
       return;
     }
     const controller = new AbortController();
-    this.finishing.set(id, { controller, elapsedMs: elapsed(job) });
+    const elapsedMs = elapsed(job);
+    this.finishing.set(id, { controller, elapsedMs });
     this.count();
-    void this.finish(job, controller).finally(() => {
+    void this.finish(job, controller, elapsedMs).finally(() => {
       if (this.finishing.get(id)?.controller === controller) {
         this.finishing.delete(id);
         this.count();
@@ -1332,11 +1455,12 @@ var Collector = class {
       signal.removeEventListener("abort", abort);
     }
   }
-  async finish(job, controller) {
+  async finish(job, controller, elapsedMs) {
     const { signal: s3, seq, client } = job;
     const abort = controller.signal;
     const device = this.read("/system_stats", abort).then(machine);
     let receipt = null;
+    let timing2 = null;
     try {
       for (const delay of this.retry) {
         if (abort.aborted) return;
@@ -1351,12 +1475,13 @@ var Collector = class {
         if (client && isObject(params2) && typeof params2.client_id === "string" && params2.client_id !== client)
           return;
         receipt = capture(data, s3, await device, client);
+        if (receipt && !abort.aborted) timing2 = timingFor(item, s3, receipt, job.trace, elapsedMs);
         break;
       }
     } catch {
     }
     const safe = receipt ?? missing(s3, await device);
-    if (!abort.aborted) this.add(safe, seq);
+    if (!abort.aborted) this.add(safe, seq, timing2);
   }
 };
 
@@ -1374,6 +1499,12 @@ var Session = class {
   get live() {
     return this.collector.live;
   }
+  // Observation detail lives only until refresh. Keeping it separate from Entry
+  // prevents session storage, file exports and share links from carrying it.
+  timings = /* @__PURE__ */ new Map();
+  profile(key) {
+    return this.timings.get(key) ?? null;
+  }
   collector;
   storage;
   listeners = /* @__PURE__ */ new Set();
@@ -1385,9 +1516,13 @@ var Session = class {
     this.restore();
     this.collector = new Collector(
       api2,
-      (r3, n2) => {
+      (r3, n2, timing2) => {
         const next = [{ key: n2, slip: clean(r3) }, ...this.rows].sort((a4, b) => b.key - a4.key);
-        if (next.length > keep) next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1);
+        if (timing2) this.timings.set(n2, timing2);
+        if (next.length > keep) {
+          const [dropped] = next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1);
+          this.timings.delete(dropped.key);
+        }
         this.rows = next;
         this.notify(true);
       },
@@ -1470,10 +1605,12 @@ var Session = class {
   clear() {
     this.baseline = null;
     this.rows = [];
+    this.timings.clear();
     this.collector.reset();
     this.notify(true);
   }
   remove(key) {
+    this.timings.delete(key);
     if (this.baseline === key) this.baseline = null;
     this.rows = this.rows.filter((r3) => r3.key !== key);
     this.notify(true);
@@ -1486,6 +1623,7 @@ var Session = class {
   }
   dispose() {
     this.listeners.clear();
+    this.timings.clear();
     this.collector.stop();
   }
 };
@@ -1546,6 +1684,13 @@ function _2(n2) {
 function A2(n2, t3) {
   var r3 = m2(7);
   return C2(r3.__H, t3) && (r3.__ = n2(), r3.__H = t3), r3.__;
+}
+function j2() {
+  for (var n2 = m2(11), t3 = r2.__v; !n2.__; ) {
+    var u3 = t3.__c || t3, o4 = u3.__m || !t3.__ && (u3.__m = ["P0", 0]);
+    o4 && (n2.__ = o4[0] + "-" + o4[1]++), t3 = t3.__;
+  }
+  return n2.__;
 }
 function x2(n2) {
   for (var t3, r3 = [], u3 = function() {
@@ -1654,6 +1799,10 @@ function a3(t3, e3, n2, u3, a4, i3) {
 
 // src/icons.tsx
 var paths = {
+  expand: "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5",
+  groups: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m5 0h7M9 3l2 3-2 3-2-3 2-3Zm6 6 2 3-2 3-2-3 2-3ZM11.5 15l2.5 3-2.5 3L9 18l2.5-3Z",
+  report: "M5 3h10l4 4v14H5zM14 3v5h5M8 17v-2m4 2v-6m4 6v-4",
+  spark: "M2 16h4l3-10 4 14 3-9 2 5h4",
   pin: "m15 3 6 6-3 1-4 5v4l-9-9h4l5-4 1-3ZM9 15l-6 6",
   chart: "M3 19.5h18M6 15.5v-5m6 5v-12m6 12V7",
   list: "M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1",
@@ -1804,6 +1953,134 @@ function analyze(rows) {
   return { total: rows.length, eligible, excluded: rows.length - eligible, singles, groups };
 }
 
+// src/duel.ts
+function seriesFor(rows, source = 0) {
+  return analyze(rows).groups.map(({ indices, ...stats }, i3) => {
+    const sample = clean(rows[indices[0]]);
+    return {
+      ...stats,
+      source,
+      ordinal: i3 + 1,
+      sample,
+      key: source + "/" + pack({ ...sample, ms: 1 }),
+      times: indices.slice().reverse().map((index) => rows[index].ms)
+    };
+  });
+}
+function pickSeries(local, peer, picks) {
+  const reversed = peer?.some((s3) => s3.key === picks?.[0]);
+  const left = peer && reversed ? peer : local;
+  const right = peer ? reversed ? local : peer : local;
+  const initial = peer && !picks ? left.find((s3) => right.some((r3) => compareEvidence(s3.sample, r3.sample).comparable)) : void 0;
+  const a4 = left.find((s3) => s3.key === picks?.[0]) ?? initial ?? left.find((s3) => s3.key !== picks?.[1]) ?? left[0];
+  if (!a4) return null;
+  const options = right.filter((s3) => s3.key !== a4.key);
+  const b = options.find((s3) => s3.key === picks?.[1]) ?? options.find((s3) => compareEvidence(a4.sample, s3.sample).comparable) ?? options.find((s3) => s3.sample.kind === a4.sample.kind) ?? options[0];
+  if (!b) return null;
+  return { a: a4, b, left, right };
+}
+function difference(a4, b) {
+  const { comparable, reasons } = compareEvidence(a4.sample, b.sample);
+  const deltaMs = a4.sample.kind === b.sample.kind ? b.medianMs - a4.medianMs : null;
+  return {
+    comparable,
+    reasons,
+    deltaMs,
+    percent: deltaMs === null ? null : 100 * deltaMs / a4.medianMs,
+    overlap: Math.max(a4.fastestMs, b.fastestMs) <= Math.min(a4.slowestMs, b.slowestMs)
+  };
+}
+function seconds(ms, l3) {
+  return ms / 1e3 + tr(l3)(" s", " 秒");
+}
+function interval(s3, l3) {
+  return s3.fastestMs / 1e3 + "–" + seconds(s3.slowestMs, l3);
+}
+function relative(percent) {
+  if (!percent) return "0%";
+  const sign = percent > 0 ? "+" : "−";
+  if (Math.abs(percent) < 0.1) return "<0.1%";
+  const value = Math.abs(percent).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  return sign + value + "%";
+}
+function seriesLabel(s3, l3) {
+  const t3 = tr(l3);
+  return (s3.source ? t3("File ", "文件 ") + s3.source + " · " : "") + t3("Group ", "组 ") + s3.ordinal;
+}
+function describeDuel(a4, b, l3, hide, demo = false) {
+  const t3 = tr(l3);
+  const { comparable, reasons, deltaMs, percent, overlap } = difference(a4, b);
+  const first = redact(a4.sample, hide), second = redact(b.sample, hide);
+  const fields = [];
+  const field = (label2, reason, value) => {
+    const va = String(value(first)), vb = String(value(second));
+    const changed = reasons.includes(reason) && (reason === "hardware" || va !== vb);
+    fields.push({ label: label2, a: va, b: vb, changed });
+  };
+  const device = (r3) => gpuLabel(r3, l3) + (r3.ram ? t3(" · RAM ", " · 内存 ") + r3.ram + " GB" : "");
+  const video = (r3) => [
+    r3.duration && r3.duration + t3(" s", " 秒"),
+    r3.frames && r3.frames + t3(" frames", " 帧"),
+    r3.fps && r3.fps + t3(" fps", " 帧/秒")
+  ].filter(Boolean).join(" · ") || "—";
+  field(
+    t3("Media", "输出类型"),
+    "media",
+    (r3) => r3.kind === "video" ? t3("Video", "视频") : t3("Image", "图片")
+  );
+  field(t3("Model", "模型"), "model", (r3) => modelLabel(r3, l3));
+  field(t3("Input", "输入"), "task", (r3) => inputLabel(r3, l3));
+  field(t3("Hardware", "硬件"), "hardware", device);
+  field(t3("Size", "画面尺寸"), "size", size);
+  if (first.kind === "video" || second.kind === "video" || reasons.includes("video"))
+    field(t3("Video", "视频规格"), "video", video);
+  field(t3("Steps", "采样步数"), "sampling", (r3) => r3.steps);
+  field(t3("Samplers", "采样器数"), "sampling", (r3) => r3.samplers);
+  field(t3("Cache hits", "缓存节点数"), "cache", (r3) => r3.cached);
+  field(t3("Source", "参数来源"), "evidence", (r3) => originLabel(r3, l3));
+  field(t3("Checked", "已核对"), "evidence", (r3) => r3.confirmed ? t3("Yes", "是") : t3("No", "否"));
+  const change = deltaMs === null || percent === null ? "" : (deltaMs > 0 ? "+" : deltaMs < 0 ? "−" : "") + seconds(Math.abs(deltaMs), l3) + " (" + relative(percent) + ")";
+  const range = !change ? "" : overlap ? t3("Ranges overlap", "用时范围有重叠") : t3("Ranges do not overlap", "用时范围无重叠");
+  const note = !change ? t3(
+    "Image and video runs are shown separately. No time difference is calculated.",
+    "图片与视频任务分开展示，不计算用时差。"
+  ) : comparable ? t3(
+    "Recorded settings match. Actual workflows and cached nodes may still differ.",
+    "记录条件一致，实际工作流和缓存节点仍可能不同。"
+  ) : t3(
+    "Settings differ. The gap measures elapsed time only.",
+    "记录条件不同，用时差无法说明快慢的原因。"
+  );
+  const caution = t3(
+    "Queue time excluded. No significance test was performed.",
+    "不含排队时间，未做显著性检验。"
+  );
+  const title = t3("Median change (B − A)", "中位数变化（B − A）");
+  const report = [
+    t3("**RenderSlip · ComfyUI group comparison**", "**RenderSlip · ComfyUI 两组复测对比**") + " · " + (demo ? t3("Sample data", "示例数据") : t3("Self-reported", "用户自报")),
+    "",
+    "| " + t3("Field", "字段") + " | A · " + seriesLabel(a4, l3) + " | B · " + seriesLabel(b, l3) + " |",
+    "| --- | --- | --- |",
+    ...[
+      [t3("Runs", "次数"), a4.count, b.count],
+      [t3("Median", "中位数"), seconds(a4.medianMs, l3), seconds(b.medianMs, l3)],
+      [t3("Range", "范围"), interval(a4, l3), interval(b, l3)],
+      ...fields.map((f4) => [f4.changed ? "**" + f4.label + "**" : f4.label, f4.a, f4.b])
+    ].map((row) => "| " + row.join(" | ") + " |"),
+    "",
+    ...change ? ["**" + title + "** " + change + " · " + range, ""] : [],
+    note + " " + caution,
+    ...hide && reasons.includes("hardware") ? ["", t3("Hardware differs. Device details are hidden.", "两组硬件不同，设备信息已隐藏。")] : [],
+    "",
+    t3("**Individual times in seconds, oldest first**", "**每次用时（秒，从早到晚）**"),
+    "",
+    ...[a4, b].map(
+      (s3, i3) => "- " + (i3 ? "B" : "A") + " · " + s3.times.map((ms) => ms / 1e3).join(" · ")
+    )
+  ].join("\n");
+  return { fields, title, change, range, note, caution, report };
+}
+
 // node_modules/uqr/dist/index.mjs
 var QrCodeDataType = /* @__PURE__ */ ((QrCodeDataType2) => {
   QrCodeDataType2[QrCodeDataType2["Border"] = -1] = "Border";
@@ -1928,9 +2205,9 @@ var QrCode = class {
     const alignPatPos = this.getAlignmentPatternPositions();
     const numAlign = alignPatPos.length;
     for (let i3 = 0; i3 < numAlign; i3++) {
-      for (let j2 = 0; j2 < numAlign; j2++) {
-        if (!(i3 === 0 && j2 === 0 || i3 === 0 && j2 === numAlign - 1 || i3 === numAlign - 1 && j2 === 0))
-          this.drawAlignmentPattern(alignPatPos[i3], alignPatPos[j2]);
+      for (let j3 = 0; j3 < numAlign; j3++) {
+        if (!(i3 === 0 && j3 === 0 || i3 === 0 && j3 === numAlign - 1 || i3 === numAlign - 1 && j3 === 0))
+          this.drawAlignmentPattern(alignPatPos[i3], alignPatPos[j3]);
       }
     }
     this.drawFormatBits(0);
@@ -2032,8 +2309,8 @@ var QrCode = class {
     }
     const result2 = [];
     for (let i3 = 0; i3 < blocks[0].length; i3++) {
-      blocks.forEach((block, j2) => {
-        if (i3 !== shortBlockLen - blockEccLen || j2 >= numShortBlocks)
+      blocks.forEach((block, j3) => {
+        if (i3 !== shortBlockLen - blockEccLen || j3 >= numShortBlocks)
           result2.push(block[i3]);
       });
     }
@@ -2049,8 +2326,8 @@ var QrCode = class {
       if (right === 6)
         right = 5;
       for (let vert = 0; vert < this.size; vert++) {
-        for (let j2 = 0; j2 < 2; j2++) {
-          const x3 = right - j2;
+        for (let j3 = 0; j3 < 2; j3++) {
+          const x3 = right - j3;
           const upward = (right + 1 & 2) === 0;
           const y3 = upward ? this.size - 1 - vert : vert;
           if (!this.types[y3][x3] && i3 < data.length * 8) {
@@ -2335,10 +2612,10 @@ function reedSolomonComputeDivisor(degree) {
   result2.push(1);
   let root = 1;
   for (let i3 = 0; i3 < degree; i3++) {
-    for (let j2 = 0; j2 < result2.length; j2++) {
-      result2[j2] = reedSolomonMultiply(result2[j2], root);
-      if (j2 + 1 < result2.length)
-        result2[j2] ^= result2[j2 + 1];
+    for (let j3 = 0; j3 < result2.length; j3++) {
+      result2[j3] = reedSolomonMultiply(result2[j3], root);
+      if (j3 + 1 < result2.length)
+        result2[j3] ^= result2[j3 + 1];
     }
     root = reedSolomonMultiply(root, 2);
   }
@@ -2700,7 +2977,7 @@ function paintRepeats(canvas, rows, lang, hide, demo = false) {
   const c3 = ctx;
   const r3 = redact(rows[0], hide);
   const ordered = rows.map((row) => row.ms).reverse();
-  const seconds = (n2) => n2 / 1e3 + t3(" s", " 秒");
+  const seconds3 = (n2) => n2 / 1e3 + t3(" s", " 秒");
   c3.fillStyle = paper;
   c3.fillRect(0, 0, w2, h3);
   c3.fillStyle = ink;
@@ -2710,16 +2987,16 @@ function paintRepeats(canvas, rows, lang, hide, demo = false) {
   text(c3, "COMFYUI     /     " + tag, w2 - 62, 83, 670, 24, "#ffaf84", 700, "right", 1.1);
   const label2 = t3("Median time", "用时中位数") + "   /   " + ordered.length + t3(" runs", " 次复测");
   text(c3, label2, 63, 184, 535, 31, fog, 540);
-  text(c3, seconds(group.medianMs), 58, 314, 530, 115, paper, 710, "left", -3);
+  text(c3, seconds3(group.medianMs), 58, 314, 530, 115, paper, 710, "left", -3);
   const { fastestMs: lo, slowestMs: hi } = group;
-  const low = seconds(lo), high = seconds(hi);
+  const low = seconds3(lo), high = seconds3(hi);
   text(c3, low + "   –   " + high, 65, 393, 528, 33, fog, 540);
   const x0 = 772, x1 = w2 - 82, y0 = 160, y1 = 351;
   const x3 = (i3) => x0 + i3 * (x1 - x0) / (ordered.length - 1);
   const y3 = (n2) => hi === lo ? (y0 + y1) / 2 : y1 - (n2 - lo) * (y1 - y0) / (hi - lo);
   const range = lo === hi ? [lo] : [lo, hi];
   for (const n2 of range) {
-    text(c3, seconds(n2), x0 - 28, y3(n2) + 9, 126, 25, fog, 500, "right");
+    text(c3, seconds3(n2), x0 - 28, y3(n2) + 9, 126, 25, fog, 500, "right");
     if (n2 !== group.medianMs) line(c3, x0 - 6, y3(n2), x1 + 6, y3(n2), "#38505b");
   }
   line(c3, x0 - 6, y3(group.medianMs), x1 + 6, y3(group.medianMs), "#b1c8cd", true);
@@ -2769,6 +3046,123 @@ function paintRepeats(canvas, rows, lang, hide, demo = false) {
     c3.fillStyle = "#f3f4ef";
     c3.beginPath();
     c3.arc(x4, fold, 19, 0, Math.PI * 2);
+    c3.fill();
+  }
+  return true;
+}
+function paintComparison(canvas, a4, b, lang, hide, demo) {
+  const w2 = 1440, h3 = 900, fold = 463;
+  canvas.width = w2;
+  canvas.height = h3;
+  const c3 = canvas.getContext("2d");
+  if (!c3) return false;
+  const t3 = tr(lang);
+  const { title, change, note, caution, fields } = describeDuel(a4, b, lang, hide, demo);
+  const teal = "#77ddd0", ember = "#ff9457";
+  c3.fillStyle = paper;
+  c3.fillRect(0, 0, w2, h3);
+  c3.fillStyle = ink;
+  c3.fillRect(0, 0, w2, fold);
+  logo(c3);
+  const tag = demo ? t3("SAMPLE DATA", "示例数据") : t3("SELF-REPORTED", "用户自报");
+  text(c3, "COMFYUI     /     " + tag, w2 - 64, 84, 640, 25, "#ffaf84", 700, "right", 1);
+  const low = Math.min(a4.fastestMs, b.fastestMs);
+  const high = Math.max(a4.slowestMs, b.slowestMs);
+  const x0 = 664, x1 = w2 - 85;
+  const x3 = (ms) => high === low ? (x0 + x1) / 2 : x0 + (x1 - x0) * (ms - low) / (high - low);
+  text(c3, t3("Median time", "用时中位数"), 66, 157, 480, 28, fog, 520);
+  if (low === high) text(c3, seconds(low, lang), x3(low), 157, 330, 25, fog, 500, "center");
+  else {
+    text(c3, seconds(low, lang), x0 - 8, 157, 285, 25, fog, 500);
+    text(c3, seconds(high, lang), x1 + 8, 157, 285, 25, fog, 500, "right");
+    for (let i3 = 0; i3 < 5; i3++) {
+      const dx = x0 + (x1 - x0) * i3 / 4;
+      line(c3, dx, 181, dx, 421, "#334650", i3 > 0 && i3 < 4);
+    }
+  }
+  for (const [i3, s3] of [a4, b].entries()) {
+    const y3 = 227 + i3 * 143;
+    const color = i3 ? ember : teal;
+    const mark = i3 ? "B" : "A";
+    text(c3, mark, 65, y3 + 14, 60, 45, color, 710);
+    text(c3, seconds(s3.medianMs, lang), 137, y3 + 16, 465, 75, paper, 715, "left", -2);
+    text(
+      c3,
+      s3.count + t3(" runs", " 次") + "    /    " + interval(s3, lang),
+      140,
+      y3 + 62,
+      473,
+      26,
+      fog,
+      500
+    );
+    line(c3, x0, y3, x1, y3, "#4b626d");
+    line(c3, x3(s3.fastestMs), y3, x3(s3.slowestMs), y3, color);
+    const median = x3(s3.medianMs);
+    c3.fillStyle = color;
+    c3.fillRect(median - 2, y3 - 39, 4, 78);
+    c3.beginPath();
+    c3.moveTo(median - 10, y3 - 47);
+    c3.lineTo(median + 10, y3 - 47);
+    c3.lineTo(median, y3 - 35);
+    c3.fill();
+    const used = [];
+    const offsets = [0, -22, 22, -42, 42];
+    for (const ms of s3.times.slice().sort((left2, right) => left2 - right)) {
+      const dx = x3(ms);
+      let column = used.findIndex((last) => dx - last > 23);
+      if (column < 0) column = used.length;
+      used[column] = dx;
+      c3.save();
+      c3.translate(dx, y3 + offsets[column % offsets.length]);
+      c3.beginPath();
+      if (i3) {
+        c3.rotate(Math.PI / 4);
+        c3.rect(-8, -8, 16, 16);
+      } else c3.arc(0, 0, 10, 0, Math.PI * 2);
+      c3.fillStyle = color;
+      c3.fill();
+      c3.strokeStyle = ink;
+      c3.lineWidth = 3;
+      c3.stroke();
+      c3.restore();
+    }
+    const r3 = redact(s3.sample, hide);
+    const left = 65 + i3 * 692;
+    const model = [
+      modelLabel(r3, lang),
+      r3.kind === "video" ? inputLabel(r3, lang) : t3("Image", "图片")
+    ].join("  /  ");
+    text(c3, mark, left, 535, 42, 32, i3 ? "#a4380e" : "#0e6b67", 700);
+    text(c3, model, left + 52, 535, 565, 36, ink, 690, "left", -0.6);
+    text(c3, setting(r3, lang), left, 595, 610, 31, ink, 590);
+    const device = [gpuLabel(r3, lang), r3.ram ? t3("RAM ", "内存 ") + r3.ram + " GB" : ""].filter(Boolean).join(" · ");
+    text(c3, device, left, 646, 610, 28, muted, 520);
+  }
+  line(c3, 720, 504, 720, 653, "#cfd8d6", true);
+  line(c3, 65, 688, w2 - 65, 688, "#cfd8d6");
+  if (change) {
+    text(c3, title, 65, 760, 415, 32, muted, 580);
+    text(c3, change, w2 - 65, 764, 853, 57, ink, 710, "right", -1);
+  } else
+    text(
+      c3,
+      t3("Different media · No relative change", "输出类型不同 · 不计算用时差"),
+      65,
+      757,
+      1280,
+      42,
+      ink,
+      680
+    );
+  const differences = fields.filter((f4) => f4.changed).map((f4) => f4.label);
+  const footer = differences.length ? t3("Different settings", "差异项") + "  /  " + differences.join(" · ") : note;
+  text(c3, footer, 65, 817, 1300, 27, muted, 530);
+  text(c3, differences.length ? note + " " + caution : caution, 65, 861, 1300, 25, muted, 480);
+  for (const edge of [0, w2]) {
+    c3.fillStyle = "#edf2f4";
+    c3.beginPath();
+    c3.arc(edge, fold, 18, 0, Math.PI * 2);
     c3.fill();
   }
   return true;
@@ -2988,56 +3382,369 @@ function Evidence({ row, lang, demo = false }) {
   ] });
 }
 
-// src/repeatText.ts
-function repeatMarkdown(rows, l3, hide) {
+// src/batch.ts
+function batchGroup(rows) {
   const { groups } = analyze(rows);
-  const group = groups[0];
-  if (groups.length !== 1 || group.count !== rows.length) return null;
-  const t3 = tr(l3);
-  const r3 = redact(rows[0], hide);
-  const unit = t3(" s", " 秒");
-  const output = [
-    size(r3),
-    mediaLabel(r3, l3),
-    r3.kind === "video" && r3.frames && r3.frames + t3(" frames", " 帧"),
-    r3.kind === "video" && r3.fps && r3.fps + t3(" fps", " 帧/秒")
-  ].filter(Boolean).join(" · ");
-  const fields = [
-    [t3("Model", "模型"), modelLabel(r3, l3) + (r3.task === "other" ? "" : " · " + inputLabel(r3, l3))],
-    [t3("Output", "输出"), output],
-    [
-      t3("Device", "设备"),
-      gpuLabel(r3, l3) + (r3.ram ? t3(" · System RAM ", " · 系统内存 ") + r3.ram + " GB" : "")
-    ],
-    [t3("Steps", "采样步数"), r3.steps],
-    [t3("Samplers", "采样器数"), r3.samplers],
-    [t3("Cache hits", "缓存节点数"), r3.cached],
-    [
-      t3("Source", "参数来源"),
-      originLabel(r3, l3) + (r3.confirmed ? t3(" · Checked", " · 已核对") : t3(" · Unchecked", " · 未核对"))
-    ],
-    [t3("Samples", "样本数"), group.count],
-    [t3("Median", "用时中位数"), group.medianMs / 1e3 + unit],
-    [t3("Range", "用时范围"), group.fastestMs / 1e3 + "–" + group.slowestMs / 1e3 + unit]
-  ];
-  const times = group.indices.map((i3) => rows[i3].ms / 1e3).reverse();
+  return groups.length === 1 && groups[0].count === rows.length ? groups[0] : null;
+}
+function numberField(value) {
+  return value.trim().normalize("NFKC");
+}
+function hourlyRate(value) {
+  const raw = numberField(value);
+  if (!raw) return null;
+  if (!/^(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(raw) || Number(raw) > 1e5) return void 0;
+  return Number(raw);
+}
+function projectBatch(group, mode, value) {
+  const raw = numberField(value);
+  const valid = mode === "runs" ? /^\d+$/ : /^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/;
+  if (!valid.test(raw)) return null;
+  const target = Number(raw);
+  if (target <= 0 || target > 1e6) return null;
+  const budgetMs = mode === "minutes" ? Math.round(target * 6e4) : null;
+  const scenario = (unit) => {
+    const runs = budgetMs === null ? target : Math.floor(budgetMs / unit);
+    return { runs, ms: runs * unit };
+  };
+  return {
+    budgetMs,
+    samples: group.count,
+    paceMs: group.medianMs,
+    median: scenario(group.medianMs),
+    fastest: scenario(group.fastestMs),
+    slowest: scenario(group.slowestMs)
+  };
+}
+function span(ms, lang) {
+  const zh = lang === "zh";
+  if (ms < 6e4) return ms / 1e3 + (zh ? " 秒" : " s");
+  const seconds3 = Math.round(ms / 1e3);
+  const part = (n2, unit) => n2 ? n2 + unit : "";
   return [
-    t3(
-      "**RenderSlip · ComfyUI repeat runs** · Self-reported",
-      "**RenderSlip · ComfyUI 复测** · 用户自报"
-    ),
-    "",
-    t3("| Field | Value |", "| 字段 | 数值 |"),
-    "| --- | --- |",
-    ...fields.map(([key, value]) => "| " + key + " | " + value + " |"),
-    "",
-    t3("**Elapsed seconds, oldest first** ", "**原始用时（秒，从早到晚）** ") + times.join(" · "),
-    "",
-    t3(
-      "Times exclude queueing. Recorded settings match, but workflows and cached nodes may differ.",
-      "用时不含排队。记录的条件一致，实际工作流和命中缓存的节点仍可能不同。"
+    part(Math.floor(seconds3 / 86400), zh ? " 天" : "d"),
+    part(Math.floor(seconds3 / 3600) % 24, zh ? " 小时" : "h"),
+    part(Math.floor(seconds3 / 60) % 60, zh ? " 分" : "m"),
+    part(seconds3 % 60, zh ? " 秒" : "s")
+  ].filter(Boolean).join(" ");
+}
+function quote(elapsed2, rate, unit) {
+  const amount = BigInt(elapsed2 * 2) * BigInt(Math.round(rate * 1e4));
+  const perCent = 7200000n * 100n;
+  if (amount > 0n && amount < perCent) return "< " + unit + " 0.01";
+  const cents = (amount + perCent / 2n) / perCent;
+  return unit + " " + (cents / 100n).toLocaleString("en-US") + "." + String(cents % 100n).padStart(2, "0");
+}
+function describeBatch(plan, l3, rate, unit, demo) {
+  const t3 = tr(l3);
+  const runs = (n2) => n2.toLocaleString("en-US") + t3(n2 === 1 ? " run" : " runs", " 次");
+  const total = (s3) => plan.budgetMs === null ? span(s3.ms, l3) : runs(s3.runs);
+  const job = plan.budgetMs === null ? runs(plan.median.runs) : span(plan.budgetMs, l3);
+  const basis = t3("Median of " + runs(plan.samples), runs(plan.samples) + "用时中位数") + " · " + plan.paceMs / 1e3 + t3(" s", " 秒");
+  const estimate = total(plan.median);
+  const fastest = total(plan.fastest);
+  const slowest = total(plan.slowest);
+  const used = plan.budgetMs === null ? "" : t3("Run time ", "执行 ") + span(plan.median.ms, l3) + " · " + t3("Left ", "剩余 ") + span(plan.budgetMs - plan.median.ms, l3);
+  const cost = rate === null ? "" : quote(plan.median.ms, rate, unit);
+  const note = t3(
+    "One run at a time. Excludes queue time. Actual times may vary.",
+    "按串行执行估算，不含排队。实际用时可能有差异。"
+  ) + (rate === null ? "" : t3(
+    " Cost covers planned execution only. Billing rules may differ.",
+    "费用只计预计执行时间，实际计费规则可能不同。"
+  ));
+  const text2 = [
+    t3("RenderSlip batch plan", "RenderSlip 批量计划") + (demo ? t3(" · Sample data", " · 示例数据") : ""),
+    basis,
+    job + " → " + estimate,
+    t3("At fastest pace ", "按最快用时 ") + fastest,
+    t3("At slowest pace ", "按最慢用时 ") + slowest,
+    used,
+    rate !== null ? t3("Estimated cost ", "预计费用 ") + cost + " · " + rate + " " + unit + t3("/h", "/小时") : "",
+    note
+  ].filter(Boolean).join("\n");
+  return { basis, job, estimate, fastest, slowest, used, cost, note, text: text2 };
+}
+
+// src/BatchPlan.tsx
+function BatchPlan({ rows, lang, demo = false }) {
+  const group = batchGroup(rows);
+  return group && /* @__PURE__ */ a3(Planner, { group, lang, demo });
+}
+function Planner({ group, lang: l3, demo }) {
+  const t3 = tr(l3);
+  const id = j2();
+  const [mode, choose] = s2("runs");
+  const [targets, update] = s2({ runs: "10", minutes: "60" });
+  const [unit, select] = s2(l3 === "zh" ? "CNY" : "USD");
+  const [prices, setPrices] = s2({ CNY: "", USD: "" });
+  const rate = hourlyRate(prices[unit]);
+  const plan = projectBatch(group, mode, targets[mode]);
+  const result2 = plan && describeBatch(plan, l3, rate ?? null, unit, demo);
+  const text2 = rate !== void 0 && result2 ? result2.text : "";
+  const [copied, feedback] = s2("");
+  const revision = _2(0);
+  d2(() => {
+    feedback("");
+    return () => {
+      revision.current++;
+    };
+  }, [text2, unit]);
+  const copy = async () => {
+    if (!text2) return;
+    const request = ++revision.current;
+    try {
+      await navigator.clipboard.writeText(text2);
+      if (request === revision.current) feedback("copied");
+    } catch {
+      if (request === revision.current) feedback("manual");
+    }
+  };
+  const byRuns = mode === "runs";
+  return /* @__PURE__ */ a3("details", { class: "batch-plan", children: [
+    /* @__PURE__ */ a3("summary", { children: [
+      /* @__PURE__ */ a3("span", { class: "batch-name", children: [
+        /* @__PURE__ */ a3(Icon, { name: "timer", size: 15 }),
+        t3("Batch planner", "批量计划")
+      ] }),
+      result2 && /* @__PURE__ */ a3("span", { "aria-hidden": "true", class: "batch-teaser", children: [
+        result2.job,
+        " ≈ ",
+        result2.estimate
+      ] })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "batch-body", children: [
+      /* @__PURE__ */ a3("div", { class: "batch-controls", children: [
+        /* @__PURE__ */ a3("div", { class: "batch-modes", role: "group", "aria-label": t3("Plan by", "估算方式"), children: [
+          /* @__PURE__ */ a3("button", { type: "button", "aria-pressed": byRuns, onClick: () => choose("runs"), children: t3("Run count", "按次数") }),
+          /* @__PURE__ */ a3("button", { type: "button", "aria-pressed": !byRuns, onClick: () => choose("minutes"), children: t3("Time limit", "按时间") })
+        ] }),
+        /* @__PURE__ */ a3("label", { class: "batch-field", children: [
+          byRuns ? t3("Runs to plan", "任务数") : t3("Minutes available", "可用时间（分钟）"),
+          /* @__PURE__ */ a3(
+            "input",
+            {
+              type: "text",
+              inputMode: byRuns ? "numeric" : "decimal",
+              autoComplete: "off",
+              spellcheck: false,
+              value: targets[mode],
+              "aria-invalid": !plan,
+              "aria-describedby": plan ? void 0 : id + "-target",
+              onInput: (e3) => update({ ...targets, [mode]: e3.currentTarget.value })
+            }
+          )
+        ] }),
+        !plan && /* @__PURE__ */ a3("p", { class: "batch-error", id: id + "-target", children: byRuns ? t3("Enter 1 to 1,000,000 whole runs.", "请输入 1 到 1,000,000 之间的整数。") : t3(
+          "Enter 0.001 to 1,000,000 minutes, up to 3 decimals.",
+          "请输入 0.001 至 1,000,000 分钟，最多三位小数。"
+        ) }),
+        /* @__PURE__ */ a3("label", { class: "batch-field", for: id + "-rate", children: t3("Hourly rate (optional)", "每小时单价（可选）") }),
+        /* @__PURE__ */ a3("div", { class: "batch-price", children: [
+          /* @__PURE__ */ a3(
+            "select",
+            {
+              value: unit,
+              "aria-label": t3("Currency", "币种"),
+              onChange: (e3) => select(e3.currentTarget.value),
+              children: [
+                /* @__PURE__ */ a3("option", { value: "CNY", children: "CNY" }),
+                /* @__PURE__ */ a3("option", { value: "USD", children: "USD" })
+              ]
+            }
+          ),
+          /* @__PURE__ */ a3(
+            "input",
+            {
+              type: "text",
+              id: id + "-rate",
+              inputMode: "decimal",
+              autoComplete: "off",
+              spellcheck: false,
+              placeholder: "—",
+              value: prices[unit],
+              "aria-invalid": rate === void 0,
+              "aria-describedby": rate === void 0 ? id + "-price" : void 0,
+              onInput: (e3) => setPrices({ ...prices, [unit]: e3.currentTarget.value })
+            }
+          )
+        ] }),
+        rate === void 0 && /* @__PURE__ */ a3("p", { class: "batch-error", id: id + "-price", children: t3(
+          "Use 0 to 100,000 with up to 4 decimals, or leave blank.",
+          "请输入 0 至 100,000，最多四位小数，也可留空。"
+        ) })
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "batch-results", role: "status", "aria-atomic": "true", children: plan && result2 && /* @__PURE__ */ a3($, { children: [
+        /* @__PURE__ */ a3("p", { class: "batch-basis", children: result2.basis }),
+        /* @__PURE__ */ a3("div", { class: "batch-primary", children: [
+          /* @__PURE__ */ a3("span", { children: byRuns ? t3("Estimated time", "预计用时") : t3("Full runs", "预计可完成") }),
+          /* @__PURE__ */ a3("strong", { class: "batch-estimate", children: result2.estimate })
+        ] }),
+        plan.budgetMs !== null && /* @__PURE__ */ a3($, { children: [
+          /* @__PURE__ */ a3("div", { class: "batch-usage", "aria-hidden": "true", children: /* @__PURE__ */ a3("span", { style: { width: 100 * plan.median.ms / plan.budgetMs + "%" } }) }),
+          /* @__PURE__ */ a3("p", { class: "batch-used", children: result2.used })
+        ] }),
+        /* @__PURE__ */ a3("dl", { class: "batch-stats", children: [
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("At fastest pace", "按最快用时") }),
+            /* @__PURE__ */ a3("dd", { children: result2.fastest })
+          ] }),
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("At slowest pace", "按最慢用时") }),
+            /* @__PURE__ */ a3("dd", { children: result2.slowest })
+          ] }),
+          result2.cost && /* @__PURE__ */ a3("div", { class: "batch-quote", children: [
+            /* @__PURE__ */ a3("dt", { children: t3("Estimated cost", "预计费用") }),
+            /* @__PURE__ */ a3("dd", { children: result2.cost })
+          ] })
+        ] })
+      ] }) })
+    ] }),
+    result2 && /* @__PURE__ */ a3("div", { class: "batch-footer", children: [
+      /* @__PURE__ */ a3("p", { children: result2.note }),
+      /* @__PURE__ */ a3("button", { type: "button", class: "batch-copy", disabled: !text2, onClick: copy, children: [
+        /* @__PURE__ */ a3(Icon, { name: "copy", size: 15 }),
+        t3("Copy plan", "复制计划")
+      ] })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "announce", role: "status", children: [
+      copied === "copied" && t3("Plan copied", "已复制计划"),
+      copied === "manual" && t3("Select and copy the plan below.", "请选中下方计划并复制。")
+    ] }),
+    copied === "manual" && text2 && /* @__PURE__ */ a3(
+      "textarea",
+      {
+        readOnly: true,
+        spellcheck: false,
+        class: "manual",
+        "aria-label": t3("Batch plan", "批量计划内容"),
+        value: text2,
+        onFocus: (e3) => e3.currentTarget.select()
+      }
     )
-  ].join("\n");
+  ] });
+}
+
+// src/Preview.tsx
+function Preview({
+  children,
+  canvas,
+  stamp,
+  lang
+}) {
+  const t3 = tr(lang);
+  const trigger = _2(null);
+  const modal = _2(null);
+  const surface = _2(null);
+  const [actual, scale2] = s2(false);
+  d2(() => {
+    const dialog = modal.current;
+    const slot = surface.current;
+    return () => {
+      if (dialog?.open) dialog.close();
+      slot?.replaceChildren();
+    };
+  }, [stamp, lang]);
+  function open() {
+    const src = canvas.current, dialog = modal.current, slot = surface.current;
+    if (!src || !slot || !dialog || dialog.open || !dialog.showModal) return;
+    const copy = document.createElement("canvas");
+    copy.width = src.width;
+    copy.height = src.height;
+    copy.setAttribute("role", "img");
+    copy.setAttribute("aria-label", src.getAttribute("aria-label") || t3("Preview", "预览"));
+    const ctx = copy.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(src, 0, 0);
+    slot.replaceChildren(copy);
+    scale2(false);
+    trigger.current?.focus({ preventScroll: true });
+    dialog.showModal();
+    slot.scrollTo(0, 0);
+  }
+  const label2 = t3("Enlarge preview", "放大预览");
+  return /* @__PURE__ */ a3(
+    "div",
+    {
+      class: "art-preview",
+      onClick: (e3) => {
+        if (e3.target === canvas.current) open();
+      },
+      children: [
+        children,
+        /* @__PURE__ */ a3(
+          "button",
+          {
+            class: "art-expand",
+            type: "button",
+            title: label2,
+            "aria-label": label2,
+            "aria-haspopup": "dialog",
+            ref: trigger,
+            onClick: open,
+            children: /* @__PURE__ */ a3(Icon, { name: "expand", size: 16 })
+          }
+        ),
+        /* @__PURE__ */ a3(
+          "dialog",
+          {
+            class: "art-dialog",
+            ref: modal,
+            "aria-label": t3("Card preview", "票根大图"),
+            onKeyDown: (e3) => e3.stopPropagation(),
+            onClick: (e3) => {
+              if (e3.target === e3.currentTarget) e3.currentTarget.close();
+            },
+            onClose: () => {
+              if (!modal.current?.open) surface.current?.replaceChildren();
+            },
+            children: [
+              /* @__PURE__ */ a3("div", { class: "art-header", children: [
+                /* @__PURE__ */ a3("span", { children: "RenderSlip" }),
+                /* @__PURE__ */ a3(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      scale2(!actual);
+                      surface.current?.scrollTo(0, 0);
+                    },
+                    children: [
+                      /* @__PURE__ */ a3(Icon, { name: actual ? "expand" : "search", size: 15 }),
+                      actual ? t3("Fit", "适应窗口") : t3("Actual size", "原始尺寸")
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ a3(
+                  "button",
+                  {
+                    class: "art-close",
+                    type: "button",
+                    "aria-label": t3("Close preview", "关闭预览"),
+                    onClick: () => modal.current?.close(),
+                    children: /* @__PURE__ */ a3(Icon, { name: "close", size: 18 })
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ a3(
+                "div",
+                {
+                  class: "art-surface" + (actual ? " actual" : ""),
+                  ref: surface,
+                  tabIndex: 0,
+                  role: "region",
+                  "aria-label": t3(
+                    "Preview, use the arrows to scroll at actual size",
+                    "票根预览，原始尺寸下可用方向键滚动"
+                  )
+                }
+              )
+            ]
+          }
+        )
+      ]
+    }
+  );
 }
 
 // src/shareText.ts
@@ -3060,10 +3767,10 @@ function markdown(input, lang, demo = false) {
     if (cells.some(Boolean))
       lines.push("| " + [name, ...cells.map((s3) => s3 || "—")].join(" | ") + " |");
   };
-  const seconds = (r3) => r3.ms / 1e3 + t3(" s", " 秒");
+  const seconds3 = (r3) => r3.ms / 1e3 + t3(" s", " 秒");
   add(t3("Status", "状态"), (r3) => result(r3, lang));
-  add(t3("Elapsed", "执行用时"), (r3) => isTimed(r3) ? seconds(r3) : "");
-  add(t3("Until stopped", "停止前用时"), (r3) => isFailed(r3) && r3.ms ? seconds(r3) : "");
+  add(t3("Elapsed", "执行用时"), (r3) => isTimed(r3) ? seconds3(r3) : "");
+  add(t3("Until stopped", "停止前用时"), (r3) => isFailed(r3) && r3.ms ? seconds3(r3) : "");
   add(
     t3("Model", "模型"),
     (r3) => [modelLabel(r3, lang), r3.task !== "other" && inputLabel(r3, lang)].filter(Boolean).join(" · ")
@@ -3076,9 +3783,9 @@ function markdown(input, lang, demo = false) {
     t3("Output", "输出依据"),
     (r3) => isTimed(r3) ? originLabel(r3, lang) + (r3.confirmed ? t3(" · Checked", " · 已核对") : "") : ""
   );
-  const difference = delta(rows, lang);
-  if (difference)
-    lines.push("", difference + t3(". Settings and cache may differ.", "。设置和缓存状态可能不同。"));
+  const difference2 = delta(rows, lang);
+  if (difference2)
+    lines.push("", difference2 + t3(". Settings and cache may differ.", "。设置和缓存状态可能不同。"));
   const action = demo ? t3("Open sample", "查看示例") : pair ? t3("Open comparison", "查看对比") : t3("Open receipt", "查看票根");
   lines.push("", "[" + action + "](" + linkFor(rows, lang, demo) + ")");
   return lines.join("\n");
@@ -3239,7 +3946,7 @@ function Share({
   const hasDevice = input.some((r3) => r3.device !== "hidden");
   return /* @__PURE__ */ a3("section", { class: "share", children: [
     /* @__PURE__ */ a3("div", { class: "card-preview", children: [
-      /* @__PURE__ */ a3(Card, { rows, lang: l3, demo, canvasRef }),
+      /* @__PURE__ */ a3(Preview, { lang: l3, canvas: canvasRef, stamp: link, children: /* @__PURE__ */ a3(Card, { rows, lang: l3, demo, canvasRef }) }),
       site2 && /* @__PURE__ */ a3("div", { class: "mobile-detail", children: rows.map((item, i3) => /* @__PURE__ */ a3("div", { children: [
         /* @__PURE__ */ a3("div", { children: [
           /* @__PURE__ */ a3("strong", { children: [
@@ -3361,6 +4068,873 @@ function Share({
   ] });
 }
 
+// src/overview.ts
+var lanes = ["sampled", "exported", "cached", "stopped", "review"];
+function lane(row) {
+  if (isSample(row)) return "sampled";
+  if (row.status === "exported") return "exported";
+  if (row.status === "cached") return "cached";
+  return isFailed(row) ? "stopped" : "review";
+}
+function laneTitle(kind, lang) {
+  const t3 = tr(lang);
+  const names = {
+    sampled: t3("Sampled", "含采样"),
+    exported: t3("Processed", "仅处理"),
+    cached: t3("Cached", "复用缓存"),
+    stopped: t3("Stopped", "异常或中断"),
+    review: t3("Unclear", "待核对")
+  };
+  return names[kind];
+}
+function summarize(rows) {
+  const counts = { sampled: 0, exported: 0, cached: 0, stopped: 0, review: 0 };
+  let sampleMs = 0, exportMs = 0, stoppedMs = 0, checked = 0, peak = 0;
+  for (const raw of rows) {
+    const r3 = clean(raw), kind = lane(r3);
+    counts[kind]++;
+    if (kind === "sampled") {
+      sampleMs += r3.ms;
+      if (r3.confirmed) checked++;
+      peak = Math.max(peak, r3.ms);
+    } else if (kind === "exported") exportMs += r3.ms;
+    else if (kind === "stopped") stoppedMs += r3.ms;
+  }
+  return { counts, checked, sampleMs, exportMs, stoppedMs, peak };
+}
+var seconds2 = (ms, l3) => Number((ms / 1e3).toFixed(4)) + tr(l3)(" s", " 秒");
+function barHeight(r3, peak) {
+  return isSample(r3) && peak > 0 ? Math.max(4, Math.min(100, Math.round(100 * r3.ms / peak))) : 0;
+}
+
+// src/report.ts
+function esc(s3) {
+  return s3.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+function makeReport(input, lang, hide, demo = false) {
+  if (input.length < 1 || input.length > limit) throw Error("Choose 1–30 receipts");
+  const raw = input.map(clean);
+  const rows = raw.map((r3) => redact(r3, hide));
+  const t3 = tr(lang);
+  const totals2 = summarize(rows);
+  const stats = analyze(raw);
+  const title = t3("Session report", "运行报告");
+  const badge = demo ? t3("Sample data", "演示数据") : t3("Self-reported", "用户自报");
+  const sec = (ms) => seconds2(ms, lang);
+  const settings = (r3) => {
+    const fields = [
+      modelLabel(r3, lang),
+      r3.kind === "video" ? inputLabel(r3, lang) : r3.kind === "image" ? t3("Image", "图片") : "",
+      setting(r3, lang)
+    ];
+    if (r3.kind === "video" && r3.frames && r3.duration) fields.push(r3.frames + t3(" frames", " 帧"));
+    if (r3.kind === "video" && r3.fps) fields.push(r3.fps + t3(" fps", " 帧/秒"));
+    if (r3.files > 1) fields.push(r3.files + t3(" files (whole batch)", " 个文件（整批）"));
+    if (!hide) {
+      fields.push(gpuLabel(r3, lang));
+      if (r3.ram) fields.push(t3("RAM ", "内存 ") + r3.ram + " GB");
+    }
+    return esc(fields.filter((v3) => v3 && v3 !== "—").join(" · "));
+  };
+  const counts = lanes.filter((k2) => totals2.counts[k2]).map((k2) => `<li><i class="${k2}"></i>${laneTitle(k2, lang)} <b>${totals2.counts[k2]}</b></li>`).join("");
+  const groups = stats.groups.map((g3, i3) => {
+    const r3 = rows[g3.indices[0]];
+    const points = g3.indices.slice().reverse().map((index) => {
+      const sample = rows[index];
+      const w2 = Math.max(1, Math.round(1e3 * sample.ms / g3.slowestMs) / 10);
+      return `<li><span>#${rows.length - index}</span><span class="track"><i style="width:${w2}%"></i></span><b>${sec(sample.ms)}</b></li>`;
+    }).join("");
+    const meta = [
+      originLabel(r3, lang),
+      r3.confirmed ? t3("Output checked", "已核对输出") : "",
+      r3.samplers + t3(" samplers", " 个采样器"),
+      r3.cached + t3(" cached nodes", " 个缓存节点")
+    ].filter(Boolean).join(" · ");
+    return `<section class="group">
+    <header><h3>${t3("Group", "组")} ${i3 + 1}</h3><span>${g3.count} ${t3("runs", "次")}</span></header>
+    <p class="settings">${settings(r3)}</p><p>${esc(meta)}</p>
+    <div class="stats"><strong>${t3("Median", "中位数")} ${sec(g3.medianMs)}</strong><span>${t3("Range", "范围")} ${sec(g3.fastestMs)} – ${sec(g3.slowestMs)}</span></div>
+    <ol>${points}</ol>
+    </section>`;
+  }).join("");
+  const groupByIndex = /* @__PURE__ */ new Map();
+  stats.groups.forEach((group, n2) => group.indices.forEach((i3) => groupByIndex.set(i3, n2 + 1)));
+  const lines = rows.slice().reverse().map((r3, i3) => {
+    const group = groupByIndex.get(rows.length - 1 - i3);
+    const ms = isTimed(r3) ? sec(r3.ms) : isFailed(r3) && r3.ms ? t3("Stopped at ", "停止于 ") + sec(r3.ms) : "—";
+    const provenance = [
+      originLabel(r3, lang),
+      r3.confirmed ? t3("Checked", "已核对") : "",
+      r3.cached + t3(" cached", " 个缓存节点"),
+      group ? t3("Group ", "组 ") + group : ""
+    ].filter(Boolean);
+    return `<tr><td>${i3 + 1}</td><td><i class="${lane(r3)}"></i>${esc(result(r3, lang))}</td><td>${settings(r3)}<small>${esc(provenance.join(" · "))}</small></td><td>${ms}</td></tr>`;
+  }).join("");
+  const privacy = hide ? t3(
+    "Hardware hidden. Groups were formed before masking.",
+    "设备和内存已隐藏，分组在隐藏之前完成。"
+  ) : t3("Device labels reflect the recorded hardware.", "设备标签来自记录。");
+  return `<!doctype html>
+<html lang="${lang === "zh" ? "zh-CN" : "en"}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RenderSlip · ${title} · ${badge}</title><style>${sheet}</style></head><body>
+<main>
+<div class="cover"><header><b><i class="mark"></i>RenderSlip</b><span>ComfyUI &nbsp;/&nbsp; ${badge}</span></header>
+<h1>${title}</h1>
+<div class="sum"><div><span>${t3("Total runs", "运行次数")}</span><strong>${rows.length}</strong></div>
+<div><span>${t3("Total sampling run time", "含采样任务总用时")}</span><strong>${totals2.counts.sampled ? sec(totals2.sampleMs) : "—"}</strong></div></div>
+</div><ul>${counts}</ul>
+<p>${t3("Total time only adds runs with fresh sampling. Processing, cached, stopped and uncertain records are separate.", "仅累加实际发生采样的任务用时。仅处理、复用缓存、停止和待核对的记录单独列出。")}</p>
+${groups ? `<h2>${t3("Repeat groups", "同条件复测")}</h2><p>${t3("Within each group, bars start at zero and end at the slowest observed time. Compare numbers across groups.", "每组从零开始，以本组最慢一次为满刻度。跨组请看数值。")}</p>${groups}` : `<p>${t3("No matched repeat groups.", "没有满足条件的复测组。")}</p>`}
+<h2>${t3("Every run, oldest first", "逐条记录，从早到晚")}</h2>
+<table><thead><tr><th>#</th><th>${t3("Result", "状态")}</th><th>${t3("Recorded settings", "记录条件")}</th><th>${t3("Time", "用时")}</th></tr></thead><tbody>${lines}</tbody></table>
+<footer>${privacy} ${t3("Matching fields do not establish identical workflows. Times exclude queue wait and can include loading and saving.", "字段相同不代表工作流完全相同。计时不含排队，可能包含加载和保存。")}
+${demo ? t3("All numbers are illustrative.", "数值只作演示。") : ""}</footer></main></body></html>`;
+}
+var sheet = `
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f4;color:#152c38;font:15px/1.55 'Segoe UI',Arial,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:930px;margin:4vw auto;background:white;padding:clamp(16px,5vw,62px);border-radius:18px}
+.cover{padding:clamp(15px,4vw,38px);background:#122b38;color:#fff;border-radius:14px;border-bottom:4px solid #ff8147}
+header,.stats,ul,.sum{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+header,.stats{justify-content:space-between}
+header>b{font-size:21px;letter-spacing:-.7px}header>span{font-size:13px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.08;letter-spacing:-.045em;margin:.75em 0 .55em}
+h2{font-size:22px;line-height:1.2;margin:34px 0 10px}h3,p{margin:0}
+p,small,footer,.stats span{color:#485e6b;font-size:14px}small{display:block;font-size:12px;margin-top:3px}
+ul{list-style:none;padding:0;margin:21px 0 12px;gap:8px 20px}
+ul li{white-space:nowrap}ul b{margin-left:4px}
+i{display:inline-block;background:#637b89;vertical-align:middle;width:9px;height:9px;border-radius:3px;margin:0 7px 2px 0}
+.mark{height:19px;width:16px;background:#ff8147}.sampled{background:#0c786d}.exported{background:#446cb2}.stopped{background:#bc4027}.review{background:#b06d19}
+.sum{gap:10px 40px}.sum strong{display:block;font-size:clamp(23px,4vw,34px);line-height:1.25}.sum span{color:#ccdae0;font-size:13px}
+.group{margin:16px 0 0;border-top:2px solid #1b3949;padding:14px 0;break-inside:avoid}
+.group header{font-size:14px;margin-bottom:5px}.settings{font-weight:600;color:#193643}
+.stats{margin:14px 0}.stats strong{font-size:19px;color:#ac3b10}
+ol{list-style:none;padding:0}ol li{display:grid;align-items:center;grid-template-columns:32px minmax(28px,1fr) minmax(79px,auto);gap:9px;font-size:13px;line-height:1.9}
+.track,.track i{display:block;height:8px;background:#e6edf0;border-radius:2px;margin:0}.track i{background:#12796f}ol b{text-align:right}
+table{width:100%;border-collapse:collapse;border-top:2px solid #152c38;margin:16px 0 0;font-size:14px;text-align:left}
+td,th{padding:12px 7px;border-bottom:1px solid #d3dde3;vertical-align:top}tr{break-inside:avoid}
+td:last-child,th:last-child{text-align:right;font-weight:600}td:first-child,th{color:#4d6370}
+footer{border-top:1px dashed #9eb0bb;margin-top:24px;padding:20px 0 0}
+@media(max-width:600px){main{margin:0;border-radius:0}header>span{font-size:12px}.sum{gap:12px 20px}
+table,tbody{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:21px 1fr 35%;gap:3px 7px;padding:11px 0;border-bottom:1px solid #d3dde3}td{padding:0;border:0}td:nth-child(3){grid-area:2/2/3/4}td:last-child{grid-area:1/3}}
+@media print{body,main{margin:0;padding:0;background:white;font-size:11pt}.cover,.track,.track i,i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.cover{border:2px solid #152c38}h2,h3{break-after:avoid}td,th{padding:6px}.group{break-inside:auto}ol li{break-inside:avoid}}
+`;
+
+// src/RunStrip.tsx
+function RunStrip({
+  rows,
+  lang: l3,
+  onSelect
+}) {
+  const t3 = tr(l3);
+  const [key, inspect2] = s2(null);
+  const chosen = rows.some((e3) => e3.key === key);
+  d2(() => {
+    if (!chosen && key !== null) inspect2(null);
+  }, [chosen, key]);
+  if (rows.length < 2) return null;
+  const sorted = rows.slice().reverse();
+  const total = summarize(sorted.map((e3) => e3.slip));
+  const mark = chosen ? sorted.findIndex((e3) => e3.key === key) : sorted.length - 1;
+  const selected = sorted[mark];
+  const caption = (entry, n2) => {
+    const r3 = entry.slip;
+    return [
+      "#" + (n2 + 1),
+      modelLabel(r3, l3),
+      result(r3, l3),
+      lane(r3) === "sampled" || r3.status === "exported" || isFailed(r3) && r3.ms ? duration(r3.ms, l3) : ""
+    ].filter(Boolean).join(" · ");
+  };
+  const label2 = caption(selected, mark);
+  return /* @__PURE__ */ a3("section", { class: "run-strip", "aria-label": t3("Run timeline", "运行时间线"), children: [
+    /* @__PURE__ */ a3("header", { children: [
+      /* @__PURE__ */ a3("div", { children: [
+        /* @__PURE__ */ a3("span", { children: t3("Total sampling run time", "含采样任务累计用时") }),
+        /* @__PURE__ */ a3("strong", { children: total.sampleMs ? duration(total.sampleMs, l3) : "—" })
+      ] }),
+      /* @__PURE__ */ a3("div", { children: [
+        /* @__PURE__ */ a3("span", { children: t3("Sampled", "含采样") }),
+        /* @__PURE__ */ a3("strong", { children: [
+          total.counts.sampled,
+          /* @__PURE__ */ a3("small", { children: [
+            " / ",
+            sorted.length
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ a3(
+      "div",
+      {
+        class: "strip-track",
+        role: "group",
+        "aria-label": t3("Open a run, earliest first", "打开记录，从早到晚"),
+        children: sorted.map((entry, i3) => {
+          const r3 = entry.slip;
+          const step = lane(r3);
+          return /* @__PURE__ */ a3(
+            "button",
+            {
+              class: "strip-bar " + step,
+              type: "button",
+              title: caption(entry, i3),
+              tabIndex: i3 === mark ? 0 : -1,
+              "aria-label": caption(entry, i3),
+              "data-mark": i3 === mark ? "on" : void 0,
+              onFocus: () => inspect2(entry.key),
+              onPointerMove: (e3) => {
+                if (e3.pointerType === "mouse" && !e3.currentTarget.parentElement?.matches(":focus-within"))
+                  inspect2(entry.key);
+              },
+              onClick: () => onSelect(entry),
+              onKeyDown: (e3) => {
+                const next = e3.key === "ArrowRight" ? Math.min(i3 + 1, sorted.length - 1) : e3.key === "ArrowLeft" ? Math.max(i3 - 1, 0) : e3.key === "Home" ? 0 : e3.key === "End" ? sorted.length - 1 : null;
+                if (next === null) return;
+                e3.preventDefault();
+                e3.stopPropagation();
+                const el = e3.currentTarget.parentElement?.children[next];
+                el?.focus();
+              },
+              children: /* @__PURE__ */ a3(
+                "i",
+                {
+                  style: step === "sampled" ? { height: barHeight(r3, total.peak) + "%" } : void 0
+                }
+              )
+            },
+            entry.key
+          );
+        })
+      }
+    ),
+    /* @__PURE__ */ a3(
+      "button",
+      {
+        class: "strip-focus",
+        title: timeText(selected.slip, l3),
+        onClick: () => onSelect(selected),
+        children: [
+          /* @__PURE__ */ a3("span", { children: label2 }),
+          /* @__PURE__ */ a3(Icon, { name: "next", size: 14 })
+        ]
+      }
+    ),
+    /* @__PURE__ */ a3("div", { class: "strip-keys", children: lanes.filter((k2) => total.counts[k2]).map((k2) => /* @__PURE__ */ a3("span", { class: k2, children: [
+      /* @__PURE__ */ a3("i", {}),
+      laneTitle(k2, l3),
+      " ",
+      total.counts[k2]
+    ] }, k2)) }),
+    /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+      "Only sampling times set bar height. Oldest on the left.",
+      "柱高只表示含采样的任务用时，从左到右按执行顺序排列。"
+    ) })
+  ] });
+}
+function SaveReport({
+  rows,
+  lang: l3,
+  hidden,
+  demo = false
+}) {
+  const t3 = tr(l3);
+  const [error, failed] = s2(false);
+  const perform = () => {
+    try {
+      save(
+        new Blob([makeReport(rows, l3, hidden, demo)], { type: "text/html;charset=utf-8" }),
+        demo ? "renderslip-example.html" : "renderslip-report.html"
+      );
+      failed(false);
+    } catch {
+      failed(true);
+    }
+  };
+  return /* @__PURE__ */ a3("div", { class: "html-export", children: [
+    /* @__PURE__ */ a3("button", { type: "button", class: "full", disabled: !rows.length, onClick: perform, children: [
+      /* @__PURE__ */ a3(Icon, { name: "report" }),
+      demo ? t3("Save sample report", "保存示例报告") : t3("Save HTML report", "保存 HTML 报告")
+    ] }),
+    /* @__PURE__ */ a3("p", { class: "hint", children: error ? t3("Report unavailable. Review the selection.", "报告生成失败，请检查所选记录。") : t3(
+      "Print or read offline. Includes every selected record.",
+      "包含全部已选记录，可离线阅读或打印。"
+    ) })
+  ] });
+}
+function FileReport({
+  rows,
+  lang,
+  masked,
+  mask,
+  demo
+}) {
+  const t3 = tr(lang);
+  return /* @__PURE__ */ a3("details", { class: "file-report", children: [
+    /* @__PURE__ */ a3("summary", { children: [
+      t3("Printable report", "导出可打印报告"),
+      " · ",
+      rows.length
+    ] }),
+    /* @__PURE__ */ a3("label", { class: "choice", children: [
+      /* @__PURE__ */ a3("input", { type: "checkbox", checked: masked, onChange: (e3) => mask(e3.currentTarget.checked) }),
+      t3("Hide hardware in report", "报告中隐藏硬件信息")
+    ] }),
+    /* @__PURE__ */ a3(SaveReport, { rows: rows.map((e3) => e3.slip), hidden: masked, lang, demo })
+  ] });
+}
+
+// src/DuelCard.tsx
+function DuelCard({ a: a4, b, lang: l3, hide, demo, report }) {
+  const t3 = tr(l3);
+  const canvas = _2(null);
+  const revision = _2(0);
+  const [error, fail] = s2(false);
+  const [available, ready] = s2(false);
+  d2(() => {
+    fail(false);
+    ready(!!canvas.current && paintComparison(canvas.current, a4, b, l3, hide, demo));
+    return () => {
+      revision.current++;
+    };
+  }, [report, hide, l3, demo]);
+  const download = async () => {
+    if (!available || !canvas.current) return;
+    const epoch = ++revision.current;
+    const current = () => epoch === revision.current;
+    fail(false);
+    try {
+      const blob = await previewPNG(canvas.current, current);
+      if (current())
+        save(blob, demo ? "renderslip-comparison-sample.png" : "renderslip-comparison.png");
+    } catch {
+      if (current()) fail(true);
+    }
+  };
+  return /* @__PURE__ */ a3("section", { class: "duel-card", "aria-label": t3("Comparison card", "对比图"), children: [
+    /* @__PURE__ */ a3(Preview, { lang: l3, canvas, stamp: report || "", children: /* @__PURE__ */ a3(
+      "canvas",
+      {
+        ref: canvas,
+        role: "img",
+        width: "1440",
+        height: "900",
+        "aria-label": t3(
+          "Selected groups on the same time scale. Values shown in the comparison.",
+          "与当前对比一致的两组复测图，共用时间刻度。"
+        )
+      }
+    ) }),
+    /* @__PURE__ */ a3("button", { class: "full", disabled: !available, onClick: download, type: "button", children: [
+      /* @__PURE__ */ a3(Icon, { name: "download" }),
+      demo ? t3("Save sample card", "保存示例对比图") : t3("Save comparison PNG", "保存对比图 PNG")
+    ] }),
+    /* @__PURE__ */ a3("p", { class: "hint", role: "status", children: error ? t3("Could not save this image. Try again.", "图片保存失败，请重试。") : hide ? t3(
+      "Hardware hidden in both the card and Markdown.",
+      "对比图和 Markdown 已隐藏设备和内存。"
+    ) : t3("Device details included. No links or QR codes.", "图中含硬件信息，无链接或二维码。") })
+  ] });
+}
+
+// src/Duel.tsx
+function GroupMenu({
+  s: s3,
+  groups,
+  side,
+  lang,
+  hide,
+  choose
+}) {
+  const t3 = tr(lang);
+  return /* @__PURE__ */ a3("label", { class: "duel-set duel-" + side, children: [
+    /* @__PURE__ */ a3("span", { children: [
+      /* @__PURE__ */ a3("b", { children: side }),
+      side === "A" ? t3("Baseline", "基准") : t3("Comparison", "对照"),
+      s3.source !== 0 && /* @__PURE__ */ a3("em", { children: t3("File ", "文件 ") + s3.source })
+    ] }),
+    /* @__PURE__ */ a3(
+      "select",
+      {
+        "aria-label": t3("Group ", "复测组 ") + side,
+        value: s3.ordinal,
+        disabled: groups.length === 1,
+        onChange: (e3) => choose(groups[e3.currentTarget.selectedIndex]),
+        children: groups.map((g3) => {
+          const r3 = g3.sample;
+          const peers = groups.filter(
+            ({ key, sample }) => key !== g3.key && sample.family === r3.family && sample.steps === r3.steps
+          );
+          const hint = !peers.length ? "" : !hide && peers.some((v3) => v3.sample.device !== r3.device || v3.sample.vram !== r3.vram) ? gpuLabel(r3, lang) : peers.some((v3) => size(v3.sample) !== size(r3)) ? size(r3) : peers.some((v3) => v3.sample.cached !== r3.cached) ? r3.cached + t3(" cache hits", " 个缓存节点") : seconds(g3.medianMs, lang);
+          return /* @__PURE__ */ a3("option", { value: g3.ordinal, children: ["#" + g3.ordinal, modelLabel(r3, lang), r3.steps + t3(" steps", " 步"), hint].filter(Boolean).join(" · ") }, g3.ordinal);
+        })
+      }
+    )
+  ] });
+}
+function Rail({
+  s: s3,
+  side,
+  low,
+  high,
+  lang
+}) {
+  const t3 = tr(lang);
+  const x3 = (ms) => low === high ? 50 : 100 * (ms - low) / (high - low);
+  const clusters = [];
+  for (const ms of s3.times.slice().sort((a4, b) => a4 - b)) {
+    const pct = x3(ms);
+    const cluster = clusters.at(-1);
+    if (!cluster || pct - cluster[0] >= 6) clusters.push([pct]);
+    else cluster.push(pct);
+  }
+  const depth = Math.max(...clusters.map((cluster) => cluster.length));
+  const stride = depth > 12 ? 6 : 11;
+  const height = 24 + depth * stride;
+  const dots = clusters.flatMap(
+    (cluster) => cluster.map((pct, i3) => ({ pct, offset: (i3 - (cluster.length - 1) / 2) * stride }))
+  );
+  const times = s3.times.map((ms) => ms / 1e3).join(" · ");
+  return /* @__PURE__ */ a3("div", { class: "duel-row duel-" + side, children: [
+    /* @__PURE__ */ a3("div", { class: "duel-markhead", children: [
+      /* @__PURE__ */ a3("b", { children: side }),
+      /* @__PURE__ */ a3("strong", { class: "duel-value", children: seconds(s3.medianMs, lang) }),
+      /* @__PURE__ */ a3("span", { children: [
+        s3.count + t3(" runs", " 次"),
+        " · ",
+        interval(s3, lang)
+      ] })
+    ] }),
+    /* @__PURE__ */ a3(
+      "div",
+      {
+        class: "duel-rail",
+        role: "img",
+        style: { height },
+        "aria-label": side + t3(" · seconds, oldest first · ", " · 每次用时（秒，从早到晚） · ") + times,
+        children: [
+          high !== low && /* @__PURE__ */ a3("div", { class: "duel-grid" }),
+          /* @__PURE__ */ a3(
+            "div",
+            {
+              class: "duel-span",
+              style: { left: x3(s3.fastestMs) + "%", right: 100 - x3(s3.slowestMs) + "%" }
+            }
+          ),
+          /* @__PURE__ */ a3("div", { class: "duel-med", style: { left: x3(s3.medianMs) + "%" } }),
+          dots.map(({ pct, offset }, i3) => /* @__PURE__ */ a3("i", { style: { left: pct + "%", top: "calc(50% + " + offset + "px)" } }, i3))
+        ]
+      }
+    )
+  ] });
+}
+function Report({
+  text: text2,
+  lang,
+  hide,
+  onMask
+}) {
+  const t3 = tr(lang);
+  const [notice, status] = s2("");
+  const generation = _2(0);
+  const manual = _2(null);
+  const box = _2(null);
+  d2(() => {
+    status("");
+    return () => {
+      generation.current++;
+    };
+  }, [text2]);
+  async function copy() {
+    const token = ++generation.current;
+    status("");
+    try {
+      await navigator.clipboard.writeText(text2);
+      if (token === generation.current) status(t3("Comparison copied", "已复制对比报告"));
+    } catch {
+      if (token !== generation.current) return;
+      status(t3("Copy the selected Markdown below.", "请手动复制下方已选中的 Markdown。"));
+      if (manual.current) manual.current.open = true;
+      box.current?.focus();
+      box.current?.select();
+    }
+  }
+  return /* @__PURE__ */ a3($, { children: [
+    /* @__PURE__ */ a3("div", { class: "duel-actions", children: [
+      /* @__PURE__ */ a3("label", { class: "choice", children: [
+        /* @__PURE__ */ a3("input", { type: "checkbox", checked: hide, onChange: (e3) => onMask(e3.currentTarget.checked) }),
+        t3("Hide device and memory", "隐藏设备和内存")
+      ] }),
+      /* @__PURE__ */ a3("button", { class: "primary", type: "button", onClick: copy, children: [
+        /* @__PURE__ */ a3(Icon, { name: "copy", size: 16 }),
+        t3("Copy comparison", "复制对比报告")
+      ] })
+    ] }),
+    /* @__PURE__ */ a3("p", { role: "status", class: "announce", children: notice }),
+    /* @__PURE__ */ a3("details", { ref: manual, children: [
+      /* @__PURE__ */ a3("summary", { children: t3("Markdown preview", "预览 Markdown") }),
+      /* @__PURE__ */ a3(
+        "textarea",
+        {
+          ref: box,
+          class: "manual",
+          "aria-label": t3("Comparison Markdown", "对比报告 Markdown"),
+          readOnly: true,
+          spellcheck: false,
+          value: text2,
+          onFocus: (e3) => e3.currentTarget.select()
+        }
+      )
+    ] })
+  ] });
+}
+function Duel({
+  rows,
+  peer,
+  lang: l3,
+  hidden: hide = false,
+  demo = false,
+  guide,
+  onPrivacy
+}) {
+  const t3 = tr(l3);
+  const [picks, setPicks] = s2();
+  const local = seriesFor(rows, peer ? 1 : 0);
+  const remote = peer ? seriesFor(peer, 2) : void 0;
+  const picked = pickSeries(local, remote, picks);
+  const aKey = picked?.a.key, bKey = picked?.b.key;
+  d2(() => {
+    if (aKey !== picks?.[0] || bKey !== picks?.[1]) setPicks(aKey && bKey ? [aKey, bKey] : void 0);
+  }, [aKey, bKey]);
+  if (!picked) {
+    const source = remote ? local.length ? 2 : 1 : null;
+    return /* @__PURE__ */ a3("p", { class: "hint duel-empty", role: "status", children: [
+      source ? t3("File " + source + " has no repeat group.", "文件 " + source + " 中没有合格的复测组。") : t3("Choose two repeat groups.", "需要两组复测记录。"),
+      " ",
+      t3(
+        "Each group needs at least two sampling runs with matching settings and visible hardware.",
+        "每组至少需要两次记录条件一致的采样，且需保留设备信息。"
+      )
+    ] });
+  }
+  const { a: a4, b, left, right } = picked;
+  const { fields, title, change, range, note, caution, report } = describeDuel(a4, b, l3, hide, demo);
+  const changed = fields.filter((f4) => f4.changed);
+  const low = Math.min(a4.fastestMs, b.fastestMs);
+  const high = Math.max(a4.slowestMs, b.slowestMs);
+  const swap = () => setPicks([b.key, a4.key]);
+  return /* @__PURE__ */ a3($, { children: [
+    /* @__PURE__ */ a3("section", { class: "duel", "aria-label": t3("Repeat group comparison", "两组复测对比"), children: [
+      /* @__PURE__ */ a3("div", { class: "duel-picker", children: [
+        /* @__PURE__ */ a3(
+          GroupMenu,
+          {
+            s: a4,
+            groups: left,
+            side: "A",
+            lang: l3,
+            hide,
+            choose: (s3) => s3.key === b.key ? swap() : setPicks([s3.key, b.key])
+          }
+        ),
+        /* @__PURE__ */ a3(
+          "button",
+          {
+            type: "button",
+            class: "duel-swap",
+            "aria-label": t3("Swap groups", "交换两组"),
+            title: t3("Swap groups", "交换两组"),
+            onClick: swap,
+            children: /* @__PURE__ */ a3(Icon, { name: "swap", size: 18 })
+          }
+        ),
+        /* @__PURE__ */ a3(
+          GroupMenu,
+          {
+            s: b,
+            groups: right,
+            side: "B",
+            lang: l3,
+            hide,
+            choose: (s3) => s3.key === a4.key ? swap() : setPicks([a4.key, s3.key])
+          }
+        )
+      ] }),
+      /* @__PURE__ */ a3("figure", { class: "duel-figure", children: [
+        /* @__PURE__ */ a3("figcaption", { children: [
+          /* @__PURE__ */ a3("strong", { children: t3("Execution time", "执行用时") }),
+          /* @__PURE__ */ a3("span", { children: [
+            /* @__PURE__ */ a3("i", {}),
+            " ",
+            t3("Run", "每次用时"),
+            " ",
+            /* @__PURE__ */ a3("b", {}),
+            " ",
+            t3("Median", "中位数")
+          ] })
+        ] }),
+        /* @__PURE__ */ a3(Rail, { s: a4, side: "A", lang: l3, low, high }),
+        /* @__PURE__ */ a3(Rail, { s: b, side: "B", lang: l3, low, high }),
+        /* @__PURE__ */ a3("div", { class: "duel-axis" + (low === high ? " flat" : ""), children: [
+          /* @__PURE__ */ a3("span", { children: seconds(low, l3) }),
+          high !== low && /* @__PURE__ */ a3($, { children: [
+            /* @__PURE__ */ a3("span", { children: seconds((low + high) / 2, l3) }),
+            /* @__PURE__ */ a3("span", { children: seconds(high, l3) })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "duel-finding", "aria-live": "polite", "aria-atomic": "true", children: [
+        change && /* @__PURE__ */ a3("div", { children: [
+          /* @__PURE__ */ a3("span", { children: title }),
+          /* @__PURE__ */ a3("strong", { class: "duel-change", children: change }),
+          /* @__PURE__ */ a3("small", { children: range })
+        ] }),
+        /* @__PURE__ */ a3("p", { children: [
+          note,
+          " ",
+          caution
+        ] })
+      ] }),
+      changed.length > 0 && /* @__PURE__ */ a3("table", { class: "duel-fields", children: [
+        /* @__PURE__ */ a3("thead", { children: /* @__PURE__ */ a3("tr", { children: [
+          /* @__PURE__ */ a3("th", { scope: "col", children: t3("Differences", "差异项") }),
+          /* @__PURE__ */ a3("th", { scope: "col", children: "A" }),
+          /* @__PURE__ */ a3("th", { scope: "col", children: "B" })
+        ] }) }),
+        /* @__PURE__ */ a3("tbody", { children: changed.map((f4) => /* @__PURE__ */ a3("tr", { children: [
+          /* @__PURE__ */ a3("th", { scope: "row", children: f4.label }),
+          /* @__PURE__ */ a3("td", { children: f4.a }),
+          /* @__PURE__ */ a3("td", { children: f4.b })
+        ] }, f4.label)) })
+      ] }),
+      fields.some((f4) => !f4.changed) && /* @__PURE__ */ a3("details", { children: [
+        /* @__PURE__ */ a3("summary", { children: t3("Shared settings", "相同条件") }),
+        /* @__PURE__ */ a3("dl", { class: "duel-shared", children: fields.filter((f4) => !f4.changed).map((f4) => /* @__PURE__ */ a3("div", { children: [
+          /* @__PURE__ */ a3("dt", { children: f4.label }),
+          /* @__PURE__ */ a3("dd", { children: f4.a })
+        ] }, f4.label)) })
+      ] }),
+      /* @__PURE__ */ a3("details", { children: [
+        /* @__PURE__ */ a3("summary", { children: t3("Every run, oldest first", "每次用时，从早到晚") }),
+        [a4, b].map((s3, i3) => /* @__PURE__ */ a3("div", { class: "duel-observations", children: [
+          /* @__PURE__ */ a3("b", { children: (i3 ? "B" : "A") + " · " + seriesLabel(s3, l3) }),
+          /* @__PURE__ */ a3("p", { children: s3.times.map((ms) => seconds(ms, l3)).join(" · ") })
+        ] }, i3))
+      ] }),
+      /* @__PURE__ */ a3(Report, { lang: l3, text: report, hide, onMask: onPrivacy })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "duel-export", children: [
+      /* @__PURE__ */ a3(DuelCard, { a: a4, b, lang: l3, hide, demo, report }),
+      guide?.(hide)
+    ] })
+  ] });
+}
+
+// src/GroupLab.tsx
+var exampleRuns = [261920, 264500, 251200, 273110, 268400].map((ms) => ({ ...demoA, ms }));
+var exampleGroups = [
+  ...exampleRuns,
+  ...[381400, 391730, 373500, 388230, 397950].map((ms) => ({ ...demoA, steps: 30, ms }))
+];
+function GroupLab({
+  rows,
+  lang,
+  hidden = false,
+  onMask,
+  peer,
+  onPeer,
+  demo = false,
+  guide
+}) {
+  const t3 = tr(lang);
+  const [opening, open] = s2(false);
+  const [demoHidden, maskDemo] = s2(false);
+  const [revision, reset] = s2(0);
+  const target = _2(null);
+  const groups = analyze(rows).groups.length;
+  const paired = !!peer;
+  const ready = groups > 0 && (paired || groups > 1);
+  d2(() => {
+    if (!revision && !opening) return;
+    const el = target.current;
+    if (!el) return;
+    if (opening) el.querySelector(".import button")?.focus({ preventScroll: true });
+    else el.querySelector(".duel-mount")?.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "nearest" });
+  }, [opening, revision]);
+  function update(list2) {
+    onPeer?.(list2);
+    open(false);
+    reset((n2) => n2 + 1);
+  }
+  return /* @__PURE__ */ a3(
+    "div",
+    {
+      class: "group-lab" + (demo ? " sample-lab" : ""),
+      ref: target,
+      onKeyDown: (e3) => {
+        if (e3.key === "Escape" && opening) {
+          e3.stopPropagation();
+          e3.preventDefault();
+          open(false);
+        }
+      },
+      children: [
+        !demo && groups > 0 && onPeer && (ready || opening) && /* @__PURE__ */ a3("div", { class: "group-sources", children: [
+          /* @__PURE__ */ a3("div", { class: "sources-top", children: [
+            /* @__PURE__ */ a3("strong", { children: paired ? t3("Two sources", "两份记录") : t3("Group comparison", "复测组对比") }),
+            /* @__PURE__ */ a3("button", { class: "mini", type: "button", "aria-expanded": opening, onClick: () => open(!opening), children: [
+              /* @__PURE__ */ a3(Icon, { name: opening ? "close" : "folder", size: 15 }),
+              opening ? t3("Cancel", "取消") : paired ? t3("Replace file 2", "更换文件 2") : t3("Add a second session", "添加第二份记录")
+            ] })
+          ] }),
+          peer && /* @__PURE__ */ a3("div", { class: "sources-meta", children: [
+            /* @__PURE__ */ a3("span", { children: [
+              t3("File 1", "文件 1"),
+              " · ",
+              rows.length,
+              t3(" runs", " 条")
+            ] }),
+            /* @__PURE__ */ a3("span", { children: [
+              t3("File 2", "文件 2"),
+              " · ",
+              peer.length,
+              t3(" runs", " 条")
+            ] }),
+            /* @__PURE__ */ a3("button", { class: "mini", onClick: () => update(), children: t3("Close file 2", "关闭文件 2") })
+          ] }),
+          opening && /* @__PURE__ */ a3(ImportReceipt, { lang, seriesOnly: true, onJournal: (list2) => update(list2) })
+        ] }),
+        !ready && /* @__PURE__ */ a3("div", { class: "group-suggest", children: [
+          /* @__PURE__ */ a3(Icon, { name: "groups", size: 32 }),
+          /* @__PURE__ */ a3("h3", { children: groups ? t3("Compare with a second group", "和另一组复测比一比") : t3("No repeat group yet", "还没有可对比的复测组") }),
+          /* @__PURE__ */ a3("p", { class: "hint", children: groups ? t3(
+            "Add another session or paste a group link. You can compare identical settings across files without mixing the measurements.",
+            "添加另一份整组 JSON 或粘贴复测链接。两份记录单独分组，设置相同也能比较。"
+          ) : t3(
+            "Run twice with matching settings and a new seed. Save one output each time and keep the device in the session.",
+            "保持设置不变，更换种子跑两次。每次保存单个文件，导出记录时保留设备信息。"
+          ) }),
+          groups === 1 && onPeer && !opening && /* @__PURE__ */ a3("button", { onClick: () => open(true), children: [
+            /* @__PURE__ */ a3(Icon, { name: "compare" }),
+            t3("Choose file or link", "选择文件或链接")
+          ] })
+        ] }),
+        ready && /* @__PURE__ */ a3("div", { class: "duel-mount", tabIndex: -1, children: /* @__PURE__ */ a3(
+          Duel,
+          {
+            rows,
+            lang,
+            peer,
+            hidden: onMask ? hidden : demoHidden,
+            onPrivacy: onMask ?? maskDemo,
+            demo,
+            guide
+          }
+        ) }, revision)
+      ]
+    }
+  );
+}
+
+// src/repeatText.ts
+function repeatMarkdown(rows, l3, hide) {
+  const { groups } = analyze(rows);
+  const group = groups[0];
+  if (groups.length !== 1 || group.count !== rows.length) return null;
+  const t3 = tr(l3);
+  const r3 = redact(rows[0], hide);
+  const unit = t3(" s", " 秒");
+  const output = [
+    size(r3),
+    mediaLabel(r3, l3),
+    r3.kind === "video" && r3.frames && r3.frames + t3(" frames", " 帧"),
+    r3.kind === "video" && r3.fps && r3.fps + t3(" fps", " 帧/秒")
+  ].filter(Boolean).join(" · ");
+  const fields = [
+    [t3("Model", "模型"), modelLabel(r3, l3) + (r3.task === "other" ? "" : " · " + inputLabel(r3, l3))],
+    [t3("Output", "输出"), output],
+    [
+      t3("Device", "设备"),
+      gpuLabel(r3, l3) + (r3.ram ? t3(" · System RAM ", " · 系统内存 ") + r3.ram + " GB" : "")
+    ],
+    [t3("Steps", "采样步数"), r3.steps],
+    [t3("Samplers", "采样器数"), r3.samplers],
+    [t3("Cache hits", "缓存节点数"), r3.cached],
+    [
+      t3("Source", "参数来源"),
+      originLabel(r3, l3) + (r3.confirmed ? t3(" · Checked", " · 已核对") : t3(" · Unchecked", " · 未核对"))
+    ],
+    [t3("Samples", "样本数"), group.count],
+    [t3("Median", "用时中位数"), group.medianMs / 1e3 + unit],
+    [t3("Range", "用时范围"), group.fastestMs / 1e3 + "–" + group.slowestMs / 1e3 + unit]
+  ];
+  const times = group.indices.map((i3) => rows[i3].ms / 1e3).reverse();
+  return [
+    t3(
+      "**RenderSlip · ComfyUI repeat runs** · Self-reported",
+      "**RenderSlip · ComfyUI 复测** · 用户自报"
+    ),
+    "",
+    t3("| Field | Value |", "| 字段 | 数值 |"),
+    "| --- | --- |",
+    ...fields.map(([key, value]) => "| " + key + " | " + value + " |"),
+    "",
+    t3("**Elapsed seconds, oldest first** ", "**原始用时（秒，从早到晚）** ") + times.join(" · "),
+    "",
+    t3(
+      "Times exclude queueing. Recorded settings match, but workflows and cached nodes may differ.",
+      "用时不含排队。记录的条件一致，实际工作流和命中缓存的节点仍可能不同。"
+    )
+  ].join("\n");
+}
+
+// src/seriesLink.ts
+function groupHash(rows) {
+  if (rows.length < 2 || rows.length > limit) return null;
+  try {
+    const list2 = rows.map(clean);
+    const [head, ...rest] = list2;
+    const wire = pack(head);
+    if (analyze(list2).groups[0]?.count !== list2.length) return null;
+    if (!rest.every((row) => pack({ ...row, ms: head.ms }) === wire)) return null;
+    return "#g1=" + wire + "!" + rest.map((r3) => r3.ms).join("!");
+  } catch {
+    return null;
+  }
+}
+function groupURL(rows, lang) {
+  const hash = groupHash(rows);
+  return hash ? site + "?lang=" + lang + hash : null;
+}
+function decodeGroup(hash) {
+  if (!hash.startsWith("#g1=") || hash.length > 520) return null;
+  const [first, ...values] = hash.slice(4).split("!");
+  const head = unpack(first);
+  if (!head || !values.length || values.length >= limit) return null;
+  if (values.some((n2) => !/^[1-9][0-9]{0,8}$/.test(n2) || Number(n2) > bounds.ms)) return null;
+  const rows = [head, ...values.map((ms) => ({ ...head, ms: Number(ms) }))];
+  return groupHash(rows) === hash ? rows : null;
+}
+function readGroupLink(input) {
+  if (input.length > 660) return null;
+  const raw = input.trim();
+  if (raw.startsWith("#g1=")) return decodeGroup(raw);
+  for (const prefix of [site, site + "?lang=en", site + "?lang=zh"]) {
+    if (raw.startsWith(prefix + "#g1=")) return decodeGroup(raw.slice(prefix.length));
+  }
+  return null;
+}
+function readSeriesFile(raw) {
+  return raw.trimStart().startsWith("{") ? readJournal(raw) : readGroupLink(raw);
+}
+function canGroup(rows) {
+  return analyze(rows).groups.length > 0;
+}
+
 // src/GroupShare.tsx
 function ShareGroup(props) {
   const [open, setOpen] = s2(false);
@@ -3369,36 +4943,44 @@ function ShareGroup(props) {
     open && /* @__PURE__ */ a3(GroupPreview, { ...props })
   ] });
 }
-function GroupPreview({ members, lang: l3, hide, demo = false }) {
+function GroupPreview({ members, lang: l3, hide: hidden, demo = false, onMask }) {
   const t3 = tr(l3);
-  const [hidden, mask] = s2(hide);
   const rows = members.map((e3) => e3.slip);
   const report = repeatMarkdown(rows, l3, hidden);
+  const href = !demo && !hidden ? groupURL(rows, l3) : null;
+  const [fallback, manual] = s2(false);
   const [notice, display] = s2("");
   const canvas = _2(null);
   const active = _2(0);
   const [available, ready] = s2(false);
   d2(() => {
     display("");
+    manual(false);
     ready(!!canvas.current && !!report && paintRepeats(canvas.current, rows, l3, hidden, demo));
     return () => {
       active.current++;
     };
-  }, [report, hidden, demo, l3]);
+  }, [report, hidden, demo, l3, href]);
   const perform = async (action) => {
     if (!report || !canvas.current) return;
     const request = ++active.current;
     const current = () => active.current === request;
     display("");
+    manual(false);
     try {
       if (action === "png") {
         const blob = await previewPNG(canvas.current, current);
         if (current()) save(blob, demo ? "renderslip-repeats-sample.png" : "renderslip-repeats.png");
+      } else if (action === "link") {
+        if (!href) return;
+        await navigator.clipboard.writeText(href);
+        if (current()) display(t3("Group link copied", "已复制复测链接"));
       } else if (!demo) {
         await navigator.clipboard.writeText(report);
         if (current()) display(t3("Report copied", "已复制报告"));
       }
     } catch {
+      if (current() && action === "link") manual(true);
       if (current())
         display(
           action === "png" ? t3("Could not save the image.", "图片保存失败。") : t3("Select and copy the text below.", "请选中下方文字手动复制。")
@@ -3408,10 +4990,17 @@ function GroupPreview({ members, lang: l3, hide, demo = false }) {
   if (!report) return null;
   return /* @__PURE__ */ a3("div", { class: "group-preview", children: [
     !demo && /* @__PURE__ */ a3("label", { class: "choice", children: [
-      /* @__PURE__ */ a3("input", { type: "checkbox", checked: hidden, onChange: (e3) => mask(e3.currentTarget.checked) }),
+      /* @__PURE__ */ a3(
+        "input",
+        {
+          type: "checkbox",
+          checked: hidden,
+          onChange: (e3) => onMask?.(e3.currentTarget.checked)
+        }
+      ),
       t3("Hide device and memory", "隐藏设备和内存")
     ] }),
-    /* @__PURE__ */ a3(
+    /* @__PURE__ */ a3(Preview, { lang: l3, canvas, stamp: report || "", children: /* @__PURE__ */ a3(
       "canvas",
       {
         class: "print",
@@ -3421,7 +5010,7 @@ function GroupPreview({ members, lang: l3, hide, demo = false }) {
         "aria-label": demo ? t3("Illustrative repeat card", "复测示例图") : t3("Repeat card for the group above", "上方复测组的分享图片"),
         ref: canvas
       }
-    ),
+    ) }),
     /* @__PURE__ */ a3("div", { class: "actions", children: [
       /* @__PURE__ */ a3("button", { disabled: !available, class: demo ? "" : "primary", onClick: () => perform("png"), children: [
         /* @__PURE__ */ a3(Icon, { name: "download", size: 16 }),
@@ -3440,6 +5029,30 @@ function GroupPreview({ members, lang: l3, hide, demo = false }) {
         }
       )
     ] }),
+    !demo && (href ? /* @__PURE__ */ a3("div", { class: "share-series", children: [
+      /* @__PURE__ */ a3("button", { class: "full", onClick: () => perform("link"), children: [
+        /* @__PURE__ */ a3(Icon, { name: "link" }),
+        t3("Copy group link", "复制复测链接")
+      ] }),
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Opens the chart in a browser. Anyone with this link can see all times, settings, device and memory.",
+        "收件人可直接打开图表，看到各次用时、参数、设备和内存。"
+      ) }),
+      fallback && /* @__PURE__ */ a3(
+        "input",
+        {
+          type: "text",
+          class: "manual",
+          "aria-label": t3("Group link", "复测链接"),
+          readOnly: true,
+          value: href,
+          onFocus: (e3) => e3.currentTarget.select()
+        }
+      )
+    ] }) : hidden && /* @__PURE__ */ a3("p", { class: "hint series-private", children: t3(
+      "Links need device details to match runs. Share the masked image or Markdown. Existing links still show hardware.",
+      "复测链接包含设备信息。可分享已隐藏硬件的图片或 Markdown，原有链接仍含设备信息。"
+    ) })),
     /* @__PURE__ */ a3("div", { class: "announce", role: "status", children: notice }),
     !demo && /* @__PURE__ */ a3("label", { class: "group-markdown", children: [
       "Markdown",
@@ -3495,10 +5108,12 @@ function History({
   query,
   change,
   onExport,
+  reportPreview,
   ...list2
 }) {
   const t3 = tr(l3);
   const shown = filterRows(rows, query);
+  const chronological = alignedWindow(rows, query);
   const filters = [
     ["all", t3("All runs", "全部记录")],
     ["sampled", t3("Sampling runs", "含采样")],
@@ -3558,21 +5173,17 @@ function History({
         }
       )
     ] }),
+    /* @__PURE__ */ a3("div", { class: "session-overview", children: [
+      /* @__PURE__ */ a3(RunStrip, { rows: chronological, lang: l3, onSelect: list2.onSelect }),
+      reportPreview !== void 0 && shown.length > 0 && /* @__PURE__ */ a3(FileReport, { rows: chronological, lang: l3, ...reportPreview })
+    ] }),
     /* @__PURE__ */ a3("div", { class: "list-legend", children: [
       /* @__PURE__ */ a3("span", { role: "status", children: l3 === "zh" ? "显示 " + shown.length + " / " + rows.length + " 条" : shown.length + " of " + rows.length + " runs" }),
       (query.text || query.filter !== "all" || query.sort !== "recent") && /* @__PURE__ */ a3("button", { class: "mini", onClick: () => change(emptyQuery), children: t3("Reset", "重置") }),
-      onExport && /* @__PURE__ */ a3(
-        "button",
-        {
-          class: "mini",
-          disabled: !shown.length,
-          onClick: () => onExport(alignedWindow(rows, query)),
-          children: [
-            /* @__PURE__ */ a3(Icon, { name: "download", size: 14 }),
-            t3("Export", "导出")
-          ]
-        }
-      )
+      onExport && /* @__PURE__ */ a3("button", { class: "mini", disabled: !shown.length, onClick: () => onExport(chronological), children: [
+        /* @__PURE__ */ a3(Icon, { name: "download", size: 14 }),
+        t3("Export", "导出")
+      ] })
     ] }),
     shown.length ? /* @__PURE__ */ a3(RunList, { lang: l3, rows: shown, ...list2 }) : /* @__PURE__ */ a3("p", { class: "hint empty-message", children: rows.length ? t3(
       "No matching runs. Clear your search or change the filter.",
@@ -3740,6 +5351,8 @@ function Repeats({
   onPair,
   onSelect,
   onExport,
+  onDuel,
+  onMask,
   hide = false,
   demo = false
 }) {
@@ -3751,6 +5364,11 @@ function Repeats({
       report.singles ? report.singles + t3(report.singles === 1 ? " single" : " singles", " 条单次记录") : "",
       report.excluded ? report.excluded + t3(" excluded", " 条未纳入") : ""
     ].filter(Boolean).join(l3 === "zh" ? "，" : ", ") }),
+    onDuel && report.groups.length > 0 && /* @__PURE__ */ a3("button", { class: "group-launch full", onClick: onDuel, children: [
+      /* @__PURE__ */ a3(Icon, { name: "groups" }),
+      report.groups.length > 1 ? t3("Compare groups", "比较复测组") : t3("Compare with a session", "与另一组记录对比"),
+      /* @__PURE__ */ a3(Icon, { name: "next", size: 14 })
+    ] }),
     !report.groups.length && /* @__PURE__ */ a3("div", { class: "empty-message", children: [
       /* @__PURE__ */ a3(Icon, { name: "chart", size: 29 }),
       /* @__PURE__ */ a3("h3", { children: t3("Match two runs", "再做一次同条件测试") }),
@@ -3804,7 +5422,8 @@ function Repeats({
             t3("Export group", "导出本组")
           ] })
         ] }),
-        !demo && /* @__PURE__ */ a3(ShareGroup, { members, lang: l3, hide }),
+        /* @__PURE__ */ a3(BatchPlan, { rows: members.map((e3) => e3.slip), lang: l3, demo }),
+        !demo && /* @__PURE__ */ a3(ShareGroup, { members, lang: l3, hide, onMask }),
         /* @__PURE__ */ a3("details", { children: [
           /* @__PURE__ */ a3("summary", { children: t3("Runs in this group", "本组记录") }),
           /* @__PURE__ */ a3(RunList, { lang: l3, rows: members, onSelect })
@@ -3832,37 +5451,68 @@ function FileHistory({
   onPair,
   onClose,
   hide,
+  onMask,
   active,
-  pinned
+  pinned,
+  startAt = "runs",
+  demo = false,
+  other
 }) {
   const [query, setQuery] = s2(emptyQuery);
-  const [showGroups, groups] = s2(false);
+  const [tab, setTab] = s2(other ? "groups" : startAt);
+  const [peer, setPeer] = s2(other);
   if (!active) return null;
   const t3 = tr(l3);
   return /* @__PURE__ */ a3("section", { class: "file-history", children: [
-    /* @__PURE__ */ a3("div", { class: "list-legend", children: [
-      /* @__PURE__ */ a3("strong", { children: [
-        t3("Session file", "本次打开的记录文件"),
-        " · ",
-        rows.length
+    !demo && /* @__PURE__ */ a3($, { children: [
+      /* @__PURE__ */ a3("div", { class: "list-legend", children: [
+        /* @__PURE__ */ a3("strong", { children: [
+          startAt === "repeats" ? t3("Shared group", "分享的复测组") : t3("Session file", "本次打开的记录文件"),
+          " ",
+          "· ",
+          rows.length
+        ] }),
+        /* @__PURE__ */ a3("button", { class: "mini", onClick: onClose, children: [
+          t3("Close file", "关闭文件"),
+          /* @__PURE__ */ a3(Icon, { name: "close", size: 15 })
+        ] })
       ] }),
-      /* @__PURE__ */ a3("button", { class: "mini", onClick: onClose, children: [
-        t3("Close file", "关闭文件"),
-        /* @__PURE__ */ a3(Icon, { name: "close", size: 15 })
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Local preview only. These runs stay outside your history.",
+        "只在本地预览，不会合并到采集记录中。"
+      ) }),
+      /* @__PURE__ */ a3("div", { class: "section-switch", children: [
+        /* @__PURE__ */ a3("button", { "aria-pressed": tab === "runs", onClick: () => setTab("runs"), children: t3("Runs", "记录") }),
+        /* @__PURE__ */ a3("button", { "aria-pressed": tab === "repeats", onClick: () => setTab("repeats"), children: t3("Repeats", "复测") }),
+        /* @__PURE__ */ a3("button", { "aria-pressed": tab === "groups", onClick: () => setTab("groups"), children: t3("Groups", "组间对比") })
       ] })
     ] }),
-    /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-      "Local preview only. These runs stay outside your history.",
-      "只在本地预览，不会合并到采集记录中。"
-    ) }),
-    /* @__PURE__ */ a3("div", { class: "section-switch", children: [
-      /* @__PURE__ */ a3("button", { "aria-pressed": !showGroups, onClick: () => groups(false), children: t3("Runs", "记录") }),
-      /* @__PURE__ */ a3("button", { "aria-pressed": showGroups, onClick: () => groups(true), children: t3("Repeats", "复测") })
-    ] }),
-    showGroups ? /* @__PURE__ */ a3(Repeats, { hide, rows, lang: l3, onPair, onSelect: onOpen }) : /* @__PURE__ */ a3(
+    tab === "groups" && !demo ? /* @__PURE__ */ a3(
+      GroupLab,
+      {
+        rows: rows.map((e3) => e3.slip),
+        lang: l3,
+        hidden: hide,
+        onMask,
+        peer,
+        onPeer: setPeer
+      }
+    ) : tab === "repeats" && !demo ? /* @__PURE__ */ a3(
+      Repeats,
+      {
+        hide,
+        onMask,
+        rows,
+        lang: l3,
+        onPair,
+        onSelect: onOpen,
+        onDuel: () => setTab("groups")
+      }
+    ) : /* @__PURE__ */ a3(
       History,
       {
         pinned,
+        reportPreview: { masked: hide, mask: onMask, demo },
         rows,
         lang: l3,
         query,
@@ -3878,10 +5528,13 @@ function ImportReceipt({
   lang: l3,
   single = false,
   onJournal,
+  onTwo,
+  seriesOnly = false,
   onRead
 }) {
   const t3 = tr(l3);
-  const [error, announce] = s2("");
+  const [error, announce] = s2(null);
+  const message = (en, zh) => [en, zh];
   const input = _2(null);
   const paste = _2(null);
   const [drag, dragging] = s2(false);
@@ -3896,52 +5549,79 @@ function ImportReceipt({
   const process = (raw) => {
     generation.current++;
     setPick([]);
-    if (raw.trimStart().startsWith("{")) {
-      const batch = readJournal(raw);
-      if (batch) {
-        announce("");
-        if (paste.current) paste.current.value = "";
-        if (onJournal && !single) onJournal(batch);
-        else {
-          const available = batch.filter(canShare);
-          if (available.length) setPick(available);
-          else announce(t3("No shareable runs in this file.", "文件中没有可用于对比的记录。"));
-        }
-        return;
+    const batch = readSeriesFile(raw);
+    if (seriesOnly && (!batch || !canGroup(batch))) {
+      announce(
+        message(
+          "Use a group link or a session with at least two matching, sampled runs and visible hardware.",
+          "请提供复测链接，或含至少两条同条件采样、保留硬件信息的整组 JSON。"
+        )
+      );
+      return;
+    }
+    if (batch) {
+      announce(null);
+      if (paste.current) paste.current.value = "";
+      if (onJournal && !single) onJournal(batch, !raw.trimStart().startsWith("{"));
+      else {
+        const available = batch.filter(canShare);
+        if (available.length) setPick(available);
+        else announce(message("No shareable runs in this file.", "文件中没有可用于对比的记录。"));
       }
+      return;
     }
     const rows = readShared(raw);
     if (!rows)
       announce(
-        t3(
+        message(
           "Use a RenderSlip receipt link or capture JSON. Examples cannot be imported.",
           "请使用有效的分享链接或插件导出的 JSON，不支持导入示例。"
         )
       );
     else if (single && rows.length !== 1)
-      announce(t3("Choose one run, not a comparison.", "请选单次记录，不能导入对比组。"));
+      announce(message("Choose one run, not a comparison.", "请选单次记录，不能导入对比组。"));
     else {
-      announce("");
+      announce(null);
       if (paste.current) paste.current.value = "";
-      onRead(rows);
+      onRead?.(rows);
     }
   };
-  const read = async (file) => {
-    if (!file) return;
+  const read = async (files) => {
     setPick([]);
     const id = ++generation.current;
+    if (!files.length || files.length > (onTwo ? 2 : 1)) {
+      announce(
+        onTwo ? message("Choose one file or two sessions.", "请选择一个文件或两份整组 JSON。") : message("Drop a single JSON file.", "每次请只拖入一个 JSON 文件。")
+      );
+      return;
+    }
     try {
-      if (file.size > 16384) {
+      if (files.some((file) => file.size > 16384)) {
         announce(
-          t3(
+          message(
             "This file is too large. Choose a RenderSlip JSON under 16 KB.",
             "文件过大。请选择不超过 16 KB 的 RenderSlip JSON。"
           )
         );
         return;
       }
-      const text2 = await file.text();
-      if (id === generation.current) process(text2);
+      const text2 = await Promise.all(files.map((file) => file.text()));
+      if (id !== generation.current) return;
+      if (text2.length === 2 && onTwo) {
+        const a4 = readSeriesFile(text2[0]), b = readSeriesFile(text2[1]);
+        if (!a4 || !b || !canGroup(a4) || !canGroup(b)) {
+          announce(
+            message(
+              "Each session needs a repeat group with visible device information. Open one file to review unmatched runs.",
+              "两份文件都需要可识别设备的复测组。可先单独打开一份文件，查看未分组原因。"
+            )
+          );
+          return;
+        }
+        announce(null);
+        if (paste.current) paste.current.value = "";
+        onTwo(a4, b);
+      } else process(text2[0]);
     } catch {
       if (id === generation.current) process("");
     }
@@ -3964,9 +5644,7 @@ function ImportReceipt({
         e3.preventDefault();
         e3.stopPropagation();
         dragging(false);
-        const files = e3.dataTransfer?.files;
-        if (files?.length === 1) void read(files[0]);
-        else announce(t3("Drop a single JSON file.", "每次请只拖入一个 JSON 文件。"));
+        void read(Array.from(e3.dataTransfer?.files || []));
       },
       onSubmit: (e3) => {
         e3.preventDefault();
@@ -3980,16 +5658,17 @@ function ImportReceipt({
             hidden: true,
             ref: input,
             accept: ".json,application/json",
+            multiple: !!onTwo,
             onChange: (e3) => {
-              const f4 = e3.currentTarget.files?.[0];
+              const files = Array.from(e3.currentTarget.files || []);
               e3.currentTarget.value = "";
-              void read(f4);
+              if (files.length) void read(files);
             }
           }
         ),
         /* @__PURE__ */ a3("button", { type: "button", onClick: () => input.current?.click(), children: [
           /* @__PURE__ */ a3(Icon, { name: "checkFile" }),
-          t3("Open receipt JSON", "打开票根 JSON")
+          seriesOnly ? t3("Choose a session JSON", "选择整组 JSON") : t3("Open receipt JSON", "打开票根 JSON")
         ] }),
         /* @__PURE__ */ a3("div", { class: "paste", children: [
           /* @__PURE__ */ a3(
@@ -3997,11 +5676,11 @@ function ImportReceipt({
             {
               type: "text",
               ref: paste,
-              "aria-label": t3("Paste receipt link", "粘贴分享链接"),
-              placeholder: t3("Paste receipt link", "粘贴分享链接"),
+              "aria-label": seriesOnly ? t3("Paste a group link", "粘贴复测链接") : t3("Paste receipt link", "粘贴分享链接"),
+              placeholder: seriesOnly ? t3("Paste a group link", "粘贴复测链接") : t3("Paste receipt link", "粘贴分享链接"),
               onInput: () => {
                 generation.current++;
-                announce("");
+                announce(null);
                 setPick([]);
               },
               maxLength: 16384,
@@ -4011,15 +5690,21 @@ function ImportReceipt({
           ),
           /* @__PURE__ */ a3("button", { type: "submit", children: t3("Open", "打开") })
         ] }),
-        /* @__PURE__ */ a3("p", { class: "hint", children: t3(
-          "Or drop a receipt or session JSON here. Read locally, without opening the link or uploading files.",
-          "也可拖入票根或整组记录 JSON。在本地解析，不访问链接，不上传文件。"
+        /* @__PURE__ */ a3("p", { class: "hint", children: seriesOnly ? t3(
+          "Drop a session JSON or paste a repeat link. Both stay local.",
+          "也可拖入整组 JSON 或粘贴复测链接。只在本地解析。"
+        ) : onTwo ? t3(
+          "Drop a receipt here, or open two session files together to compare their groups. Files stay local.",
+          "拖入票根，或一次选择两份整组 JSON 比较复测结果。文件只在本地解析。"
+        ) : t3(
+          "You can also drop a receipt or session JSON. No uploads.",
+          "也可拖入票根或整组 JSON，文件不上传。"
         ) }),
         !!pick.length && /* @__PURE__ */ a3("div", { class: "pick-run", children: [
           /* @__PURE__ */ a3("h3", { children: t3("Choose one run from the file", "从文件中选一条记录") }),
-          /* @__PURE__ */ a3(RunList, { lang: l3, rows: entries(pick), onSelect: (row) => onRead([row.slip]) })
+          /* @__PURE__ */ a3(RunList, { lang: l3, rows: entries(pick), onSelect: (row) => onRead?.([row.slip]) })
         ] }),
-        /* @__PURE__ */ a3("div", { class: "announce", role: "alert", children: error })
+        /* @__PURE__ */ a3("div", { class: "announce", role: "alert", children: error && t3(...error) })
       ]
     }
   );
@@ -4305,7 +5990,7 @@ function Archive({ session: s3, input }) {
   const t3 = tr(s3.lang);
   const [snapshot] = s2(() => input.map((r3) => r3.slip));
   const [only, setOnly] = s2(false);
-  const [hide, setHide] = s2(s3.hide);
+  const hide = s3.hide;
   const rows = only ? snapshot.filter((r3) => isSample(r3) && r3.confirmed) : snapshot;
   const counts = /* @__PURE__ */ new Map();
   for (const row of rows) {
@@ -4322,7 +6007,14 @@ function Archive({ session: s3, input }) {
       t3("Only checked sampling runs", "仅导出已核对的采样记录")
     ] }),
     /* @__PURE__ */ a3("label", { class: "choice", children: [
-      /* @__PURE__ */ a3("input", { type: "checkbox", checked: hide, onChange: (e3) => setHide(e3.currentTarget.checked) }),
+      /* @__PURE__ */ a3(
+        "input",
+        {
+          type: "checkbox",
+          checked: hide,
+          onChange: (e3) => s3.setHidden(e3.currentTarget.checked)
+        }
+      ),
       t3("Hide device and memory", "隐藏设备和内存")
     ] }),
     /* @__PURE__ */ a3("ul", { children: Array.from(counts).map(([key, count]) => /* @__PURE__ */ a3("li", { children: [
@@ -4362,6 +6054,7 @@ function Archive({ session: s3, input }) {
         ]
       }
     ),
+    /* @__PURE__ */ a3(SaveReport, { rows, lang: s3.lang, hidden: hide }),
     /* @__PURE__ */ a3("p", { class: "hint", children: t3(
       "Reopen the session JSON in this sidebar or in the viewer. Hidden hardware cannot be restored or used to group repeats.",
       "整组 JSON 可在侧栏或查看页重新打开。隐藏的设备信息无法还原，也无法用于复测分组。"
@@ -4372,7 +6065,11 @@ function Archive({ session: s3, input }) {
     ) })
   ] });
 }
-function Settings({ session: s3, onLoad }) {
+function Settings({
+  session: s3,
+  onLoad,
+  onClear
+}) {
   const t3 = tr(s3.lang);
   const [deleting, setDeleting] = s2(null);
   const confirm = deleting === s3.rows;
@@ -4433,6 +6130,7 @@ function Settings({ session: s3, onLoad }) {
             class: "danger",
             onClick: () => {
               s3.clear();
+              onClear();
               setDeleting(null);
             },
             children: t3("Clear all", "确认清空")
@@ -4504,12 +6202,12 @@ function CaptureBar({ session: s3 }) {
     }, 350);
     return () => clearInterval(timer);
   }, [!!s3.count]);
-  const t3 = tr(s3.lang), info = s3.live, running = info?.phase === "running";
+  const t3 = tr(s3.lang), info = s3.live, running2 = info?.phase === "running";
   return /* @__PURE__ */ a3("div", { class: "capture-state" + (info ? " active" : ""), children: [
     /* @__PURE__ */ a3("div", { class: "capture-bar", children: [
       /* @__PURE__ */ a3("span", { role: "status", children: [
         /* @__PURE__ */ a3("i", { class: s3.paused ? "off" : info ? "busy" : "" }),
-        s3.paused ? t3("Paused", "采集已暂停") : info ? running ? t3("Running", "执行中") : t3("Checking output", "核对结果中") : t3("Auto capture on", "自动采集已开启"),
+        s3.paused ? t3("Paused", "采集已暂停") : info ? running2 ? t3("Running", "执行中") : t3("Checking output", "核对结果中") : t3("Auto capture on", "自动采集已开启"),
         s3.count > 1 ? " · " + s3.count : ""
       ] }),
       info && /* @__PURE__ */ a3(
@@ -4538,7 +6236,7 @@ function CaptureBar({ session: s3 }) {
         }
       )
     ] }),
-    running && info.total > 0 && /* @__PURE__ */ a3("div", { class: "node-progress", children: [
+    running2 && info.total > 0 && /* @__PURE__ */ a3("div", { class: "node-progress", children: [
       /* @__PURE__ */ a3("div", { children: [
         /* @__PURE__ */ a3("span", { children: t3("Current node", "当前节点") }),
         /* @__PURE__ */ a3("strong", { children: [
@@ -4565,16 +6263,19 @@ function SessionViewer({
   lang: l3,
   onClose,
   hide = false,
-  direct = false
+  direct = false,
+  demo = false,
+  startAt,
+  peer
 }) {
   const t3 = tr(l3);
   const rows = A2(() => entries(runs), [runs]);
   const [picked, set] = s2(direct ? rows : null);
   const [pin, choose] = s2(null);
-  const [sharing, share] = s2(false);
+  const [sharing, share2] = s2(false);
   const [hidden, mask] = s2(hide);
   const back = () => {
-    if (sharing) share(false);
+    if (sharing) share2(false);
     else if (picked && !direct) set(null);
     else onClose();
   };
@@ -4623,9 +6324,13 @@ function SessionViewer({
         /* @__PURE__ */ a3(
           FileHistory,
           {
+            demo,
             active: !picked,
+            startAt,
+            other: peer,
             pinned: pin?.key,
             hide: hidden,
+            onMask: mask,
             rows,
             lang: l3,
             onOpen: (e3) => set([e3]),
@@ -4637,17 +6342,17 @@ function SessionViewer({
           /* @__PURE__ */ a3("div", { class: "list-legend", children: [
             /* @__PURE__ */ a3("button", { class: "mini", onClick: back, children: [
               /* @__PURE__ */ a3(Icon, { name: "back", size: 16 }),
-              sharing ? t3("Back to details", "返回详情") : direct ? t3("Close file", "关闭文件") : t3("All file records", "文件内全部记录")
+              sharing ? t3("Back to details", "返回详情") : direct ? t3("Close file", "关闭文件") : demo ? t3("All sample runs", "示例全部记录") : t3("All file records", "文件内全部记录")
             ] }),
-            /* @__PURE__ */ a3("span", { children: t3("Imported", "外部记录") })
+            /* @__PURE__ */ a3("span", { children: demo ? t3("Sample data", "示例数据") : t3("Imported", "外部记录") })
           ] }),
           sharing ? /* @__PURE__ */ a3(Share, { input: picked.map((e3) => e3.slip), lang: l3, hide: hidden, onHide: mask }) : /* @__PURE__ */ a3($, { children: [
             picked.length === 1 ? /* @__PURE__ */ a3($, { children: [
-              /* @__PURE__ */ a3(Ticket, { row: one.slip, lang: l3 }),
-              /* @__PURE__ */ a3(Evidence, { row: one.slip, lang: l3 })
+              /* @__PURE__ */ a3(Ticket, { row: one.slip, lang: l3, demo }),
+              /* @__PURE__ */ a3(Evidence, { row: one.slip, lang: l3, demo })
             ] }) : /* @__PURE__ */ a3(Comparison, { rows: picked.map((e3) => e3.slip), lang: l3 }),
             /* @__PURE__ */ a3("div", { class: "actions", children: [
-              picked.every((e3) => canShare(e3.slip)) && /* @__PURE__ */ a3("button", { class: "primary", onClick: () => share(true), children: [
+              !demo && picked.every((e3) => canShare(e3.slip)) && /* @__PURE__ */ a3("button", { class: "primary", onClick: () => share2(true), children: [
                 /* @__PURE__ */ a3(Icon, { name: "export" }),
                 t3("Share", "分享")
               ] }),
@@ -4681,6 +6386,194 @@ function SessionViewer({
   );
 }
 
+// src/RunProfile.tsx
+function stageName(stage, lang) {
+  const t3 = tr(lang);
+  return {
+    load: t3("Loading", "加载"),
+    prepare: t3("Inputs", "输入处理"),
+    sample: t3("Sampling", "采样"),
+    decode: t3("Decode & scale", "解码与缩放"),
+    output: t3("Output", "输出"),
+    other: t3("Other nodes", "其他节点"),
+    overlap: t3("Overlapping", "并行区间"),
+    gap: t3("Unassigned", "未归因")
+  }[stage];
+}
+function time(ms, lang) {
+  return ms < 1e3 ? ms + (lang === "zh" ? " 毫秒" : " ms") : duration(ms, lang);
+}
+function share(ms, total) {
+  const value = 100 * ms / total;
+  return value < 1 ? "<1%" : value > 99 && value < 100 ? ">99%" : Math.round(value) + "%";
+}
+function Observed({
+  timing: timing2,
+  lang,
+  groups,
+  total
+}) {
+  const t3 = tr(lang);
+  const [ordered, order] = s2(false);
+  const [visible, more] = s2(10);
+  const rows = ordered ? timing2.intervals : groups;
+  const next = Math.min(10, rows.length - visible);
+  const stage = t3("By stage", "按阶段");
+  const event = t3("Time order", "按顺序");
+  return /* @__PURE__ */ a3("section", { class: "profile-observed", "aria-label": t3("Browser estimate", "浏览器估计"), children: [
+    /* @__PURE__ */ a3("h3", { children: [
+      t3("Browser estimate", "浏览器估计"),
+      " ",
+      /* @__PURE__ */ a3("span", { children: time(total, lang) })
+    ] }),
+    /* @__PURE__ */ a3("div", { class: "profile-switch", role: "group", "aria-label": t3("Group intervals", "区间视图"), children: [
+      /* @__PURE__ */ a3("button", { type: "button", "aria-pressed": !ordered, onClick: () => order(false), children: stage }),
+      /* @__PURE__ */ a3("button", { type: "button", "aria-pressed": ordered, onClick: () => order(true), children: event })
+    ] }),
+    /* @__PURE__ */ a3("div", { "aria-hidden": "true", class: "profile-ruler", children: rows.map(({ stage: stage2, ms }, i3) => /* @__PURE__ */ a3(
+      "i",
+      {
+        "data-phase": stage2,
+        style: { width: ms / total * 100 + "%" },
+        title: stageName(stage2, lang) + " · " + time(ms, lang)
+      },
+      i3
+    )) }),
+    /* @__PURE__ */ a3("ol", { class: "profile-list", "aria-label": ordered ? event : stage, children: rows.slice(0, visible).map(({ stage: stage2, ms }, i3) => /* @__PURE__ */ a3("li", { "data-phase": stage2, children: [
+      /* @__PURE__ */ a3("span", { class: "profile-stage", children: [
+        /* @__PURE__ */ a3("i", { "aria-hidden": "true" }),
+        ordered && /* @__PURE__ */ a3("span", { class: "profile-ndx", children: i3 + 1 }),
+        stageName(stage2, lang)
+      ] }),
+      /* @__PURE__ */ a3("strong", { children: time(ms, lang) }),
+      /* @__PURE__ */ a3("span", { class: "profile-ratio", children: share(ms, total) }),
+      !ordered && /* @__PURE__ */ a3("span", { class: "profile-bar", "aria-hidden": "true", children: /* @__PURE__ */ a3("i", { style: { width: ms / total * 100 + "%" } }) })
+    ] }, i3)) }),
+    next > 0 && /* @__PURE__ */ a3("button", { type: "button", class: "profile-more", onClick: () => more((n2) => n2 + next), children: t3("Show " + next + " more", "再显示 " + next + " 段") }),
+    /* @__PURE__ */ a3("p", { children: t3(
+      "Intervals use the active nodes reported to this tab. Network and tab delays can affect them. GPU time is unavailable.",
+      "按此页收到的运行状态估计，受网络和页面延迟影响。无法据此计算 GPU 用时。"
+    ) }),
+    groups.some((i3) => i3.stage === "gap" || i3.stage === "overlap") && /* @__PURE__ */ a3("p", { children: t3(
+      "Concurrent nodes share one interval. Gaps have no identified active node.",
+      "多个节点同时运行只计一段。未归因表示没有明确的运行节点。"
+    ) })
+  ] });
+}
+function RunProfile({ profile, lang }) {
+  if (!profile) return null;
+  const t3 = tr(lang);
+  const { serverMs, queuedMs, beforeCacheMs, intervals, unavailable } = profile;
+  const groups = totals(intervals);
+  const total = groups.reduce((n2, row) => n2 + row.ms, 0);
+  const largest = groups[0];
+  const keyStat = largest ? stageName(largest.stage, lang) + " ≈ " + Math.round(100 * largest.ms / total) + "%" : queuedMs !== null ? t3("Queue ", "排队 ") + time(queuedMs, lang) : t3("Server clock", "服务端计时");
+  return /* @__PURE__ */ a3("details", { class: "run-profile", children: [
+    /* @__PURE__ */ a3("summary", { children: [
+      /* @__PURE__ */ a3(Icon, { name: "timer", size: 15 }),
+      /* @__PURE__ */ a3("span", { children: t3("Timing", "耗时明细") }),
+      /* @__PURE__ */ a3("span", { class: "profile-key", children: keyStat })
+    ] }),
+    /* @__PURE__ */ a3("section", { class: "profile-server", "aria-label": t3("Server clock", "服务端计时"), children: [
+      /* @__PURE__ */ a3("h3", { children: [
+        t3("Server clock", "服务端计时"),
+        " ",
+        /* @__PURE__ */ a3("span", { children: time(serverMs, lang) })
+      ] }),
+      /* @__PURE__ */ a3("dl", { children: [
+        beforeCacheMs !== null && /* @__PURE__ */ a3($, { children: [
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("Until cache report", "开始到缓存确认") }),
+            /* @__PURE__ */ a3("dd", { children: time(beforeCacheMs, lang) })
+          ] }),
+          /* @__PURE__ */ a3("div", { children: [
+            /* @__PURE__ */ a3("dt", { children: t3("After cache report", "缓存确认到结束") }),
+            /* @__PURE__ */ a3("dd", { children: time(serverMs - beforeCacheMs, lang) })
+          ] })
+        ] }),
+        queuedMs !== null && /* @__PURE__ */ a3("div", { class: "profile-queue", children: [
+          /* @__PURE__ */ a3("dt", { children: t3("Queue wait · excluded", "排队等待（另计）") }),
+          /* @__PURE__ */ a3("dd", { children: time(queuedMs, lang) })
+        ] })
+      ] })
+    ] }),
+    !!total && /* @__PURE__ */ a3(Observed, { timing: profile, lang, groups, total }),
+    unavailable && /* @__PURE__ */ a3("p", { children: unavailable === "lag" ? t3(
+      "Timing differs between the browser and server. The local estimate is hidden.",
+      "浏览器与服务端的计时相差较大，已隐藏本地估计。"
+    ) : unavailable === "limit" ? t3(
+      "Too many state changes to show a complete trace.",
+      "节点状态切换过多，无法展示完整区间。"
+    ) : t3("No usable running intervals were observed.", "未观察到可用的节点运行区间。") }),
+    /* @__PURE__ */ a3("p", { class: "profile-private", children: [
+      /* @__PURE__ */ a3(Icon, { name: "lock", size: 12 }),
+      t3("Cleared on reload. Excluded from exports.", "刷新后清除，不随票根导出。")
+    ] })
+  ] });
+}
+
+// src/RepeatExample.tsx
+var examples = entries(exampleRuns);
+function RepeatExample({ lang: l3, compact = false }) {
+  const t3 = tr(l3);
+  const [picked, show] = s2([]);
+  const result2 = _2(null);
+  d2(() => {
+    if (picked.length && result2.current) {
+      result2.current.focus({ preventScroll: true });
+      result2.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [picked]);
+  return /* @__PURE__ */ a3("div", { class: "sample-report", children: [
+    /* @__PURE__ */ a3("div", { class: "report-column", children: [
+      /* @__PURE__ */ a3(
+        Repeats,
+        {
+          demo: true,
+          rows: examples,
+          lang: l3,
+          onPair: (a4, b) => show([a4, b]),
+          onSelect: (entry) => show([entry])
+        }
+      ),
+      picked.length > 0 && /* @__PURE__ */ a3("div", { class: "example-result", tabIndex: -1, ref: result2, children: [
+        /* @__PURE__ */ a3("div", { class: "list-legend", children: [
+          /* @__PURE__ */ a3("strong", { children: picked.length === 2 ? t3("First vs last", "首尾两次执行") : t3("Selected run", "所选记录") }),
+          /* @__PURE__ */ a3("button", { class: "mini", onClick: () => show([]), children: [
+            t3("Close", "关闭"),
+            /* @__PURE__ */ a3(Icon, { name: "close", size: 15 })
+          ] })
+        ] }),
+        picked.length === 1 && /* @__PURE__ */ a3(Ticket, { row: picked[0].slip, demo: true, lang: l3 }),
+        picked.length === 2 && /* @__PURE__ */ a3(Comparison, { rows: picked.map((e3) => e3.slip), lang: l3 })
+      ] })
+    ] }),
+    !compact && /* @__PURE__ */ a3("div", { class: "guide", children: [
+      /* @__PURE__ */ a3("h2", { children: t3("How long does a run usually take?", "同样的设置，通常要跑多久？") }),
+      /* @__PURE__ */ a3("p", { children: t3(
+        "These five sample runs have the same recorded settings. The median gives the middle time even when a run takes longer.",
+        "这五条示例的记录条件一致。按用时排序后，取中间那次的用时作为中位数，较慢的记录也会保留。"
+      ) }),
+      /* @__PURE__ */ a3("ol", { children: [
+        /* @__PURE__ */ a3("li", { children: t3("Run the same workflow with a different seed.", "用同一工作流，更换种子后再运行。") }),
+        /* @__PURE__ */ a3("li", { children: t3(
+          "Check the output size, steps and video length.",
+          "核对输出尺寸、采样步数和成片时长。"
+        ) }),
+        /* @__PURE__ */ a3("li", { children: t3(
+          "Open Repeats in the sidebar, or open a session JSON here.",
+          "在侧栏点击「复测」，或在本页打开整组 JSON。"
+        ) })
+      ] }),
+      /* @__PURE__ */ a3(GroupPreview, { members: examples, lang: l3, hide: false, demo: true }),
+      /* @__PURE__ */ a3("p", { class: "hint", children: t3(
+        "Example data only. No performance claim is made about the listed hardware.",
+        "以上均为示例数据，不代表所列显卡的实际性能。"
+      ) })
+    ] })
+  ] });
+}
+
 // src/Panel.tsx
 function Panel({ session: s3 }) {
   const [, tick] = s2(0);
@@ -4696,6 +6589,9 @@ function Panel({ session: s3 }) {
   const [outside, source] = s2(null);
   const [archive, snapshotExport] = s2([]);
   const [file, loaded] = s2(null);
+  const [duelRows, hold] = s2([]);
+  const [peer, setPeer] = s2();
+  const [sampleView, sampleTab] = s2("run");
   const [demo, showDemo] = s2(false);
   const [removing, confirm] = s2(null);
   const [dark, theme] = s2(true);
@@ -4714,7 +6610,8 @@ function Panel({ session: s3 }) {
     choose: t3("Choose run A", "选择基准 A"),
     compare: t3("Compare runs", "对比两次执行"),
     share: t3("Share preview", "分享预览"),
-    file: t3("Open locally", "在本地打开")
+    file: t3("Open locally", "在本地打开"),
+    duel: t3("Compare groups", "复测组对比")
   };
   const changeTab = (next) => {
     switchTab(next);
@@ -4724,6 +6621,9 @@ function Panel({ session: s3 }) {
     snap(null);
     setPair([]);
     loaded(null);
+    if (!sample) sampleTab("run");
+    hold([]);
+    setPeer(void 0);
     snapshotExport([]);
     source(null);
     confirm(null);
@@ -4783,7 +6683,7 @@ function Panel({ session: s3 }) {
     }
     if (!first.current) title.current?.focus({ preventScroll: true });
     first.current = false;
-  }, [screen, selected, demo, tab, file]);
+  }, [screen, selected, demo, tab, file, sampleView]);
   y2(() => {
     const host = root.current?.getRootNode()?.host;
     if (!host) return;
@@ -4835,10 +6735,11 @@ function Panel({ session: s3 }) {
             "button",
             {
               class: "square lang",
+              lang: l3 === "en" ? "zh-CN" : "en",
               title: l3 === "en" ? "切换到中文" : "Switch to English",
               "aria-label": l3 === "en" ? "切换到中文" : "Switch to English",
               onClick: () => s3.toggleLanguage(),
-              children: l3 === "en" ? "中" : "EN"
+              children: l3 === "en" ? "中文" : "English"
             }
           ),
           home && !demo && /* @__PURE__ */ a3(
@@ -4868,6 +6769,21 @@ function Panel({ session: s3 }) {
             }
           )
         ] }),
+        home && demo && /* @__PURE__ */ a3(
+          "div",
+          {
+            class: "section-switch demo-switch",
+            role: "group",
+            "aria-label": t3("Sample views", "演示视图"),
+            children: [
+              /* @__PURE__ */ a3("button", { "aria-pressed": sampleView === "run", onClick: () => sampleTab("run"), children: t3("Run", "票根") }),
+              /* @__PURE__ */ a3("button", { "aria-pressed": sampleView === "repeats", onClick: () => sampleTab("repeats"), children: t3("Repeats", "复测") }),
+              /* @__PURE__ */ a3("button", { "aria-pressed": sampleView === "groups", onClick: () => sampleTab("groups"), children: t3("Groups", "组间对比") })
+            ]
+          }
+        ),
+        home && demo && sampleView === "repeats" && /* @__PURE__ */ a3(RepeatExample, { lang: l3, compact: true }),
+        home && demo && sampleView === "groups" && /* @__PURE__ */ a3(GroupLab, { lang: l3, rows: exampleGroups, demo: true }),
         home && !demo && /* @__PURE__ */ a3($, { children: [
           s3.rows.length > 0 && /* @__PURE__ */ a3("div", { class: "section-switch", role: "group", "aria-label": t3("Run views", "记录视图"), children: [
             /* @__PURE__ */ a3("button", { "aria-pressed": tab === "runs", onClick: () => changeTab("runs"), children: [
@@ -4886,7 +6802,7 @@ function Panel({ session: s3 }) {
           /* @__PURE__ */ a3(CaptureBar, { session: s3 })
         ] }),
         home && !r3 && /* @__PURE__ */ a3(Empty, { session: s3, example: () => reset(true), onLoad: openFile }),
-        home && r3 && tab === "history" && /* @__PURE__ */ a3($, { children: [
+        home && !demo && r3 && tab === "history" && /* @__PURE__ */ a3($, { children: [
           /* @__PURE__ */ a3(
             History,
             {
@@ -4905,18 +6821,41 @@ function Panel({ session: s3 }) {
             t3("Open receipt or session", "打开票根或整组记录")
           ] })
         ] }),
-        home && r3 && tab === "repeats" && /* @__PURE__ */ a3(
+        home && !demo && r3 && tab === "repeats" && /* @__PURE__ */ a3(
           Repeats,
           {
             rows: s3.rows,
             lang: l3,
             hide: s3.hide,
+            onMask: (v3) => s3.setHidden(v3),
             onSelect: focusRun,
+            onDuel: () => {
+              hold(s3.rows.map((e3) => e3.slip));
+              setPeer(void 0);
+              open("duel");
+            },
             onPair: (a4, b) => compare(a4.slip, b.slip),
             onExport: exportRows
           }
         ),
-        home && r3 && tab === "runs" && /* @__PURE__ */ a3($, { children: [
+        screen === "duel" && /* @__PURE__ */ a3($, { children: [
+          /* @__PURE__ */ a3("p", { class: "hint frozen-note", children: t3(
+            "Snapshot of the current session. Later runs stay out of the comparison.",
+            "已固定当前记录，新完成的任务不会混入对比。"
+          ) }),
+          /* @__PURE__ */ a3(
+            GroupLab,
+            {
+              rows: duelRows,
+              peer,
+              onPeer: setPeer,
+              hidden: s3.hide,
+              onMask: (v3) => s3.setHidden(v3),
+              lang: l3
+            }
+          )
+        ] }),
+        home && r3 && tab === "runs" && (!demo || sampleView === "run") && /* @__PURE__ */ a3($, { children: [
           !demo && selected !== null && cur?.key !== s3.rows[0]?.key && /* @__PURE__ */ a3(
             "button",
             {
@@ -4985,6 +6924,7 @@ function Panel({ session: s3 }) {
             "Baseline saved. The next run can be compared in one click.",
             "已固定基准。跑完下一次即可一键对比。"
           ) }),
+          !demo && cur && /* @__PURE__ */ a3(RunProfile, { lang: l3, profile: s3.profile(cur.key) }, cur.key),
           /* @__PURE__ */ a3(Evidence, { row: r3, lang: l3, demo }),
           !demo && /* @__PURE__ */ a3("div", { class: "history", children: [
             /* @__PURE__ */ a3("h3", { children: [
@@ -5066,6 +7006,8 @@ function Panel({ session: s3 }) {
           {
             runs: file.rows,
             direct: !file.journal,
+            peer: file.peer,
+            startAt: file.group ? "repeats" : void 0,
             lang: l3,
             hide: s3.hide,
             onClose: () => reset()
@@ -5075,11 +7017,23 @@ function Panel({ session: s3 }) {
           {
             lang: l3,
             onRead: (rows) => loaded({ rows, journal: false }),
-            onJournal: (rows) => loaded({ rows, journal: true })
+            onJournal: (rows, group) => loaded({ rows, group, journal: true }),
+            onTwo: (rows, peer2) => loaded({ rows, peer: peer2, journal: true })
           }
         )),
         screen === "archive" && /* @__PURE__ */ a3(Archive, { session: s3, input: archive }),
-        screen === "settings" && /* @__PURE__ */ a3(Settings, { session: s3, onLoad: openFile }),
+        screen === "settings" && /* @__PURE__ */ a3(
+          Settings,
+          {
+            session: s3,
+            onLoad: openFile,
+            onClear: () => {
+              setQuery(emptyQuery);
+              select(null);
+              changeTab("runs");
+            }
+          }
+        ),
         screen === "check" && snapshot && (currentVisible ? /* @__PURE__ */ a3(
           Check,
           {
@@ -5156,13 +7110,25 @@ function Panel({ session: s3 }) {
 }
 
 // src/common.css
-var common_default = ".rs {\n  --ink: #122835;\n  --sheet: #fcfaf3;\n  --signal: #ff743d;\n  --hot: #af3710;\n  --night: #0d202b;\n  --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;\n  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  --text: #19303b;\n  --muted: #52646c;\n  --line: #ced6d6;\n  --base: #f3f4f1;\n  --surface: #fff;\n  --tint: #e5eae6;\n  --accent: #a33510;\n  --edge: #bac7c8;\n  --focus: #b33c0e;\n  --act: #ff783e;\n  --danger: #ab261c;\n  --ok: #097250;\n  --dim: #4d616b;\n  color-scheme: light;\n  font: 400 14px/1.5 var(--sans);\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n  text-align: start;\n  letter-spacing: 0;\n  box-sizing: border-box;\n  text-rendering: optimizeLegibility;\n  -webkit-font-smoothing: antialiased;\n  overflow-wrap: anywhere;\n}\n.rs.dark {\n  color-scheme: dark;\n  --base: #1b2024;\n  --surface: #282e33;\n  --text: #f2f3f1;\n  --muted: #b9c1c4;\n  --line: #394148;\n  --edge: #536068;\n  --tint: #30393f;\n  --accent: #ffa277;\n  --focus: #ff995c;\n  --act: #ff854c;\n  --danger: #ffa598;\n  --ok: #6fdaab;\n  --dim: #b2babe;\n}\n.rs *,\n.rs *:before,\n.rs *:after {\n  box-sizing: border-box;\n}\n.rs :where(h1, h2, h3, p, figure, dl, dt, dd, fieldset, legend, ul) {\n  margin: 0;\n  padding: 0;\n}\n.rs :where(button, textarea, select, input) {\n  font: inherit;\n  color: inherit;\n  letter-spacing: inherit;\n  margin: 0;\n}\n.rs :where(svg) {\n  display: block;\n  flex: none;\n}\n.rs :where(button, a, summary, label.choice) {\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n}\n.rs :where(button, a, summary, select, input[type='checkbox'], .choice) {\n  cursor: pointer;\n}\n.rs :where(button, a, summary, textarea, select, input):focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs a {\n  color: inherit;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n.rs :where(button, .link-button) {\n  background: var(--surface);\n  color: var(--text);\n  border: 1px solid var(--edge);\n  padding: 8px 12px;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font-size: 13px;\n  line-height: 1.3;\n  font-weight: 600;\n  text-decoration: none;\n  min-height: 38px;\n  transition:\n    background 0.14s,\n    border-color 0.14s,\n    transform 0.14s;\n  min-width: 0;\n}\n.rs button:hover,\n.rs .link-button:hover {\n  background: var(--tint);\n  border-color: var(--muted);\n}\n.rs button:active,\n.rs .link-button:active {\n  transform: translateY(1px);\n}\n.rs button:disabled {\n  opacity: 0.65;\n  cursor: not-allowed;\n}\n.rs button.primary,\n.rs .link-button.primary {\n  color: #23170f;\n  border-color: var(--act);\n  background: var(--act);\n  font-weight: 700;\n}\n.rs button.primary:hover,\n.rs .link-button.primary:hover {\n  background: #ff9c66;\n  border-color: #ff9c66;\n}\n.rs button.soft {\n  border-color: transparent;\n  background: transparent;\n  color: var(--muted);\n}\n.rs button.soft:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs button.danger {\n  color: var(--danger);\n}\n.rs .actions {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n}\n.rs .actions > :only-child,\n.rs .actions > :last-child:nth-child(odd) {\n  grid-column: 1/-1;\n}\n.rs .actions > button {\n  padding-inline: 6px;\n}\n.rs .mark,\n.rs .mark svg {\n  display: block;\n  width: 1.42em;\n  height: 1.42em;\n  flex: none;\n}\n.rs .brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35em;\n  font-size: 18px;\n  letter-spacing: -0.045em;\n  font-weight: 725;\n  line-height: 1;\n}\n.rs .hint {\n  font-size: 13px;\n  line-height: 1.6;\n  color: var(--muted);\n  margin: 10px 0;\n}\n.rs .choice {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  line-height: 1.5;\n  min-height: 30px;\n  padding: 5px 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .choice input {\n  flex: none;\n  accent-color: var(--accent);\n  width: 17px;\n  height: 17px;\n  margin-top: 1px;\n}\n.rs .print {\n  display: block;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16/9;\n  border-radius: 10px;\n  box-shadow: 0 3px 10px #162e3814;\n}\n.rs .share-tools {\n  margin-top: 13px;\n}\n.rs .share-tools .actions {\n  margin-top: 10px;\n}\n.rs .share-tools .link-button {\n  width: 100%;\n  margin-top: 10px;\n}\n.rs .announce {\n  color: var(--accent);\n  font-size: 13px;\n  font-weight: 550;\n  line-height: 1.45;\n}\n.rs .announce:not(:empty) {\n  margin: 9px 0;\n}\n.rs .manual {\n  display: block;\n  width: 100%;\n  min-height: 100px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  border-radius: 8px;\n  font: 12px/1.45 var(--mono);\n  padding: 9px;\n}\n.rs details {\n  border-top: 1px solid var(--line);\n  margin: 14px 0;\n}\n.rs summary {\n  font-size: 13px;\n  font-weight: 600;\n  list-style: none;\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 0;\n}\n.rs summary::-webkit-details-marker {\n  display: none;\n}\n.rs summary:after {\n  content: '';\n  height: 7px;\n  width: 7px;\n  border-right: 1.6px solid;\n  border-bottom: 1.6px solid;\n  transform: rotate(45deg);\n  margin: -4px 6px 0 0;\n}\n.rs details[open] > summary:after {\n  transform: rotate(225deg);\n  margin: 4px 6px 0 0;\n}\n.rs .data-table {\n  border-collapse: collapse;\n  table-layout: fixed;\n  width: 100%;\n  font-size: 12px;\n  line-height: 1.42;\n  text-align: start;\n}\n.rs .data-table th,\n.rs .data-table td {\n  padding: 8px 4px;\n  text-align: left;\n  border-bottom: 1px solid var(--line);\n  vertical-align: top;\n}\n.rs .data-table td {\n  font-weight: 550;\n}\n.rs .data-table th {\n  font-weight: 450;\n  color: var(--muted);\n}\n.rs .data-table th:first-child {\n  width: 42%;\n}\n.rs .data-table.paired th:first-child {\n  width: 30%;\n}\n.rs .data-table thead th {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .data-table .diff td {\n  color: var(--accent);\n  font-weight: 660;\n}\n.rs .data-table .diff {\n  background: color-mix(in srgb, var(--act) 6%, transparent);\n}\n.rs .bars {\n  display: grid;\n  gap: 16px;\n  margin: 20px 0 13px;\n}\n.rs .bars > div > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .bars b {\n  color: var(--accent);\n}\n.rs .bars strong {\n  margin-left: auto;\n  text-align: right;\n}\n.rs .bar {\n  display: block;\n  height: 6px;\n  background: var(--line);\n  border-radius: 3px;\n  overflow: hidden;\n  margin-top: 8px;\n}\n.rs .bar span {\n  display: block;\n  height: 100%;\n  background: var(--muted);\n  border-radius: inherit;\n}\n.rs .bars > div + div .bar span {\n  background: var(--signal);\n}\n.rs .delta {\n  font-size: 17px;\n  font-weight: 650;\n  letter-spacing: -0.015em;\n}\n.rs .ribbon {\n  position: absolute;\n  pointer-events: none;\n  display: block;\n  overflow: hidden;\n}\n.rs .ribbon svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .rs *,\n  .rs *:before,\n  .rs *:after {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n@media (forced-colors: active) {\n  .rs button {\n    border: 1px solid ButtonText;\n  }\n  .rs .bar span,\n  .rs .r-status {\n    background: CanvasText;\n  }\n}\n.rs .import {\n  margin: 14px 0;\n}\n.rs .import > button {\n  width: 100%;\n}\n.rs .paste {\n  display: flex;\n  gap: 8px;\n  margin: 10px 0;\n}\n.rs .paste input {\n  background: var(--surface);\n  min-width: 0;\n  width: 100%;\n  border: 1px solid var(--edge);\n  border-radius: 9px;\n  font-size: 13px;\n  padding: 7px 10px;\n}\n.rs .paste input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .paste button {\n  flex: none;\n}\n.rs .share-tools .offline {\n  display: flex;\n  margin: 4px auto 0;\n}\n\n.rs [hidden] {\n  display: none !important;\n}\n.rs button.mini {\n  min-height: 32px;\n  border: none;\n  background: transparent;\n  color: var(--muted);\n  border-radius: 7px;\n  font-size: 12px;\n  font-weight: 560;\n  padding: 5px 7px;\n  gap: 5px;\n}\n.rs .mini:hover:not(:disabled),\n.rs .mini[aria-pressed='true'] {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .mini[aria-pressed='true'] {\n  color: var(--accent);\n}\n.rs .mini.danger {\n  color: var(--danger);\n}\n.rs .delta-line,\n.rs .compare-controls,\n.rs .judgement {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.rs .delta-line {\n  flex-wrap: wrap;\n  row-gap: 4px;\n}\n.rs .percent {\n  font: 600 13px/1.45 var(--mono);\n  color: var(--accent);\n  padding-inline-start: 10px;\n  border-left: 1px solid var(--edge);\n}\n.rs .judgement {\n  align-items: flex-start;\n  color: var(--muted);\n  margin: 12px 0 18px;\n  font-size: 13px;\n  line-height: 1.55;\n  gap: 7px;\n}\n.rs .judgement svg {\n  color: var(--accent);\n  margin-top: 2px;\n}\n.rs .judgement.match svg {\n  color: var(--ok);\n}\n.rs .compare-controls {\n  border-top: 1px solid var(--line);\n  padding: 9px 1px 3px;\n  justify-content: space-between;\n  font-size: 13px;\n}\n.rs .compare-controls strong {\n  font-weight: 620;\n}\n.rs .comp {\n  margin-bottom: 18px;\n}\n.rs .section-switch {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: minmax(0, 1fr);\n  border-bottom: 1px solid var(--line);\n  gap: 4px;\n}\n.rs .section-switch button {\n  padding: 6px 0;\n  font-size: 13px;\n  font-weight: 540;\n  background: none;\n  color: var(--muted);\n  gap: 6px;\n  border: none;\n  border-radius: 5px 5px 0 0;\n  position: relative;\n}\n.rs .section-switch button:hover {\n  color: var(--text);\n  background: var(--tint);\n}\n.rs .section-switch button[aria-pressed='true'] {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .section-switch button[aria-pressed='true'] svg {\n  color: var(--accent);\n}\n.rs .section-switch button[aria-pressed='true']:after {\n  content: '';\n  position: absolute;\n  inset: auto 0 -1px;\n  height: 2px;\n  background: var(--act);\n}\n.rs .baseline-line,\n.rs .pin-tag,\n.rs .baseline-line > span {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--accent);\n}\n.rs .baseline-line {\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n  justify-content: space-between;\n  padding: 1px 3px 1px 7px;\n  border-radius: 7px;\n  margin: 6px 0;\n}\n.rs .baseline-line .mini:first-child {\n  padding-inline-start: 0;\n  color: inherit;\n}\n.rs .baseline-line .mini:last-child {\n  flex: none;\n}\n.rs .pin-tag {\n  margin-top: 5px;\n  font-size: 11.5px;\n}\n.rs .runlist .pin-tag svg {\n  color: inherit;\n}\n.rs .filters {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n  margin: 6px 0;\n}\n.rs .filters .find,\n.rs .filters select {\n  border: 1px solid var(--edge);\n  border-radius: 8px;\n  font-size: 13px;\n  min-height: 37px;\n  min-width: 0;\n  background: var(--surface);\n  color: var(--text);\n  padding: 6px 7px;\n}\n.rs .filters .find {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-inline: 11px;\n  color: var(--muted);\n  grid-column: 1/-1;\n}\n.rs .find input {\n  font-size: inherit;\n  min-width: 0;\n  width: 100%;\n  background: none;\n  outline: none;\n  border: 0;\n  padding: 0;\n  color: var(--text);\n}\n.rs .find input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .find:focus-within {\n  outline: 2px solid var(--focus);\n  outline-offset: 2px;\n}\n.rs .list-legend {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  color: var(--muted);\n  min-height: 38px;\n}\n.rs .list-legend strong {\n  color: var(--text);\n  font-size: 14px;\n}\n.rs .list-legend [role='status'] {\n  margin-inline-end: auto;\n}\n.rs .list-legend .mini:last-child {\n  color: var(--accent);\n}\n.rs .list-legend .mini:first-child {\n  margin-left: -5px;\n}\n.rs .list-legend > .mini:disabled {\n  color: var(--muted);\n}\n.rs .journal .runlist li + li {\n  border-top: 1px solid var(--line);\n}\n.rs .journal .runlist button {\n  border-radius: 6px;\n  padding-block: 12px;\n}\n.rs .empty-message {\n  padding: 20px 8px 12px;\n  text-align: center;\n}\n.rs .empty-message svg {\n  margin: 0 auto 12px;\n  color: var(--accent);\n}\n.rs .empty-message h3 {\n  font-size: 17px;\n  letter-spacing: -0.015em;\n}\n.rs .import {\n  border-radius: 8px;\n}\n.rs .import.dragging {\n  outline: 2px dashed var(--accent);\n  outline-offset: 5px;\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n}\n.rs .pick-run {\n  grid-column: 1/-1;\n  max-height: min(44vh, 360px);\n  overflow: auto;\n  scrollbar-width: thin;\n  padding: 4px 7px;\n}\n.rs .pick-run h3 {\n  font-size: 14px;\n  margin-bottom: 6px;\n}\n.rs .file-history .hint {\n  margin: 2px 0 12px;\n}\n.rs .file-history .section-switch {\n  margin-bottom: 14px;\n}\n.rs .file-detail > .list-legend {\n  margin-bottom: 12px;\n}\n.rs .file-detail > .actions {\n  margin-top: 16px;\n}\n.rs .share-more {\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--line);\n}\n.rs .share-more .actions {\n  margin-top: 0;\n}\n.rs .share-more[open] {\n  padding-bottom: 9px;\n}\n.rs .share-main .soft {\n  color: var(--text);\n  border-color: var(--line);\n  font-weight: 550;\n}\n.rs .share-main .soft:hover {\n  background: var(--tint);\n  border-color: var(--edge);\n}\n.rs .share-tools .announce:empty {\n  display: none;\n}\n.rs .share-tools .choice {\n  align-items: center;\n}\n.rs .share-tools .choice input {\n  margin: 0;\n}\n.rs .manual:focus {\n  outline: 2px solid var(--focus);\n}\n.rs .session-view:focus,\n.rs .example-result:focus {\n  outline: none;\n}\n.rs .example-result,\n.rs .session-view {\n  scroll-margin-top: 18px;\n}\n";
+var common_default = ".rs {\n  --ink: #122835;\n  --teal: #127476;\n  --paper-shadow: 0 2px 3px #16334507, 0 12px 28px -18px #1434492a;\n  --sheet: #fcfaf3;\n  --signal: #ff743d;\n  --hot: #af3710;\n  --night: #0d202b;\n  --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;\n  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  --text: #122e3e;\n  --muted: #506570;\n  --line: #d3dfe4;\n  --base: #edf2f4;\n  --surface: #fff;\n  --tint: #e0e9ed;\n  --accent: #a33510;\n  --edge: #b7c8d0;\n  --focus: #b33c0e;\n  --act: #ff783e;\n  --danger: #ab261c;\n  --ok: #097250;\n  --dim: #4d616b;\n  color-scheme: light;\n  font: 400 14px/1.5 var(--sans);\n  color: var(--text);\n  font-variant-numeric: tabular-nums;\n  text-align: start;\n  letter-spacing: 0;\n  box-sizing: border-box;\n  text-rendering: optimizeLegibility;\n  -webkit-font-smoothing: antialiased;\n  overflow-wrap: anywhere;\n}\n.rs.dark {\n  color-scheme: dark;\n  --base: #111b27;\n  --teal: #74d4cc;\n  --paper-shadow: 0 14px 38px -21px #0005;\n  --surface: #1a2836;\n  --text: #f0f5f9;\n  --muted: #b2c3cf;\n  --line: #304251;\n  --edge: #52697b;\n  --tint: #243745;\n  --accent: #ffa277;\n  --focus: #ff995c;\n  --act: #ff864c;\n  --danger: #ffa598;\n  --ok: #6fdaab;\n  --dim: #b2babe;\n}\n.rs *,\n.rs *:before,\n.rs *:after {\n  box-sizing: border-box;\n}\n.rs :where(h1, h2, h3, p, figure, dl, dt, dd, fieldset, legend, ul) {\n  margin: 0;\n  padding: 0;\n}\n.rs :where(button, textarea, select, input) {\n  font: inherit;\n  color: inherit;\n  letter-spacing: inherit;\n  margin: 0;\n}\n.rs :where(svg) {\n  display: block;\n  flex: none;\n}\n.rs :where(button, a, summary, label.choice) {\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n}\n.rs :where(button, a, summary, select, input[type='checkbox'], .choice) {\n  cursor: pointer;\n}\n.rs :where(button, a, summary, textarea, select, input):focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs a {\n  color: inherit;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n.rs :where(button, .link-button) {\n  background: var(--surface);\n  color: var(--text);\n  border: 1px solid var(--edge);\n  padding: 8px 12px;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font-size: 13px;\n  line-height: 1.3;\n  font-weight: 600;\n  text-decoration: none;\n  min-height: 38px;\n  transition:\n    background 0.14s,\n    border-color 0.14s,\n    transform 0.14s;\n  min-width: 0;\n}\n.rs button:hover,\n.rs .link-button:hover {\n  background: var(--tint);\n  border-color: var(--muted);\n}\n.rs button:active,\n.rs .link-button:active {\n  transform: translateY(1px);\n}\n.rs button:disabled {\n  opacity: 0.65;\n  cursor: not-allowed;\n}\n.rs button.primary,\n.rs .link-button.primary {\n  color: #23170f;\n  border-color: var(--act);\n  background: var(--act);\n  font-weight: 700;\n}\n.rs button.primary:hover,\n.rs .link-button.primary:hover {\n  background: #ff9c66;\n  border-color: #ff9c66;\n}\n.rs button.soft {\n  border-color: transparent;\n  background: transparent;\n  color: var(--muted);\n}\n.rs button.soft:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs button.danger {\n  color: var(--danger);\n}\n.rs .actions {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n}\n.rs .actions > :only-child,\n.rs .actions > :last-child:nth-child(odd) {\n  grid-column: 1/-1;\n}\n.rs .actions > button {\n  padding-inline: 6px;\n}\n.rs .mark,\n.rs .mark svg {\n  display: block;\n  width: 1.42em;\n  height: 1.42em;\n  flex: none;\n}\n.rs .brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35em;\n  font-size: 18px;\n  letter-spacing: -0.045em;\n  font-weight: 725;\n  line-height: 1;\n}\n.rs .hint {\n  font-size: 13px;\n  line-height: 1.6;\n  color: var(--muted);\n  margin: 10px 0;\n}\n.rs .choice {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  line-height: 1.5;\n  min-height: 30px;\n  padding: 5px 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .choice input {\n  flex: none;\n  accent-color: var(--accent);\n  width: 17px;\n  height: 17px;\n  margin-top: 1px;\n}\n.rs .print {\n  display: block;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 16/9;\n  border-radius: 10px;\n  box-shadow: 0 3px 10px #162e3814;\n}\n.rs .share-tools {\n  margin-top: 13px;\n}\n.rs .share-tools .actions {\n  margin-top: 10px;\n}\n.rs .share-tools .link-button {\n  width: 100%;\n  margin-top: 10px;\n}\n.rs .announce {\n  color: var(--accent);\n  font-size: 13px;\n  font-weight: 550;\n  line-height: 1.45;\n}\n.rs .announce:not(:empty) {\n  margin: 9px 0;\n}\n.rs .manual {\n  display: block;\n  width: 100%;\n  min-height: 100px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  border-radius: 8px;\n  font: 12px/1.45 var(--mono);\n  padding: 9px;\n}\n.rs details {\n  border-top: 1px solid var(--line);\n  margin: 14px 0;\n}\n.rs summary {\n  font-size: 13px;\n  font-weight: 600;\n  list-style: none;\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 0;\n}\n.rs summary::-webkit-details-marker {\n  display: none;\n}\n.rs summary:after {\n  content: '';\n  height: 7px;\n  width: 7px;\n  border-right: 1.6px solid;\n  border-bottom: 1.6px solid;\n  transform: rotate(45deg);\n  margin: -4px 6px 0 0;\n}\n.rs details[open] > summary:after {\n  transform: rotate(225deg);\n  margin: 4px 6px 0 0;\n}\n.rs .data-table {\n  border-collapse: collapse;\n  table-layout: fixed;\n  width: 100%;\n  font-size: 12px;\n  line-height: 1.42;\n  text-align: start;\n}\n.rs .data-table th,\n.rs .data-table td {\n  padding: 8px 4px;\n  text-align: left;\n  border-bottom: 1px solid var(--line);\n  vertical-align: top;\n}\n.rs .data-table td {\n  font-weight: 550;\n}\n.rs .data-table th {\n  font-weight: 450;\n  color: var(--muted);\n}\n.rs .data-table th:first-child {\n  width: 42%;\n}\n.rs .data-table.paired th:first-child {\n  width: 30%;\n}\n.rs .data-table thead th {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .data-table .diff td {\n  color: var(--accent);\n  font-weight: 660;\n}\n.rs .data-table .diff {\n  background: color-mix(in srgb, var(--act) 6%, transparent);\n}\n.rs .bars {\n  display: grid;\n  gap: 16px;\n  margin: 20px 0 13px;\n}\n.rs .bars > div > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  font-weight: 500;\n}\n.rs .bars b {\n  color: var(--accent);\n}\n.rs .bars strong {\n  margin-left: auto;\n  text-align: right;\n}\n.rs .bar {\n  display: block;\n  height: 6px;\n  background: var(--line);\n  border-radius: 3px;\n  overflow: hidden;\n  margin-top: 8px;\n}\n.rs .bar span {\n  display: block;\n  height: 100%;\n  background: var(--muted);\n  border-radius: inherit;\n}\n.rs .bars > div + div .bar span {\n  background: var(--signal);\n}\n.rs .delta {\n  font-size: 17px;\n  font-weight: 650;\n  letter-spacing: -0.015em;\n}\n.rs .ribbon {\n  position: absolute;\n  pointer-events: none;\n  display: block;\n  overflow: hidden;\n}\n.rs .ribbon svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n@media (prefers-reduced-motion: reduce) {\n  .rs *,\n  .rs *:before,\n  .rs *:after {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n@media (forced-colors: active) {\n  .rs button {\n    border: 1px solid ButtonText;\n  }\n  .rs .bar span,\n  .rs .r-status {\n    background: CanvasText;\n  }\n}\n.rs .import {\n  margin: 14px 0;\n}\n.rs .import > button {\n  width: 100%;\n}\n.rs .paste {\n  display: flex;\n  gap: 8px;\n  margin: 10px 0;\n}\n.rs .paste input {\n  background: var(--surface);\n  min-width: 0;\n  width: 100%;\n  border: 1px solid var(--edge);\n  border-radius: 9px;\n  font-size: 13px;\n  padding: 7px 10px;\n}\n.rs .paste input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .paste button {\n  flex: none;\n}\n.rs .share-tools .offline {\n  display: flex;\n  margin: 4px auto 0;\n}\n\n.rs [hidden] {\n  display: none !important;\n}\n.rs button.mini {\n  min-height: 32px;\n  border: none;\n  background: transparent;\n  color: var(--muted);\n  border-radius: 7px;\n  font-size: 12px;\n  font-weight: 560;\n  padding: 5px 7px;\n  gap: 5px;\n}\n.rs .mini:hover:not(:disabled),\n.rs .mini[aria-pressed='true'] {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .mini[aria-pressed='true'] {\n  color: var(--accent);\n}\n.rs .mini.danger {\n  color: var(--danger);\n}\n.rs .delta-line,\n.rs .compare-controls,\n.rs .judgement {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.rs .delta-line {\n  flex-wrap: wrap;\n  row-gap: 4px;\n}\n.rs .percent {\n  font: 600 13px/1.45 var(--mono);\n  color: var(--accent);\n  padding-inline-start: 10px;\n  border-left: 1px solid var(--edge);\n}\n.rs .judgement {\n  align-items: flex-start;\n  color: var(--muted);\n  margin: 12px 0 18px;\n  font-size: 13px;\n  line-height: 1.55;\n  gap: 7px;\n}\n.rs .judgement svg {\n  color: var(--accent);\n  margin-top: 2px;\n}\n.rs .judgement.match svg {\n  color: var(--ok);\n}\n.rs .compare-controls {\n  border-top: 1px solid var(--line);\n  padding: 9px 1px 3px;\n  justify-content: space-between;\n  font-size: 13px;\n}\n.rs .compare-controls strong {\n  font-weight: 620;\n}\n.rs .comp {\n  margin-bottom: 18px;\n}\n.rs .section-switch {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: minmax(0, 1fr);\n  border-bottom: 1px solid var(--line);\n  gap: 4px;\n}\n.rs .section-switch button {\n  padding: 6px 0;\n  font-size: 13px;\n  font-weight: 540;\n  background: none;\n  color: var(--muted);\n  gap: 6px;\n  border: none;\n  border-radius: 5px 5px 0 0;\n  position: relative;\n}\n.rs .section-switch button:hover {\n  color: var(--text);\n  background: var(--tint);\n}\n.rs .section-switch button[aria-pressed='true'] {\n  color: var(--text);\n  font-weight: 650;\n}\n.rs .section-switch button[aria-pressed='true'] svg {\n  color: var(--accent);\n}\n.rs .section-switch button[aria-pressed='true']:after {\n  content: '';\n  position: absolute;\n  inset: auto 0 -1px;\n  height: 2px;\n  background: var(--act);\n}\n.rs .baseline-line,\n.rs .pin-tag,\n.rs .baseline-line > span {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--accent);\n}\n.rs .baseline-line {\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n  justify-content: space-between;\n  padding: 1px 3px 1px 7px;\n  border-radius: 7px;\n  margin: 6px 0;\n}\n.rs .baseline-line .mini:first-child {\n  padding-inline-start: 0;\n  color: inherit;\n}\n.rs .baseline-line .mini:last-child {\n  flex: none;\n}\n.rs .pin-tag {\n  margin-top: 5px;\n  font-size: 11.5px;\n}\n.rs .runlist .pin-tag svg {\n  color: inherit;\n}\n.rs .filters {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 7px;\n  margin: 6px 0;\n}\n.rs .filters .find,\n.rs .filters select {\n  border: 1px solid var(--edge);\n  border-radius: 8px;\n  font-size: 13px;\n  min-height: 37px;\n  min-width: 0;\n  background: var(--surface);\n  color: var(--text);\n  padding: 6px 7px;\n}\n.rs .filters .find {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-inline: 11px;\n  color: var(--muted);\n  grid-column: 1/-1;\n}\n.rs .find input {\n  font-size: inherit;\n  min-width: 0;\n  width: 100%;\n  background: none;\n  outline: none;\n  border: 0;\n  padding: 0;\n  color: var(--text);\n}\n.rs .find input::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}\n.rs .find:focus-within {\n  outline: 2px solid var(--focus);\n  outline-offset: 2px;\n}\n.rs .list-legend {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  color: var(--muted);\n  min-height: 38px;\n}\n.rs .list-legend strong {\n  color: var(--text);\n  font-size: 14px;\n}\n.rs .list-legend [role='status'] {\n  margin-inline-end: auto;\n}\n.rs .list-legend .mini:last-child {\n  color: var(--accent);\n}\n.rs .list-legend .mini:first-child {\n  margin-left: -5px;\n}\n.rs .list-legend > .mini:disabled {\n  color: var(--muted);\n}\n.rs .journal .runlist li + li {\n  border-top: 1px solid var(--line);\n}\n.rs .journal .runlist button {\n  border-radius: 6px;\n  padding-block: 12px;\n}\n.rs .empty-message {\n  padding: 20px 8px 12px;\n  text-align: center;\n}\n.rs .empty-message svg {\n  margin: 0 auto 12px;\n  color: var(--accent);\n}\n.rs .empty-message h3 {\n  font-size: 17px;\n  letter-spacing: -0.015em;\n}\n.rs .import {\n  border-radius: 8px;\n}\n.rs .import.dragging {\n  outline: 2px dashed var(--accent);\n  outline-offset: 5px;\n  background: color-mix(in srgb, var(--act) 8%, transparent);\n}\n.rs .pick-run {\n  grid-column: 1/-1;\n  max-height: min(44vh, 360px);\n  overflow: auto;\n  scrollbar-width: thin;\n  padding: 4px 7px;\n}\n.rs .pick-run h3 {\n  font-size: 14px;\n  margin-bottom: 6px;\n}\n.rs .file-history .hint {\n  margin: 2px 0 12px;\n}\n.rs .file-history .section-switch {\n  margin-bottom: 14px;\n}\n.rs .file-detail > .list-legend {\n  margin-bottom: 12px;\n}\n.rs .file-detail > .actions {\n  margin-top: 16px;\n}\n.rs .share-more {\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--line);\n}\n.rs .share-more .actions {\n  margin-top: 0;\n}\n.rs .share-more[open] {\n  padding-bottom: 9px;\n}\n.rs .share-main .soft {\n  color: var(--text);\n  border-color: var(--line);\n  font-weight: 550;\n}\n.rs .share-main .soft:hover {\n  background: var(--tint);\n  border-color: var(--edge);\n}\n.rs .share-tools .announce:empty {\n  display: none;\n}\n.rs .share-tools .choice {\n  align-items: center;\n}\n.rs .share-tools .choice input {\n  margin: 0;\n}\n.rs .manual:focus {\n  outline: 2px solid var(--focus);\n}\n.rs .session-view:focus,\n.rs .example-result:focus {\n  outline: none;\n}\n.rs .example-result,\n.rs .session-view {\n  scroll-margin-top: 18px;\n}\n";
 
 // src/journal.css
-var journal_default = ".rs .ticket {\n  --pad: clamp(14px, 5.6cqw, 24px);\n  position: relative;\n  color: var(--ink);\n  background: var(--sheet);\n  border-radius: 14px;\n  box-shadow:\n    0 2px 4px #1128300c,\n    0 10px 28px -10px #06192624;\n  isolation: isolate;\n}\n.rs .ticket-head {\n  color: #fcfaf4;\n  position: relative;\n  overflow: hidden;\n  background: #102732;\n  border-radius: 13px 13px 0 0;\n  padding: var(--pad);\n  isolation: isolate;\n}\n.rs .ticket-head:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  border: 1px solid #ffffff0d;\n  z-index: -1;\n}\n.rs .ticket-head .ribbon {\n  width: 79%;\n  height: auto;\n  bottom: -3%;\n  right: -23%;\n  opacity: 0.93;\n  z-index: -2;\n  mask-image: linear-gradient(to right, transparent 0%, #0003 14%, #000 42%);\n}\n.rs .ticket-head:before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  background:\n    linear-gradient(90deg, #122b39 1%, #122b39c9 40%, #0c1d2700 83%),\n    linear-gradient(0deg, #0f222ff0 2%, #0e233100 36%);\n}\n.rs .ticket-kicker {\n  display: flex;\n  gap: 10px;\n  align-items: baseline;\n  font-weight: 550;\n  font-size: 12px;\n  line-height: 1.4;\n  color: #c1d2da;\n}\n.rs .ticket-kicker > span + span {\n  font: 500 10px/1 var(--mono);\n  letter-spacing: 0.065em;\n  opacity: 0.9;\n}\n.rs .digits {\n  display: block;\n  width: max-content;\n  max-width: 100%;\n  margin: 9px 0 18px -2px;\n  font:\n    700 clamp(38px, 17.7cqw, 76px)/1 'Inter',\n    'Segoe UI',\n    Arial,\n    sans-serif;\n  letter-spacing: -0.06em;\n  text-shadow: 0 2px 14px #0c1e298c;\n}\n.rs .digits.longer {\n  font-size: clamp(30px, 12.5cqw, 58px);\n}\n.rs .digits.wording {\n  font: 660 clamp(22px, 8.6cqw, 34px)/1.25 var(--sans);\n  letter-spacing: -0.02em;\n  margin: 14px 0 17px;\n}\n.rs .ticket-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 9px;\n  font-size: 14px;\n  line-height: 1.4;\n  font-weight: 600;\n  color: #f5f6f3;\n}\n.rs .ticket-label i {\n  height: 11px;\n  border-right: 1px solid #79929c;\n}\n.rs .ticket-body {\n  padding: calc(var(--pad) - 1px) var(--pad) 13px;\n}\n.rs .ticket-body dl {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.rs .ticket-body dl div,\n.rs .factor {\n  display: flex;\n  gap: 12px;\n  align-items: baseline;\n  justify-content: space-between;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.rs .ticket-body dt {\n  flex: none;\n  color: #536268;\n  font-size: 12px;\n}\n.rs .ticket-body dd {\n  text-align: right;\n  font-weight: 610;\n}\n.rs .factor {\n  margin: 14px 0 0;\n  padding: 9px 0 0;\n  border-top: 1px solid #deded6;\n  font-size: 12px;\n  color: #4e606a;\n}\n.rs .factor strong {\n  font-size: 16px;\n  color: #a7370e;\n}\n.rs .tear {\n  height: 1px;\n  margin: 15px calc(0px - var(--pad)) 13px;\n  background: repeating-linear-gradient(90deg, #bbc5c4 0 5px, transparent 5px 10px);\n  position: relative;\n}\n.rs .tear:before,\n.rs .tear:after {\n  content: '';\n  display: block;\n  position: absolute;\n  top: -7px;\n  width: 15px;\n  height: 15px;\n  border-radius: 50%;\n  background: var(--base);\n}\n.rs .tear:before {\n  left: -8px;\n}\n.rs .tear:after {\n  right: -8px;\n}\n.rs .evidence {\n  display: flex;\n  gap: 5px;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  color: #455861;\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n}\n.rs .evidence span {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.rs .runlist {\n  list-style: none;\n  margin: 0 -5px;\n}\n.rs .runlist button {\n  display: grid;\n  grid-template-columns: 6px minmax(0, 1fr) 14px;\n  gap: 8px;\n  text-align: left;\n  width: 100%;\n  padding: 10px 8px;\n  border: none;\n  background: transparent;\n  font-weight: 400;\n}\n.rs .runlist button[aria-current],\n.rs .runlist button:hover {\n  background: var(--tint);\n}\n.rs .r-line {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 5px;\n  font-size: 13px;\n}\n.rs .r-line b {\n  font-weight: 620;\n}\n.rs .r-line strong {\n  font-weight: 600;\n  text-align: right;\n}\n.rs .r-status {\n  display: block;\n  width: 6px;\n  height: 6px;\n  align-self: start;\n  margin-top: 6px;\n  border-radius: 50%;\n  background: var(--muted);\n}\n.rs .r-status.sampled {\n  background: var(--ok);\n}\n.rs .r-status.failed,\n.rs .r-status.oom {\n  background: var(--danger);\n}\n.rs .r-status.exported {\n  background: var(--accent);\n}\n.rs .r-detail {\n  display: block;\n  color: var(--muted);\n  font-size: 11.5px;\n  line-height: 1.45;\n  margin-top: 4px;\n}\n.rs .runlist svg {\n  color: var(--muted);\n}\n\n.rs .sample-count {\n  font-size: 13px;\n  color: var(--muted);\n  margin: 6px 0 13px;\n}\n.rs .group-report {\n  container-type: inline-size;\n  background: var(--surface);\n  padding: 16px clamp(12px, 4cqw, 22px) 0;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  margin-bottom: 15px;\n  box-shadow: 0 3px 8px -4px #11243312;\n}\n.rs .group-heading,\n.rs .trend figcaption {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n}\n.rs .group-heading h3 {\n  font-size: 17px;\n  line-height: 1.35;\n  letter-spacing: -0.025em;\n  font-weight: 670;\n}\n.rs .group-heading > span {\n  font-size: 12px;\n  font-weight: 580;\n  color: var(--muted);\n  flex: none;\n}\n.rs .group-by {\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n  margin-top: 3px;\n}\n.rs .group-stats {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px 6px;\n  border-top: 1px solid var(--line);\n  margin: 15px 0 4px;\n  padding-top: 12px;\n}\n.rs .group-stats div:first-child {\n  grid-column: 1/-1;\n}\n.rs .group-stats dt {\n  font-size: 12px;\n  color: var(--muted);\n  font-weight: 500;\n}\n.rs .group-stats dd {\n  font-size: clamp(13px, 5.9cqw, 18px);\n  font-weight: 630;\n  letter-spacing: -0.02em;\n  line-height: 1.25;\n  margin-top: 3px;\n}\n.rs .group-stats div:first-child dd {\n  font-size: clamp(24px, 11.4cqw, 36px);\n  letter-spacing: -0.045em;\n  color: var(--text);\n}\n.rs .group-stats div:first-child dt {\n  color: var(--accent);\n  font-weight: 620;\n}\n.rs .trend {\n  margin: 13px 0 16px;\n}\n\n.rs .trend svg {\n  width: 100%;\n  height: auto;\n  display: block;\n  overflow: visible;\n}\n.rs .graph-area {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: stretch;\n  column-gap: 9px;\n  margin: 7px 0;\n}\n.rs .graph-labels {\n  font: 500 clamp(10px, 3.5cqw, 12px)/1 var(--mono);\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  color: var(--muted);\n  text-align: end;\n}\n.rs .graph-labels span {\n  display: flex;\n  align-items: center;\n  justify-content: end;\n  height: 22%;\n}\n.rs .graph-labels.flat {\n  justify-content: center;\n}\n.rs .trace {\n  position: relative;\n  align-self: center;\n  border-radius: 3px;\n}\n.rs .trace input[type='range'] {\n  appearance: none;\n  width: 100%;\n  height: 100%;\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  cursor: crosshair;\n  touch-action: pan-y;\n}\n.rs .trace input[type='range']::-webkit-slider-thumb {\n  appearance: none;\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace input[type='range']::-moz-range-thumb {\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace:has(input:focus-visible) {\n  outline: 2px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs .trend figcaption strong {\n  color: var(--text);\n  font-size: 12px;\n  font-weight: 600;\n  text-align: start;\n}\n.rs .trend figcaption span {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n.rs .trend figcaption span:before {\n  content: '';\n  display: inline-block;\n  width: 17px;\n  border-top: 1px dashed;\n}\n.rs .plot-range {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 11px;\n  color: var(--muted);\n  grid-column: 2;\n}\n\n.rs .trend figcaption {\n  font-size: 11px;\n  color: var(--muted);\n  line-height: 1.5;\n  text-align: center;\n}\n.rs .group-report .actions > button {\n  font-size: 12px;\n  padding-inline: 3px;\n  gap: 5px;\n  line-height: 1.34;\n}\n.rs .group-report details {\n  margin: 13px 0 0;\n}\n.rs .group-report summary {\n  font-weight: 550;\n  color: var(--muted);\n}\n.rs .group-report details[open] {\n  padding-bottom: 6px;\n}\n.rs .group-report details + details {\n  margin-top: 0;\n}\n.rs .group-report .group-copy button {\n  width: 100%;\n  margin-bottom: 7px;\n}\n.rs .group-report .group-copy .choice {\n  padding: 0 0 8px;\n}\n.rs .group-report .manual {\n  margin-bottom: 8px;\n}\n.rs .repeat-rules p {\n  margin-top: 0;\n}\n@container (min-width:360px) {\n  .rs .group-report .group-stats {\n    grid-template-columns: 1.3fr 1fr 1fr;\n    align-items: baseline;\n    column-gap: 12px;\n  }\n  .rs .group-report .group-stats div:first-child {\n    grid-column: auto;\n  }\n  .rs .group-report .group-stats div:first-child dd {\n    font-size: clamp(21px, 5.6cqw, 34px);\n  }\n  .rs .group-report .group-stats dd {\n    font-size: clamp(16px, 4.2cqw, 24px);\n  }\n  .rs .group-report .actions > button {\n    font-size: 14px;\n  }\n  .rs .group-report .trend figcaption,\n  .rs .group-report .plot-range {\n    font-size: 12px;\n  }\n  .rs .group-report .trend figcaption strong {\n    font-size: 14px;\n  }\n}\n@container (max-width:285px) {\n  .rs .filters select {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .group-report .actions {\n    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));\n  }\n  .rs .group-report .actions > button {\n    font-size: 12px;\n  }\n}\n@media (forced-colors: active) {\n  .rs .section-switch button[aria-pressed='true'] {\n    border-bottom: 2px solid SelectedItem;\n  }\n  .rs .trend path,\n  .rs .trend circle {\n    stroke: CanvasText;\n  }\n}\n.rs .group-preview .actions {\n  margin: 10px 0 12px;\n}\n.rs .group-preview .group-markdown {\n  display: block;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1.6;\n}\n.rs .group-preview .manual {\n  margin-top: 5px;\n  min-height: 100px;\n  resize: vertical;\n}\n.rs .group-preview .print {\n  margin: 5px 0 12px;\n  border-radius: 8px;\n}\n.rs .group-report .group-preview .actions button {\n  margin: 0;\n}\n@container (max-width:300px) {\n  .rs .group-preview .actions {\n    grid-template-columns: 1fr;\n  }\n}\n.rs .unmatched ul {\n  list-style: none;\n}\n.rs .unmatched button {\n  display: flex;\n  width: 100%;\n  justify-content: space-between;\n  background: transparent;\n  border: none;\n  padding: 9px 5px;\n  text-align: left;\n  font-size: 13px;\n}\n.rs .unmatched button:hover {\n  background: var(--tint);\n}\n.rs .unmatched b {\n  font-weight: 600;\n  line-height: 1.45;\n}\n.rs .unmatched button span span {\n  display: block;\n  font-size: 12px;\n  font-weight: 450;\n  margin-top: 4px;\n  color: var(--muted);\n}\n.rs .unmatched button svg {\n  color: var(--muted);\n}\n.rs .group-by {\n  text-wrap: pretty;\n}\n";
+var journal_default = ".rs .ticket {\n  --pad: clamp(14px, 5.6cqw, 24px);\n  position: relative;\n  color: var(--ink);\n  background: var(--sheet);\n  border-radius: 14px;\n  box-shadow:\n    0 2px 4px #1128300c,\n    0 10px 28px -10px #06192624;\n  isolation: isolate;\n}\n.rs .ticket-head {\n  color: #fcfaf4;\n  position: relative;\n  overflow: hidden;\n  background: #102732;\n  border-radius: 13px 13px 0 0;\n  padding: var(--pad);\n  isolation: isolate;\n}\n.rs .ticket-head:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  border: 1px solid #ffffff0d;\n  z-index: -1;\n}\n.rs .ticket-head .ribbon {\n  width: 79%;\n  height: auto;\n  bottom: -3%;\n  right: -23%;\n  opacity: 0.93;\n  z-index: -2;\n  mask-image: linear-gradient(to right, transparent 0%, #0003 14%, #000 42%);\n}\n.rs .ticket-head:before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  background:\n    linear-gradient(90deg, #122b39 1%, #122b39c9 40%, #0c1d2700 83%),\n    linear-gradient(0deg, #0f222ff0 2%, #0e233100 36%);\n}\n.rs .ticket-kicker {\n  display: flex;\n  gap: 10px;\n  align-items: baseline;\n  font-weight: 550;\n  font-size: 12px;\n  line-height: 1.4;\n  color: #c1d2da;\n}\n.rs .ticket-kicker > span + span {\n  font: 500 10px/1 var(--mono);\n  letter-spacing: 0.065em;\n  opacity: 0.9;\n}\n.rs .digits {\n  display: block;\n  width: max-content;\n  max-width: 100%;\n  margin: 9px 0 18px -2px;\n  font:\n    700 clamp(38px, 17.7cqw, 76px)/1 'Inter',\n    'Segoe UI',\n    Arial,\n    sans-serif;\n  letter-spacing: -0.06em;\n  text-shadow: 0 2px 14px #0c1e298c;\n}\n.rs .digits.longer {\n  font-size: clamp(30px, 12.5cqw, 58px);\n}\n.rs .digits.wording {\n  font: 660 clamp(22px, 8.6cqw, 34px)/1.25 var(--sans);\n  letter-spacing: -0.02em;\n  margin: 14px 0 17px;\n}\n.rs .ticket-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 9px;\n  font-size: 14px;\n  line-height: 1.4;\n  font-weight: 600;\n  color: #f5f6f3;\n}\n.rs .ticket-label i {\n  height: 11px;\n  border-right: 1px solid #79929c;\n}\n.rs .ticket-body {\n  padding: calc(var(--pad) - 1px) var(--pad) 13px;\n}\n.rs .ticket-body dl {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.rs .ticket-body dl div,\n.rs .factor {\n  display: flex;\n  gap: 12px;\n  align-items: baseline;\n  justify-content: space-between;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.rs .ticket-body dt {\n  flex: none;\n  color: #536268;\n  font-size: 12px;\n}\n.rs .ticket-body dd {\n  text-align: right;\n  font-weight: 610;\n}\n.rs .factor {\n  margin: 14px 0 0;\n  padding: 9px 0 0;\n  border-top: 1px solid #deded6;\n  font-size: 12px;\n  color: #4e606a;\n}\n.rs .factor strong {\n  font-size: 16px;\n  color: #a7370e;\n}\n.rs .tear {\n  height: 1px;\n  margin: 15px calc(0px - var(--pad)) 13px;\n  background: repeating-linear-gradient(90deg, #bbc5c4 0 5px, transparent 5px 10px);\n  position: relative;\n}\n.rs .tear:before,\n.rs .tear:after {\n  content: '';\n  display: block;\n  position: absolute;\n  top: -7px;\n  width: 15px;\n  height: 15px;\n  border-radius: 50%;\n  background: var(--base);\n}\n.rs .tear:before {\n  left: -8px;\n}\n.rs .tear:after {\n  right: -8px;\n}\n.rs .evidence {\n  display: flex;\n  gap: 5px;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  color: #455861;\n  font-size: 11.5px;\n  font-weight: 500;\n  line-height: 1.4;\n}\n.rs .evidence span {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.rs .runlist {\n  list-style: none;\n  margin: 0 -5px;\n}\n.rs .runlist button {\n  display: grid;\n  grid-template-columns: 6px minmax(0, 1fr) 14px;\n  gap: 8px;\n  text-align: left;\n  width: 100%;\n  padding: 10px 8px;\n  border: none;\n  background: transparent;\n  font-weight: 400;\n}\n.rs .runlist button[aria-current],\n.rs .runlist button:hover {\n  background: var(--tint);\n}\n.rs .r-line {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 5px;\n  font-size: 13px;\n}\n.rs .r-line b {\n  font-weight: 620;\n}\n.rs .r-line strong {\n  font-weight: 600;\n  text-align: right;\n}\n.rs .r-status {\n  display: block;\n  width: 6px;\n  height: 6px;\n  align-self: start;\n  margin-top: 6px;\n  border-radius: 50%;\n  background: var(--muted);\n}\n.rs .r-status.sampled {\n  background: var(--signal);\n}\n.rs .r-status.failed,\n.rs .r-status.cancelled,\n.rs .r-status.oom {\n  background: var(--danger);\n}\n.rs .r-status.exported {\n  background: var(--teal);\n}\n.rs .r-detail {\n  display: block;\n  color: var(--muted);\n  font-size: 11.5px;\n  line-height: 1.45;\n  margin-top: 4px;\n}\n.rs .runlist svg {\n  color: var(--muted);\n}\n\n.rs .sample-count {\n  font-size: 13px;\n  color: var(--muted);\n  margin: 6px 0 13px;\n}\n.rs .group-report {\n  container-type: inline-size;\n  background: var(--surface);\n  padding: 16px clamp(12px, 4cqw, 22px) 0;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  margin-bottom: 15px;\n  box-shadow: 0 3px 8px -4px #11243312;\n}\n.rs .group-heading,\n.rs .trend figcaption {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n}\n.rs .group-heading h3 {\n  font-size: 17px;\n  line-height: 1.35;\n  letter-spacing: -0.025em;\n  font-weight: 670;\n}\n.rs .group-heading > span {\n  font-size: 12px;\n  font-weight: 580;\n  color: var(--muted);\n  flex: none;\n}\n.rs .group-by {\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n  margin-top: 3px;\n}\n.rs .group-stats {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px 6px;\n  border-top: 1px solid var(--line);\n  margin: 15px 0 4px;\n  padding-top: 12px;\n}\n.rs .group-stats div:first-child {\n  grid-column: 1/-1;\n}\n.rs .group-stats dt {\n  font-size: 12px;\n  color: var(--muted);\n  font-weight: 500;\n}\n.rs .group-stats dd {\n  font-size: clamp(13px, 5.9cqw, 18px);\n  font-weight: 630;\n  letter-spacing: -0.02em;\n  line-height: 1.25;\n  margin-top: 3px;\n}\n.rs .group-stats div:first-child dd {\n  font-size: clamp(24px, 11.4cqw, 36px);\n  letter-spacing: -0.045em;\n  color: var(--text);\n}\n.rs .group-stats div:first-child dt {\n  color: var(--accent);\n  font-weight: 620;\n}\n.rs .trend {\n  margin: 13px 0 16px;\n}\n\n.rs .trend svg {\n  width: 100%;\n  height: auto;\n  display: block;\n  overflow: visible;\n}\n.rs .graph-area {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: stretch;\n  column-gap: 9px;\n  margin: 7px 0;\n}\n.rs .graph-labels {\n  font: 500 clamp(10px, 3.5cqw, 12px)/1 var(--mono);\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  color: var(--muted);\n  text-align: end;\n}\n.rs .graph-labels span {\n  display: flex;\n  align-items: center;\n  justify-content: end;\n  height: 22%;\n}\n.rs .graph-labels.flat {\n  justify-content: center;\n}\n.rs .trace {\n  position: relative;\n  align-self: center;\n  border-radius: 3px;\n}\n.rs .trace input[type='range'] {\n  appearance: none;\n  width: 100%;\n  height: 100%;\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  cursor: crosshair;\n  touch-action: pan-y;\n}\n.rs .trace input[type='range']::-webkit-slider-thumb {\n  appearance: none;\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace input[type='range']::-moz-range-thumb {\n  width: 7.6923%;\n  height: 32px;\n}\n.rs .trace:has(input:focus-visible) {\n  outline: 2px solid var(--focus);\n  outline-offset: 3px;\n}\n.rs .trend figcaption strong {\n  color: var(--text);\n  font-size: 12px;\n  font-weight: 600;\n  text-align: start;\n}\n.rs .trend figcaption span {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n}\n.rs .trend figcaption span:before {\n  content: '';\n  display: inline-block;\n  width: 17px;\n  border-top: 1px dashed;\n}\n.rs .plot-range {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 11px;\n  color: var(--muted);\n  grid-column: 2;\n}\n\n.rs .trend figcaption {\n  font-size: 11px;\n  color: var(--muted);\n  line-height: 1.5;\n  text-align: center;\n}\n.rs .group-report .actions > button {\n  font-size: 12px;\n  padding-inline: 3px;\n  gap: 5px;\n  line-height: 1.34;\n}\n.rs .group-report details {\n  margin: 13px 0 0;\n}\n.rs .group-report summary {\n  font-weight: 550;\n  color: var(--muted);\n}\n.rs .group-report details[open] {\n  padding-bottom: 6px;\n}\n.rs .group-report details + details {\n  margin-top: 0;\n}\n.rs .group-report .group-copy :is(.actions, .share-series) > button {\n  width: 100%;\n  margin-bottom: 7px;\n}\n.rs .group-report .group-copy .choice {\n  padding: 0 0 8px;\n}\n.rs .group-report .manual {\n  margin-bottom: 8px;\n}\n.rs .repeat-rules p {\n  margin-top: 0;\n}\n@container (min-width:360px) {\n  .rs .group-report .group-stats {\n    grid-template-columns: 1.3fr 1fr 1fr;\n    align-items: baseline;\n    column-gap: 12px;\n  }\n  .rs .group-report .group-stats div:first-child {\n    grid-column: auto;\n  }\n  .rs .group-report .group-stats div:first-child dd {\n    font-size: clamp(21px, 5.6cqw, 34px);\n  }\n  .rs .group-report .group-stats dd {\n    font-size: clamp(16px, 4.2cqw, 24px);\n  }\n  .rs .group-report .actions > button {\n    font-size: 14px;\n  }\n  .rs .group-report .trend figcaption,\n  .rs .group-report .plot-range {\n    font-size: 12px;\n  }\n  .rs .group-report .trend figcaption strong {\n    font-size: 14px;\n  }\n}\n@container (max-width:285px) {\n  .rs .filters select {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .group-report .actions {\n    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));\n  }\n  .rs .group-report .actions > button {\n    font-size: 12px;\n  }\n}\n@media (forced-colors: active) {\n  .rs .section-switch button[aria-pressed='true'] {\n    border-bottom: 2px solid SelectedItem;\n  }\n  .rs .trend path,\n  .rs .trend circle {\n    stroke: CanvasText;\n  }\n}\n.rs .group-preview .actions {\n  margin: 10px 0 12px;\n}\n.rs .group-preview .group-markdown {\n  display: block;\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1.6;\n}\n.rs .group-preview .manual {\n  margin-top: 5px;\n  min-height: 100px;\n  resize: vertical;\n}\n.rs .group-preview .print {\n  margin: 5px 0 12px;\n  border-radius: 8px;\n}\n.rs .group-report .group-preview .actions button {\n  margin: 0;\n}\n@container (max-width:300px) {\n  .rs .group-preview .actions {\n    grid-template-columns: 1fr;\n  }\n}\n.rs .unmatched ul {\n  list-style: none;\n}\n.rs .unmatched button {\n  display: flex;\n  width: 100%;\n  justify-content: space-between;\n  background: transparent;\n  border: none;\n  padding: 9px 5px;\n  text-align: left;\n  font-size: 13px;\n}\n.rs .unmatched button:hover {\n  background: var(--tint);\n}\n.rs .unmatched b {\n  font-weight: 600;\n  line-height: 1.45;\n}\n.rs .unmatched button span span {\n  display: block;\n  font-size: 12px;\n  font-weight: 450;\n  margin-top: 4px;\n  color: var(--muted);\n}\n.rs .unmatched button svg {\n  color: var(--muted);\n}\n.rs .group-by {\n  text-wrap: pretty;\n}\n";
 
 // src/panel.css
-var panel_default = ":host {\n  display: block;\n  container-type: inline-size;\n  scrollbar-width: thin;\n}\n:host > div {\n  min-height: 100%;\n}\n.rs {\n  margin: 0 auto;\n  min-height: 100%;\n  max-width: 580px;\n  background: var(--base);\n  padding: 10px clamp(12px, 4.7cqw, 22px) 24px;\n}\n.rs .panel-header {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -5px 4px -2px;\n  min-height: 38px;\n}\n.rs .panel-header h2 {\n  font-size: 16px;\n  letter-spacing: -0.02em;\n  font-weight: 650;\n  display: flex;\n  align-items: center;\n  margin-right: auto;\n  outline: 0;\n}\n.rs .square,\n.rs .notice button,\n.rs .recent {\n  color: var(--muted);\n  border: 0;\n  background: transparent;\n  border-radius: 7px;\n  min-height: 32px;\n  padding: 5px 7px;\n  gap: 4px;\n  font-size: 12px;\n  font-weight: 550;\n}\n.rs .square {\n  width: 34px;\n  height: 34px;\n  padding: 0;\n}\n.rs .lang {\n  font-weight: 700;\n  font-size: 13px;\n}\n.rs .square:hover,\n.rs .notice button:hover,\n.rs .recent:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .capture-bar,\n.rs .notice,\n.rs .history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--muted);\n}\n.rs .capture-bar {\n  margin: 0 -5px 0 2px;\n}\n.rs .capture-bar span {\n  display: inline-flex;\n  gap: 8px;\n  align-items: center;\n}\n.rs .capture-bar i {\n  width: 7px;\n  height: 7px;\n  background: var(--ok);\n  border-radius: 50%;\n}\n.rs .capture-bar i.busy {\n  background: var(--act);\n  box-shadow: 0 0 0 3px #ff824328;\n}\n.rs .capture-bar i.off {\n  background: var(--dim);\n}\n.rs .notice {\n  margin: 4px 0 12px;\n  padding-left: 10px;\n  color: var(--accent);\n  border-left: 2px solid var(--signal);\n  background: var(--tint);\n  border-radius: 0 7px 7px 0;\n}\n.rs .recent {\n  margin: 0 0 6px;\n  color: var(--accent);\n}\n.rs .home-actions {\n  margin: 14px 0 8px;\n}\n.rs .home-actions .check-run {\n  min-height: 32px;\n}\n.rs .evidence-hint {\n  margin: 6px 0 12px;\n  font-size: 12px;\n}\n.rs .evidence-show {\n  border-block: 1px solid var(--line);\n  margin: 12px 0 0;\n}\n.rs .full {\n  width: 100%;\n}\n.rs .foot,\n.rs .quiet-link {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  color: var(--muted);\n  margin: 22px auto 0;\n}\n.rs .history h3,\n.rs .settings h3 {\n  font-size: 14px;\n  font-weight: 640;\n}\n.rs .history h3 {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 14px 0 6px;\n}\n.rs .history h3 small {\n  margin-left: 4px;\n  font: 11px var(--mono);\n  color: var(--muted);\n}\n.rs .history-tools {\n  margin: 10px -5px 0;\n}\n.rs .setting-block {\n  border-bottom: 1px solid var(--line);\n  padding: 15px 0;\n}\n.rs .setting-block:hover h3 {\n  color: var(--text);\n}\n.rs .empty .ticket-head {\n  min-height: 160px;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  padding-bottom: 24px;\n}\n.rs .empty .ticket-head .ribbon {\n  width: 103%;\n  right: -15%;\n  top: 5px;\n  bottom: auto;\n  transform: rotate(-11deg);\n  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);\n}\n.rs .empty .ticket-head:before {\n  background:\n    linear-gradient(0deg, #102836 0%, #10263400 62%), linear-gradient(90deg, #122b3975, transparent);\n}\n.rs .empty .ticket-kicker {\n  font: 550 11px/1.5 var(--mono);\n  letter-spacing: 0.07em;\n}\n.rs .empty .ticket-head strong {\n  font-size: clamp(21px, 7.8cqw, 34px);\n  line-height: 1.22;\n  letter-spacing: -0.026em;\n  max-width: 95%;\n}\n.rs .empty p {\n  line-height: 1.7;\n  font-size: 13px;\n}\n.rs .empty button.primary {\n  margin-top: 16px;\n}\n.rs .check fieldset {\n  border: none;\n  display: grid;\n  gap: 13px;\n  min-width: 0;\n}\n.rs .check legend {\n  color: var(--accent);\n  margin: 12px 0 8px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.rs .check label:not(.choice) {\n  display: grid;\n  gap: 5px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n.rs .number-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 11px 12px;\n}\n.rs .check input[type='number'],\n.rs .check select {\n  font-size: 14px;\n  min-width: 0;\n  max-width: 100%;\n  width: 100%;\n  min-height: 38px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  color: var(--text);\n  border-radius: 7px;\n  padding: 7px 9px;\n}\n@container (max-width:285px) {\n  .rs {\n    padding-inline: 10px;\n  }\n  .rs .actions > button {\n    gap: 4px;\n    padding-inline: 3px;\n    font-size: 12px;\n  }\n  .rs .ticket-body dl div {\n    font-size: 12px;\n    gap: 6px;\n  }\n  .rs .evidence,\n  .rs .r-detail {\n    font-size: 11px;\n  }\n  .rs .data-table {\n    font-size: 11px;\n  }\n  .rs .brand {\n    font-size: 16px;\n  }\n  .rs .ticket-head .ribbon {\n    width: 86%;\n    bottom: 10%;\n  }\n  .rs .setting-block p,\n  .rs .hint {\n    font-size: 12px;\n  }\n}\n@container (min-width:415px) {\n  .rs .ticket-head .ribbon {\n    width: 77%;\n    right: -21%;\n    bottom: -6%;\n  }\n  .rs .ticket-body dd,\n  .rs .ticket-body dt {\n    font-size: 14px;\n  }\n  .rs .evidence,\n  .rs .r-detail,\n  .rs .data-table {\n    font-size: 13px;\n  }\n  .rs .actions button {\n    min-height: 42px;\n    font-size: 14px;\n  }\n}\n.rs .archive ul {\n  list-style: none;\n  margin: 10px 0 17px;\n}\n.rs .archive li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid var(--line);\n  padding: 10px 2px;\n  font-size: 13px;\n}\n.rs .archive button:disabled {\n  cursor: not-allowed;\n}\n.rs .capture-state {\n  margin: 4px 0 10px;\n}\n.rs .capture-state.active {\n  margin: 8px 0 14px;\n  border-bottom: 1px solid var(--line);\n  padding-bottom: 9px;\n}\n.rs .capture-state .live-duration {\n  margin-left: auto;\n  font: 600 13px/1.4 var(--mono);\n  color: var(--text);\n  white-space: nowrap;\n}\n.rs .capture-bar i {\n  flex: none;\n}\n.rs .capture-bar .mini {\n  flex: none;\n}\n.rs .node-progress {\n  margin: 1px 2px 3px;\n}\n.rs .node-progress div {\n  display: flex;\n  justify-content: space-between;\n  color: var(--muted);\n  font-size: 12px;\n  align-items: baseline;\n}\n.rs .node-progress strong {\n  font: 550 12px var(--mono);\n  color: var(--text);\n}\n.rs .node-progress progress {\n  width: 100%;\n  display: block;\n  height: 4px;\n  border: none;\n  border-radius: 4px;\n  overflow: hidden;\n  margin-top: 7px;\n  background: var(--line);\n  accent-color: var(--act);\n  appearance: none;\n}\n.rs .node-progress progress::-webkit-progress-bar {\n  background: var(--line);\n}\n.rs .node-progress progress::-webkit-progress-value {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .node-progress progress::-moz-progress-bar {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .run-tools {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -4px 4px;\n  justify-content: space-between;\n}\n.rs .run-tools .mini {\n  font-size: 12.5px;\n}\n.rs .run-tools .mini:last-child {\n  margin-left: auto;\n}\n.rs .pin-hint {\n  margin: 5px 0;\n  font-size: 12px;\n  font-weight: 530;\n  color: var(--accent);\n}\n.rs .history h3 {\n  margin-top: 12px;\n}\n.rs .history h3 .mini {\n  margin-right: -5px;\n}\n.rs .home-actions + .run-tools {\n  margin-top: -3px;\n}\n.rs .empty button.soft {\n  margin: 9px 0 0;\n}\n.rs .file-open {\n  margin-top: 14px;\n  border: 1px solid var(--line);\n}\n.rs .archive .backup {\n  margin-top: 9px;\n}\n.rs .settings .setting-block > .full + .full {\n  margin-top: 9px;\n}\n.rs .choose-current {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  border-bottom: 1px solid var(--line);\n  padding: 12px 0;\n}\n.rs .choose-current strong {\n  margin-left: auto;\n}\n.rs .choose-current b {\n  color: var(--accent);\n}\n.rs .panel-header h2:focus-visible {\n  text-decoration: underline;\n  text-decoration-color: var(--act);\n  text-underline-offset: 5px;\n}\n.rs .evidence-show summary:hover,\n.rs .history h3 .mini:hover {\n  color: var(--accent);\n}\n.rs .runlist button[aria-current='true'] .r-line b {\n  font-weight: 730;\n}\n@container (max-width:320px) {\n  .rs .actions > button,\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .run-tools button.mini {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .share-main .soft {\n    padding-inline: 4px;\n  }\n  .rs .history h3 {\n    font-size: 13px;\n  }\n  .rs .history h3 .mini {\n    padding-inline: 4px;\n  }\n  .rs .capture-state.active .mini {\n    padding-inline: 3px;\n  }\n}\n@container (max-width:269px) {\n  .rs .section-switch svg {\n    display: none;\n  }\n  .rs .capture-bar span {\n    gap: 4px;\n  }\n  .rs .history h3 small {\n    display: none;\n  }\n  .rs .run-tools .mini svg {\n    display: none;\n  }\n  .rs .share-main .soft svg {\n    display: none;\n  }\n}\n";
+var panel_default = ":host {\n  display: block;\n  container-type: inline-size;\n  scrollbar-width: thin;\n}\n:host > div {\n  min-height: 100%;\n}\n.rs {\n  margin: 0 auto;\n  min-height: 100%;\n  max-width: 580px;\n  background: var(--base);\n  padding: 10px clamp(12px, 4.7cqw, 22px) 24px;\n}\n.rs .panel-header {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -5px 4px -2px;\n  min-height: 38px;\n}\n.rs .panel-header h2 {\n  font-size: 16px;\n  letter-spacing: -0.02em;\n  font-weight: 650;\n  display: flex;\n  align-items: center;\n  margin-right: auto;\n  outline: 0;\n}\n.rs .square,\n.rs .notice button,\n.rs .recent {\n  color: var(--muted);\n  border: 0;\n  background: transparent;\n  border-radius: 7px;\n  min-height: 32px;\n  padding: 5px 7px;\n  gap: 4px;\n  font-size: 12px;\n  font-weight: 550;\n}\n.rs .square {\n  width: 34px;\n  height: 34px;\n  padding: 0;\n}\n.rs .lang {\n  width: auto;\n  min-width: 34px;\n  flex: none;\n  padding: 0 5px;\n  font-weight: 620;\n  font-size: 12px;\n}\n.rs .square:hover,\n.rs .notice button:hover,\n.rs .recent:hover {\n  background: var(--tint);\n  color: var(--text);\n}\n.rs .capture-bar,\n.rs .notice,\n.rs .history-tools {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--muted);\n}\n.rs .capture-bar {\n  margin: 0 -5px 0 2px;\n}\n.rs .capture-bar span {\n  display: inline-flex;\n  gap: 8px;\n  align-items: center;\n}\n.rs .capture-bar i {\n  width: 7px;\n  height: 7px;\n  background: var(--ok);\n  border-radius: 50%;\n}\n.rs .capture-bar i.busy {\n  background: var(--act);\n  box-shadow: 0 0 0 3px #ff824328;\n}\n.rs .capture-bar i.off {\n  background: var(--dim);\n}\n.rs .notice {\n  margin: 4px 0 12px;\n  padding-left: 10px;\n  color: var(--accent);\n  border-left: 2px solid var(--signal);\n  background: var(--tint);\n  border-radius: 0 7px 7px 0;\n}\n.rs .recent {\n  margin: 0 0 6px;\n  color: var(--accent);\n}\n.rs .home-actions {\n  margin: 14px 0 8px;\n}\n.rs .home-actions .check-run {\n  min-height: 32px;\n}\n.rs .evidence-hint {\n  margin: 6px 0 12px;\n  font-size: 12px;\n}\n.rs .evidence-show {\n  border-block: 1px solid var(--line);\n  margin: 12px 0 0;\n}\n.rs .full {\n  width: 100%;\n}\n.rs .foot,\n.rs .quiet-link {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  justify-content: center;\n  font-size: 12px;\n  color: var(--muted);\n  margin: 22px auto 0;\n}\n.rs .history h3,\n.rs .settings h3 {\n  font-size: 14px;\n  font-weight: 640;\n}\n.rs .history h3 {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 14px 0 6px;\n}\n.rs .history h3 small {\n  margin-left: 4px;\n  font: 11px var(--mono);\n  color: var(--muted);\n}\n.rs .history-tools {\n  margin: 10px -5px 0;\n}\n.rs .setting-block {\n  border-bottom: 1px solid var(--line);\n  padding: 15px 0;\n}\n.rs .setting-block:hover h3 {\n  color: var(--text);\n}\n.rs .empty .ticket-head {\n  min-height: 160px;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  padding-bottom: 24px;\n}\n.rs .empty .ticket-head .ribbon {\n  width: 103%;\n  right: -15%;\n  top: 5px;\n  bottom: auto;\n  transform: rotate(-11deg);\n  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);\n}\n.rs .empty .ticket-head:before {\n  background:\n    linear-gradient(0deg, #102836 0%, #10263400 62%), linear-gradient(90deg, #122b3975, transparent);\n}\n.rs .empty .ticket-kicker {\n  font: 550 11px/1.5 var(--mono);\n  letter-spacing: 0.07em;\n}\n.rs .empty .ticket-head strong {\n  font-size: clamp(21px, 7.8cqw, 34px);\n  line-height: 1.22;\n  letter-spacing: -0.026em;\n  max-width: 95%;\n}\n.rs .empty p {\n  line-height: 1.7;\n  font-size: 13px;\n}\n.rs .empty button.primary {\n  margin-top: 16px;\n}\n.rs .check fieldset {\n  border: none;\n  display: grid;\n  gap: 13px;\n  min-width: 0;\n}\n.rs .check legend {\n  color: var(--accent);\n  margin: 12px 0 8px;\n  font-size: 13px;\n  font-weight: 600;\n}\n.rs .check label:not(.choice) {\n  display: grid;\n  gap: 5px;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--muted);\n}\n.rs .number-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 11px 12px;\n}\n.rs .check input[type='number'],\n.rs .check select {\n  font-size: 14px;\n  min-width: 0;\n  max-width: 100%;\n  width: 100%;\n  min-height: 38px;\n  border: 1px solid var(--edge);\n  background: var(--surface);\n  color: var(--text);\n  border-radius: 7px;\n  padding: 7px 9px;\n}\n@container (max-width:285px) {\n  .rs {\n    padding-inline: 10px;\n  }\n  .rs .actions > button {\n    gap: 4px;\n    padding-inline: 3px;\n    font-size: 12px;\n  }\n  .rs .ticket-body dl div {\n    font-size: 12px;\n    gap: 6px;\n  }\n  .rs .evidence,\n  .rs .r-detail {\n    font-size: 11px;\n  }\n  .rs .data-table {\n    font-size: 11px;\n  }\n  .rs .brand {\n    font-size: 16px;\n  }\n  .rs .ticket-head .ribbon {\n    width: 86%;\n    bottom: 10%;\n  }\n  .rs .setting-block p,\n  .rs .hint {\n    font-size: 12px;\n  }\n}\n@container (min-width:415px) {\n  .rs .ticket-head .ribbon {\n    width: 77%;\n    right: -21%;\n    bottom: -6%;\n  }\n  .rs .ticket-body dd,\n  .rs .ticket-body dt {\n    font-size: 14px;\n  }\n  .rs .evidence,\n  .rs .r-detail,\n  .rs .data-table {\n    font-size: 13px;\n  }\n  .rs .actions button {\n    min-height: 42px;\n    font-size: 14px;\n  }\n}\n.rs .archive ul {\n  list-style: none;\n  margin: 10px 0 17px;\n}\n.rs .archive li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  border-bottom: 1px solid var(--line);\n  padding: 10px 2px;\n  font-size: 13px;\n}\n.rs .archive button:disabled {\n  cursor: not-allowed;\n}\n.rs .capture-state {\n  margin: 4px 0 10px;\n}\n.rs .capture-state.active {\n  margin: 8px 0 14px;\n  border-bottom: 1px solid var(--line);\n  padding-bottom: 9px;\n}\n.rs .capture-state .live-duration {\n  margin-left: auto;\n  font: 600 13px/1.4 var(--mono);\n  color: var(--text);\n  white-space: nowrap;\n}\n.rs .capture-bar i {\n  flex: none;\n}\n.rs .capture-bar .mini {\n  flex: none;\n}\n.rs .node-progress {\n  margin: 1px 2px 3px;\n}\n.rs .node-progress div {\n  display: flex;\n  justify-content: space-between;\n  color: var(--muted);\n  font-size: 12px;\n  align-items: baseline;\n}\n.rs .node-progress strong {\n  font: 550 12px var(--mono);\n  color: var(--text);\n}\n.rs .node-progress progress {\n  width: 100%;\n  display: block;\n  height: 4px;\n  border: none;\n  border-radius: 4px;\n  overflow: hidden;\n  margin-top: 7px;\n  background: var(--line);\n  accent-color: var(--act);\n  appearance: none;\n}\n.rs .node-progress progress::-webkit-progress-bar {\n  background: var(--line);\n}\n.rs .node-progress progress::-webkit-progress-value {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .node-progress progress::-moz-progress-bar {\n  background: var(--act);\n  border-radius: 4px;\n}\n.rs .run-tools {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  margin: 0 -4px 4px;\n  justify-content: space-between;\n}\n.rs .run-tools .mini {\n  font-size: 12.5px;\n}\n.rs .run-tools .mini:last-child {\n  margin-left: auto;\n}\n.rs .pin-hint {\n  margin: 5px 0;\n  font-size: 12px;\n  font-weight: 530;\n  color: var(--accent);\n}\n.rs .history h3 {\n  margin-top: 12px;\n}\n.rs .history h3 .mini {\n  margin-right: -5px;\n}\n.rs .home-actions + .run-tools {\n  margin-top: -3px;\n}\n.rs .empty button.soft {\n  margin: 9px 0 0;\n}\n.rs .file-open {\n  margin-top: 14px;\n  border: 1px solid var(--line);\n}\n.rs .archive .backup {\n  margin-top: 9px;\n}\n.rs .settings .setting-block > .full + .full {\n  margin-top: 9px;\n}\n.rs .choose-current {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  border-bottom: 1px solid var(--line);\n  padding: 12px 0;\n}\n.rs .choose-current strong {\n  margin-left: auto;\n}\n.rs .choose-current b {\n  color: var(--accent);\n}\n.rs .panel-header h2:focus-visible {\n  text-decoration: underline;\n  text-decoration-color: var(--act);\n  text-underline-offset: 5px;\n}\n.rs .evidence-show summary:hover,\n.rs .history h3 .mini:hover {\n  color: var(--accent);\n}\n.rs .runlist button[aria-current='true'] .r-line b {\n  font-weight: 730;\n}\n@container (max-width:320px) {\n  .rs .actions > button,\n  .rs .section-switch button {\n    font-size: 12px;\n    gap: 4px;\n  }\n  .rs .run-tools button.mini {\n    font-size: 12px;\n    padding-inline: 4px;\n  }\n  .rs .share-main .soft {\n    padding-inline: 4px;\n  }\n  .rs .history h3 {\n    font-size: 13px;\n  }\n  .rs .history h3 .mini {\n    padding-inline: 4px;\n  }\n  .rs .capture-state.active .mini {\n    padding-inline: 3px;\n  }\n}\n@container (max-width:269px) {\n  .rs .section-switch svg {\n    display: none;\n  }\n  .rs .capture-bar span {\n    gap: 4px;\n  }\n  .rs .history h3 small {\n    display: none;\n  }\n  .rs .run-tools .mini svg {\n    display: none;\n  }\n  .rs .share-main .soft svg {\n    display: none;\n  }\n}\n";
+
+// src/batch.css
+var batch_default = ".rs .batch-plan {\n  container-type: inline-size;\n}\n.rs .batch-name {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n}\n.rs .batch-plan[open] .batch-name,\n.rs .batch-plan summary:hover .batch-name {\n  color: var(--text);\n}\n.rs .batch-teaser {\n  display: none;\n  margin-inline: auto 8px;\n  font-size: 12px;\n  font-weight: 500;\n  text-align: right;\n}\n.rs .batch-body {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 14px;\n}\n.rs .batch-modes {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  padding: 3px;\n  border-radius: 9px;\n  background: var(--tint);\n}\n.rs .batch-modes button {\n  background: transparent;\n  border-color: transparent;\n  color: var(--muted);\n  min-height: 32px;\n  padding: 4px;\n  font-size: 12px;\n  border-radius: 7px;\n}\n.rs .batch-modes button:hover,\n.rs .batch-modes button[aria-pressed='true'] {\n  color: var(--text);\n}\n.rs .batch-modes button[aria-pressed='true'] {\n  background: var(--surface);\n  border-color: var(--line);\n  box-shadow: 0 1px 2px #1023320d;\n}\n.rs .batch-field,\n.rs .batch-basis,\n.rs .batch-used,\n.rs .batch-error,\n.rs .batch-footer p {\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1.5;\n}\n.rs .batch-field {\n  display: block;\n  margin: 10px 0 4px;\n  font-weight: 550;\n}\n.rs .batch-field input {\n  display: block;\n  margin-top: 4px;\n}\n.rs .batch-price {\n  display: grid;\n  gap: 6px;\n  grid-template-columns: auto minmax(0, 1fr);\n}\n.rs .batch-controls input,\n.rs .batch-controls select {\n  font-size: 14px;\n  font-weight: 500;\n  color: var(--text);\n  background: var(--base);\n  width: 100%;\n  min-width: 0;\n  min-height: 36px;\n  border: 1px solid var(--edge);\n  border-radius: 7px;\n  padding: 6px 9px;\n}\n.rs .batch-controls select {\n  font-size: 13px;\n}\n.rs .batch-controls input[aria-invalid='true'] {\n  border-color: var(--danger);\n}\n.rs .batch-error {\n  color: var(--danger);\n  margin-block: 5px;\n}\n.rs .batch-results {\n  padding-top: 12px;\n  border-top: 1px solid var(--line);\n}\n.rs .batch-results:empty {\n  display: none;\n}\n.rs .batch-primary,\n.rs .batch-stats > div {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 2px 6px;\n  color: var(--muted);\n  font-size: 13px;\n  padding: 3px 0;\n}\n.rs .batch-primary {\n  padding-block: 7px;\n  font-weight: 560;\n}\n.rs .batch-estimate {\n  font-size: 21px;\n  line-height: 1.28;\n  letter-spacing: -0.025em;\n  color: var(--text);\n}\n.rs .batch-usage {\n  background: var(--tint);\n  border-radius: 2px;\n  overflow: hidden;\n  margin: 1px 0 6px;\n}\n.rs .batch-usage > span {\n  display: block;\n  height: 4px;\n  background: var(--accent);\n}\n.rs .batch-used {\n  margin-bottom: 7px;\n}\n.rs .batch-stats dd {\n  color: var(--text);\n  font-weight: 600;\n}\n.rs .batch-stats .batch-quote {\n  border-top: 1px dashed var(--edge);\n  padding-top: 8px;\n  margin-top: 6px;\n}\n.rs .batch-quote dd {\n  color: var(--accent);\n}\n.rs .batch-footer {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  align-items: center;\n  gap: 10px;\n  padding: 10px 0 6px;\n}\n@container (min-width: 364px) {\n  .rs .batch-plan:not([open]) .batch-teaser {\n    display: block;\n  }\n  .rs .batch-footer {\n    grid-template-columns: minmax(0, 1fr) auto;\n    gap: 16px;\n  }\n}\n@container (min-width: 452px) {\n  .rs .batch-body {\n    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);\n    gap: 20px;\n  }\n  .rs .batch-results {\n    border: 0;\n    border-inline-start: 1px solid var(--line);\n    padding: 0 0 0 20px;\n  }\n  .rs .batch-estimate {\n    font-size: 23px;\n  }\n  .rs .batch-primary {\n    display: grid;\n    gap: 1px;\n  }\n}\n";
+
+// src/duel.css
+var duel_default = "/* Both rows share one linear axis. Letters and point shapes distinguish A/B\n   without depending on the blue and orange inks. */\n.rs .duel {\n  --duel-blue: #126581;\n  --duel-orange: var(--accent);\n  container: duel / inline-size;\n  min-width: 0;\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  padding: clamp(12px, 3cqi, 24px);\n  font-size: 14px;\n  line-height: 1.48;\n  font-variant-numeric: tabular-nums;\n}\n.rs.dark .duel {\n  --duel-blue: #78d7ef;\n}\n.rs .duel-A {\n  --series: var(--duel-blue);\n}\n.rs .duel-B {\n  --series: var(--duel-orange);\n}\n.rs .duel-picker {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 8px;\n  align-items: center;\n}\n.rs .duel-set {\n  display: grid;\n  min-width: 0;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 5px;\n  font-size: 13px;\n}\n.rs .duel-set > span,\n.rs .duel-markhead {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  flex-wrap: wrap;\n}\n.rs .duel-set > span {\n  font-weight: 650;\n}\n.rs .duel-set em {\n  margin-inline-start: auto;\n  font-size: 12px;\n  font-weight: 500;\n  font-style: normal;\n  color: var(--muted);\n}\n.rs .duel-set b,\n.rs .duel-markhead b {\n  color: var(--series);\n  font-weight: 750;\n  font-size: 13px;\n}\n.rs .duel-set select {\n  display: block;\n  width: 100%;\n  min-width: 0;\n  min-height: 38px;\n  background-color: var(--surface);\n  color: var(--text);\n  border: 1px solid var(--edge);\n  border-radius: 8px;\n  padding: 6px;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  font-weight: 550;\n}\n.rs .duel-set select:hover {\n  border-color: var(--series);\n}\n.rs .duel-set select:disabled {\n  opacity: 1;\n  cursor: default;\n  color: var(--text);\n  background-color: var(--base);\n}\n.rs .duel-swap {\n  grid-column: 2;\n  grid-row: 1 / 3;\n  padding: 0;\n  width: 36px;\n  min-height: 36px;\n  border-radius: 50%;\n}\n.rs .duel-swap svg {\n  transform: rotate(90deg);\n}\n\n.rs .duel-figure {\n  margin: 18px 0 12px;\n  padding-top: 13px;\n  border-top: 1px solid var(--line);\n}\n.rs .duel-figure figcaption,\n.rs .duel-figure figcaption span {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n.rs .duel-figure figcaption {\n  justify-content: space-between;\n  padding-bottom: 3px;\n}\n.rs .duel-figure figcaption strong {\n  font-size: 14px;\n  font-weight: 650;\n}\n.rs .duel-figure figcaption span {\n  color: var(--muted);\n  font-size: 12px;\n}\n.rs .duel-figure figcaption i {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: currentColor;\n}\n.rs .duel-figure figcaption b {\n  height: 14px;\n  border-left: 2px solid currentColor;\n  margin-left: 8px;\n}\n.rs .duel-row {\n  min-width: 0;\n  margin-top: 12px;\n}\n.rs .duel-markhead {\n  gap: 3px 8px;\n}\n.rs .duel-markhead b {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.rs .duel-markhead b::before {\n  content: '';\n  background: currentColor;\n  border-radius: 50%;\n  width: 8px;\n  height: 8px;\n}\n.rs .duel-B .duel-markhead b::before,\n.rs .duel-B .duel-rail i {\n  border-radius: 1px;\n  rotate: 45deg;\n}\n.rs .duel-value {\n  font-size: clamp(19px, 4.1cqi, 32px);\n  letter-spacing: -0.035em;\n  line-height: 1.23;\n  font-weight: 680;\n  color: var(--series);\n}\n.rs .duel-markhead span {\n  color: var(--muted);\n  font-size: 12px;\n  width: 100%;\n}\n.rs .duel-rail {\n  position: relative;\n  color: var(--series);\n  margin: 6px;\n  min-height: 45px;\n}\n.rs .duel-grid {\n  position: absolute;\n  inset: 0;\n  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);\n  background-size: 25% 100%;\n  border-right: 1px solid var(--line);\n}\n.rs .duel-rail::before,\n.rs .duel-span {\n  position: absolute;\n  content: '';\n  top: 50%;\n  left: 0;\n  right: 0;\n  border-top: 1px solid var(--edge);\n}\n.rs .duel-span {\n  transform: translateY(-50%);\n  border-top: 3px solid color-mix(in srgb, currentColor 53%, transparent);\n}\n.rs .duel-med {\n  position: absolute;\n  inset-block: 0;\n  width: 2px;\n  background: currentColor;\n  transform: translateX(-50%);\n}\n.rs .duel-med::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  left: 50%;\n  translate: -50% 0;\n  border-inline: 5px solid transparent;\n  border-top: 6px solid currentColor;\n}\n.rs .duel-rail i {\n  position: absolute;\n  width: 9px;\n  height: 9px;\n  translate: -50% -50%;\n  background: currentColor;\n  box-shadow: 0 0 0 1.5px var(--surface);\n  border-radius: 50%;\n}\n.rs .duel-axis {\n  margin: 8px 0 0;\n  display: flex;\n  justify-content: space-between;\n  align-items: start;\n  gap: 3px;\n  color: var(--muted);\n  font-size: 11px;\n}\n.rs .duel-axis.flat {\n  justify-content: center;\n}\n.rs .duel-axis span:nth-child(2) {\n  display: none;\n}\n.rs .duel-axis span:last-child {\n  text-align: right;\n}\n\n.rs .duel-finding {\n  display: grid;\n  align-items: center;\n  gap: 6px 18px;\n  padding: 13px 0;\n  border-top: 1px solid var(--line);\n}\n.rs .duel-finding > div {\n  display: grid;\n  gap: 2px;\n}\n.rs .duel-finding span,\n.rs .duel-finding p,\n.rs .duel-finding small {\n  font-size: 12px;\n  line-height: 1.55;\n  color: var(--muted);\n}\n.rs .duel-finding span {\n  font-weight: 600;\n  color: var(--text);\n}\n.rs .duel-change {\n  font-size: clamp(17px, 3.4cqi, 23px);\n  letter-spacing: -0.02em;\n  font-weight: 650;\n  line-height: 1.35;\n}\n.rs .duel-fields {\n  width: 100%;\n  table-layout: fixed;\n  border-collapse: collapse;\n  font-size: 12px;\n  margin: 0 0 12px;\n}\n.rs .duel-fields :is(th, td) {\n  text-align: start;\n  vertical-align: top;\n  padding: 7px 3px;\n}\n.rs .duel-fields th:first-child {\n  width: 32%;\n}\n.rs .duel-fields thead {\n  background: var(--tint);\n}\n.rs .duel-fields thead th {\n  font-weight: 640;\n}\n.rs .duel-fields tbody th {\n  color: var(--muted);\n  font-weight: 500;\n}\n.rs .duel-fields td {\n  font-weight: 600;\n}\n.rs .duel-fields td:nth-child(2) {\n  color: var(--duel-blue);\n}\n.rs .duel-fields td:last-child {\n  color: var(--duel-orange);\n}\n.rs .duel-fields tbody tr + tr {\n  border-top: 1px solid var(--line);\n}\n.rs .duel details {\n  margin: 0;\n}\n.rs .duel details[open] {\n  padding-bottom: 12px;\n}\n.rs .duel details:last-child[open] {\n  padding-bottom: 0;\n}\n.rs .duel summary {\n  font-size: 13px;\n  padding: 11px 0;\n}\n.rs .duel summary::after {\n  flex: none;\n}\n.rs .duel-shared > div {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);\n  font-size: 13px;\n  padding: 4px 0;\n  gap: 8px;\n}\n.rs .duel-shared dt {\n  color: var(--muted);\n}\n.rs .duel-observations {\n  font-size: 13px;\n  line-height: 1.7;\n}\n.rs .duel-observations + .duel-observations {\n  margin-top: 8px;\n}\n.rs .duel-actions {\n  display: grid;\n  border-top: 1px solid var(--line);\n  align-items: center;\n  gap: 6px;\n  padding: 10px 0;\n}\n.rs .duel .choice {\n  font-size: 13px;\n}\n.rs .duel .manual {\n  min-height: 190px;\n  resize: vertical;\n}\n@container duel (min-width:360px) {\n  .rs .duel-markhead span {\n    width: auto;\n    margin-inline-start: auto;\n  }\n  .rs .duel-axis span:nth-child(2) {\n    display: block;\n  }\n  .rs .duel-axis:not(.flat) {\n    display: grid;\n    grid-template-columns: 1fr auto 1fr;\n  }\n  .rs .duel-fields :is(th, td) {\n    padding: 9px 8px;\n  }\n  .rs .duel-fields,\n  .rs .duel-finding span,\n  .rs .duel-finding p,\n  .rs .duel-markhead span {\n    font-size: 13px;\n  }\n}\n@container duel (min-width:445px) {\n  .rs .duel-picker {\n    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);\n    gap: 14px;\n    align-items: end;\n  }\n  .rs .duel-swap {\n    grid-row: auto;\n    grid-column: auto;\n    margin-bottom: 1px;\n  }\n  .rs .duel-swap svg {\n    transform: none;\n  }\n  .rs .duel-finding:has(.duel-change) {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n  .rs .duel-actions {\n    grid-template-columns: minmax(0, 1fr) auto;\n    gap: 15px;\n    padding: 14px 0;\n  }\n  .rs .duel-rail {\n    margin-block: 8px;\n  }\n  .rs .duel-axis {\n    font-size: 12px;\n  }\n}\n@container duel (min-width:610px) {\n  .rs .duel-figure {\n    --value-space: clamp(185px, 28cqi, 265px);\n    padding-top: 16px;\n  }\n  .rs .duel-figure figcaption strong {\n    font-size: 16px;\n  }\n  .rs .duel-row {\n    display: grid;\n    grid-template-columns: var(--value-space) minmax(0, 1fr);\n    align-items: center;\n    margin-top: 18px;\n    column-gap: 12px;\n  }\n  .rs .duel-markhead span {\n    width: 100%;\n    margin-inline-start: 0;\n  }\n  .rs .duel-rail {\n    min-height: 58px;\n    margin-block: 0;\n  }\n  .rs .duel-axis {\n    margin-inline-start: calc(var(--value-space) + 12px);\n  }\n  .rs .duel-finding {\n    padding: 18px 0;\n  }\n  .rs .duel-finding:has(.duel-change) {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);\n  }\n  .rs .duel-finding p,\n  .rs .duel-set select,\n  .rs .duel-fields,\n  .rs .duel summary,\n  .rs .duel .choice {\n    font-size: 14px;\n  }\n}\n@media (forced-colors: active) {\n  .rs .duel-rail i,\n  .rs .duel-med,\n  .rs .duel-markhead b::before {\n    background: CanvasText;\n  }\n  .rs .duel-span {\n    border-color: CanvasText;\n  }\n}\n";
+
+// src/profile.css
+var profile_default = ".rs .run-profile {\n  margin: 8px 0 0;\n  font-size: 12px;\n  line-height: 1.45;\n}\n.rs .run-profile > summary {\n  justify-content: start;\n  gap: 5px;\n  font-size: 12.5px;\n  padding: 10px 0;\n}\n.rs .run-profile > summary:after {\n  flex: none;\n  margin-inline-start: 4px;\n}\n.rs .run-profile > summary:hover,\n.rs .run-profile[open] > summary {\n  color: var(--accent);\n}\n.rs .profile-key {\n  margin-inline-start: auto;\n  color: var(--muted);\n  font-weight: 520;\n  font-size: 11.5px;\n  text-align: end;\n}\n.rs .run-profile h3,\n.rs .profile-server dl > div {\n  margin: 0;\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 6px;\n}\n.rs .run-profile h3 {\n  padding-block: 4px;\n  font-size: 12px;\n  font-weight: 670;\n}\n.rs .run-profile h3 span,\n.rs .profile-server dd,\n.rs .profile-list strong {\n  flex: none;\n  font-weight: 575;\n  white-space: nowrap;\n}\n.rs .profile-server dl > div {\n  padding-block: 2px;\n}\n.rs .profile-server dt,\n.rs .profile-server .profile-queue,\n.rs .profile-ratio,\n.rs .profile-ndx,\n.rs .run-profile p {\n  color: var(--muted);\n}\n.rs .profile-server .profile-queue {\n  border-top: 1px dashed var(--edge);\n  margin-top: 4px;\n  padding-top: 5px;\n}\n.rs .profile-observed {\n  border-top: 1px solid var(--line);\n  margin-top: 10px;\n  padding-top: 7px;\n}\n.rs .profile-switch {\n  display: flex;\n  border-bottom: 1px solid var(--line);\n}\n.rs .profile-switch button,\n.rs .profile-more {\n  flex: 1;\n  border: 0;\n  padding: 5px 1px;\n  color: var(--muted);\n  border-radius: 0;\n  background: transparent;\n  font-size: 12px;\n  font-weight: 525;\n  min-height: 32px;\n}\n.rs .profile-switch button[aria-pressed='true'] {\n  color: var(--text);\n  box-shadow: inset 0 -2px var(--act);\n  font-weight: 670;\n}\n.rs .profile-more {\n  width: 100%;\n  color: var(--accent);\n}\n.rs .run-profile [data-phase] {\n  --phase: var(--muted);\n}\n.rs .run-profile [data-phase='load'] {\n  --phase: #608fce;\n}\n.rs .run-profile [data-phase='sample'] {\n  --phase: var(--act);\n}\n.rs .run-profile [data-phase='prepare'] {\n  --phase: #bd88cf;\n}\n.rs .run-profile [data-phase='decode'] {\n  --phase: #37b09b;\n}\n.rs .run-profile [data-phase='output'] {\n  --phase: #daa445;\n}\n.rs .run-profile [data-phase='overlap'] {\n  --phase: #9da64a;\n}\n.rs .run-profile [data-phase='gap'] {\n  --phase: var(--edge);\n}\n.rs .profile-ruler {\n  overflow: hidden;\n  display: flex;\n  height: 11px;\n  border-radius: 3px;\n  background: var(--line);\n  margin: 12px 0 6px;\n}\n.rs .profile-ruler i,\n.rs .profile-stage i,\n.rs .profile-bar i {\n  display: block;\n  background: var(--phase);\n  height: 100%;\n}\n.rs .profile-ruler i + i {\n  box-shadow: inset 1px 0 var(--base);\n}\n.rs .profile-list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.rs .profile-list li {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto 3.2em;\n  align-items: center;\n  gap: 4px 5px;\n  padding: 6px 0;\n}\n.rs .profile-stage {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n.rs .profile-stage i {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 2px;\n}\n.rs .profile-ndx {\n  font-size: 11px;\n}\n.rs .profile-ratio {\n  text-align: end;\n}\n.rs .profile-bar {\n  grid-column: 1 / -1;\n  height: 3px;\n  border-radius: 2px;\n  background: var(--tint);\n  overflow: hidden;\n}\n.rs .profile-bar i {\n  border-radius: inherit;\n}\n.rs .run-profile p {\n  font-size: 11.5px;\n  line-height: 1.6;\n  margin: 6px 0 0;\n}\n.rs .run-profile .profile-private {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  margin: 10px 0 11px;\n  border-top: 1px solid var(--line);\n  padding-top: 7px;\n}\n@container (max-width: 300px) {\n  .rs .run-profile > summary > svg {\n    display: none;\n  }\n  .rs .profile-list li {\n    font-size: 11.5px;\n  }\n}\n";
+
+// src/lab.css
+var lab_default = "/* Session tools are shared by the shadow-root panel and standalone reader. */\n.rs .run-strip {\n  container: strip / inline-size;\n  margin: 16px 0;\n  border: 1px solid var(--line);\n  padding: clamp(12px, 3cqi, 22px);\n  background: var(--surface);\n  box-shadow: var(--paper-shadow);\n  border-radius: 14px;\n}\n.rs .run-strip header,\n.rs .strip-focus,\n.rs .strip-keys,\n.rs .strip-keys span,\n.rs .sources-top,\n.rs .sources-meta,\n.rs .group-launch {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.rs .run-strip header,\n.rs .sources-top,\n.rs .strip-focus {\n  justify-content: space-between;\n}\n.rs .run-strip header {\n  align-items: flex-end;\n  flex-wrap: wrap;\n  gap: 4px 12px;\n}\n.rs .run-strip header div:last-child {\n  text-align: end;\n}\n.rs .run-strip header span {\n  font-size: 13px;\n  color: var(--muted);\n}\n.rs .run-strip header strong {\n  display: block;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.035em;\n  font-size: clamp(20px, 5.6cqi, 30px);\n  line-height: 1.24;\n  margin-top: 4px;\n}\n.rs .run-strip header small {\n  font-size: 0.7em;\n  color: var(--muted);\n  font-weight: 500;\n}\n.rs .strip-track {\n  display: flex;\n  align-items: stretch;\n  min-height: 76px;\n  height: clamp(76px, 22cqi, 128px);\n  margin: 18px 0 0;\n  border-block: 1px solid var(--line);\n  position: relative;\n}\n.rs .strip-track:before {\n  position: absolute;\n  content: '';\n  width: 100%;\n  top: 50%;\n  border-top: 1px dashed var(--line);\n}\n.rs .run-strip .sampled {\n  --lane: var(--signal);\n}\n.rs .run-strip .cached {\n  --lane: var(--muted);\n}\n.rs .run-strip .stopped {\n  --lane: var(--danger);\n}\n.rs .run-strip .exported {\n  --lane: var(--teal);\n}\n.rs .run-strip .review {\n  --lane: var(--edge);\n}\n.rs .strip-track .strip-bar {\n  border: 0;\n  border-radius: 0;\n  position: relative;\n  flex: 1;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  background: none;\n  padding: 6px clamp(0.5px, 0.36cqi, 3px) 0;\n  opacity: 0.78;\n}\n.rs .strip-track .strip-bar:is([data-mark], :hover, :focus-visible) {\n  opacity: 1;\n  background: color-mix(in srgb, var(--lane) 12%, transparent);\n  box-shadow: 0 2px var(--text);\n}\n.rs .strip-bar i,\n.rs .strip-keys i {\n  background: var(--lane);\n  display: block;\n  height: 7px;\n  width: 100%;\n  max-width: 48px;\n  border-radius: 3px 3px 0 0;\n}\n.rs .strip-keys i {\n  width: 9px;\n  height: 9px;\n  border-radius: 2px;\n}\n.rs .run-strip .cached i {\n  background: none;\n  border: 1px solid var(--lane);\n  border-radius: 5px;\n}\n.rs .run-strip .review i {\n  background: none;\n  border: 1px dashed var(--muted);\n}\n.rs .run-strip .stopped i {\n  height: 11px;\n  max-width: 11px;\n  border-radius: 1px;\n  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);\n}\n.rs .strip-focus {\n  width: 100%;\n  padding: 6px 0;\n  margin: 7px 0 3px;\n  border: 0;\n  background: transparent;\n  color: var(--text);\n  text-align: start;\n  font-size: 14px;\n}\n.rs .strip-focus:hover {\n  background: transparent;\n  color: var(--accent);\n}\n.rs .strip-keys {\n  font-size: 12px;\n  gap: 6px 16px;\n  flex-wrap: wrap;\n  color: var(--muted);\n}\n.rs .strip-keys span {\n  gap: 6px;\n}\n.rs .run-strip .hint,\n.rs .file-history .run-strip .hint {\n  font-size: 12px;\n  margin: 7px 0 0;\n}\n@container strip (max-width:292px) {\n  .rs .run-strip header span,\n  .rs .strip-keys {\n    font-size: 11px;\n  }\n  .rs .run-strip header strong {\n    font-size: 18px;\n  }\n  .rs .strip-focus {\n    font-size: 12px;\n  }\n}\n.rs .file-report {\n  margin: 0 0 12px;\n  border-block: 1px solid var(--line);\n}\n.rs .file-report summary {\n  font-size: 14px;\n  font-weight: 580;\n  padding: 11px 0;\n}\n.rs .file-report .choice {\n  margin: 0;\n}\n.rs .file-report[open] summary {\n  padding-bottom: 5px;\n}\n.rs .file-report .html-export {\n  margin-top: 6px;\n}\n.rs .html-export {\n  margin-top: 14px;\n}\n.rs .html-export button {\n  min-height: 40px;\n}\n.rs .html-export .hint,\n.rs .file-history .html-export .hint {\n  font-size: 13px;\n  margin: 7px 0 12px;\n}\n.rs .group-lab,\n.rs .duel-mount {\n  min-width: 0;\n  outline: 0;\n}\n.rs .group-lab {\n  container: lab / inline-size;\n}\n.rs .group-sources {\n  margin-bottom: 14px;\n}\n.rs .group-sources strong {\n  font-size: 15px;\n  letter-spacing: -0.02em;\n}\n.rs .sources-top,\n.rs .sources-meta {\n  flex-wrap: wrap;\n  gap: 4px 12px;\n}\n.rs .sources-top button.mini,\n.rs .sources-meta button.mini {\n  display: inline-flex;\n  gap: 5px;\n  color: var(--accent);\n}\n.rs .sources-meta {\n  color: var(--muted);\n  font-size: 13px;\n}\n.rs .sources-meta button {\n  margin-inline-start: auto;\n}\n.rs .sources-meta span:first-child {\n  border-right: 1px solid var(--line);\n  padding-right: 12px;\n}\n.rs .group-sources .import {\n  background: var(--surface);\n  border: 1px dashed var(--edge);\n  border-radius: 12px;\n  padding: 14px;\n  margin-top: 10px;\n}\n.rs .group-suggest {\n  text-align: center;\n  max-width: 420px;\n  margin: 32px auto 16px;\n  padding: 4px 8px;\n}\n.rs .group-suggest h3 {\n  font-size: 17px;\n  letter-spacing: -0.02em;\n  line-height: 1.3;\n}\n.rs .group-suggest > svg {\n  margin: 0 auto 12px;\n  color: var(--teal);\n}\n.rs .group-suggest .hint {\n  margin: 10px 0 19px;\n}\n.rs .group-launch {\n  margin: 12px 0;\n  justify-content: flex-start;\n  padding: 11px 13px;\n  background: var(--surface);\n}\n.rs .group-launch svg:first-child {\n  color: var(--teal);\n}\n.rs .group-launch svg:last-child {\n  margin-left: auto;\n}\n.rs .share-series {\n  margin-top: 9px;\n}\n.rs .share-series .manual {\n  min-height: 40px;\n}\n.rs .series-private {\n  border-left: 2px solid var(--edge);\n  padding-left: 9px;\n}\n.rs .demo-switch {\n  margin: 0 0 15px;\n}\n.rs .demo-upload {\n  margin-top: 15px;\n}\n.rs .file-history .section-switch,\n.rs .demo-switch {\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n.rs .duel {\n  --duel-blue: var(--teal);\n}\n.rs.dark .duel {\n  --duel-blue: var(--teal);\n}\n.rs .frozen-note {\n  margin-top: 5px;\n}\n@media (forced-colors: active) {\n  .rs .strip-bar i,\n  .rs .strip-keys i {\n    outline: 1px solid CanvasText;\n  }\n  .rs .strip-bar[data-mark] {\n    outline: 2px solid Highlight;\n  }\n}\n.rs .duel-export {\n  min-width: 0;\n}\n.rs .duel-card {\n  margin: 20px 0 12px;\n}\n.rs .duel-card canvas {\n  display: block;\n  width: 100%;\n  height: auto;\n  border-radius: 10px;\n  box-shadow: var(--paper-shadow);\n}\n.rs .duel-card > button {\n  margin-top: 13px;\n  font-size: 14px;\n  min-height: 42px;\n  width: 100%;\n}\n.rs .duel-card p.hint,\n.rs .file-history .duel-card p.hint {\n  font-size: 13px;\n  line-height: 1.5;\n  margin: 9px 0 18px;\n}\n.rs .session-overview {\n  min-width: 0;\n}\n.rs .session-overview:empty {\n  display: none;\n}\n.rs .art-preview {\n  position: relative;\n  min-width: 0;\n}\n.rs .art-preview > canvas {\n  cursor: zoom-in;\n}\n.rs .art-preview .art-expand {\n  display: flex;\n  position: absolute;\n  inset: auto 6px 6px auto;\n  z-index: 1;\n  min-height: 32px;\n  height: 32px;\n  width: 32px;\n  padding: 0;\n  margin: 0;\n  border: 1px solid #ffffff55;\n  color: #fff;\n  background: #10232ee6;\n  box-shadow: 0 3px 18px #06192924;\n  border-radius: 9px;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.rs .art-preview:hover .art-expand,\n.rs .art-preview .art-expand:focus-visible {\n  opacity: 1;\n}\n.rs .art-dialog {\n  max-width: calc(100vw - 24px);\n  max-height: calc(100dvh - 24px);\n  width: min(1200px, calc(100vw - 24px), 142dvh);\n  position: fixed;\n  margin: auto;\n  inset: 0;\n  padding: 0;\n  border: 1px solid #ffffff2e;\n  border-radius: 15px;\n  color: #f3f6f8;\n  background: #10232e;\n  box-shadow: 0 20px 86px #030d1960;\n  overflow: hidden;\n  overscroll-behavior: contain;\n}\n.rs .art-dialog[open] {\n  display: flex;\n  flex-direction: column;\n}\n.rs .art-dialog::backdrop {\n  background: #06131fbc;\n}\n.rs .art-header {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 12px 10px 18px;\n  flex: none;\n}\n.rs .art-header span {\n  font-size: 16px;\n  letter-spacing: -0.04em;\n  font-weight: 700;\n  margin-right: auto;\n}\n.rs .art-header button {\n  color: #f3f6f8;\n  background: #213d4c;\n  border-color: #3b5560;\n  margin: 0;\n  width: auto;\n  font-size: 13px;\n  padding: 7px 10px;\n  min-height: 34px;\n}\n.rs .art-header button:hover {\n  background: #305263;\n}\n.rs .art-header .art-close {\n  padding: 6px 8px;\n}\n.rs .art-surface {\n  max-width: 100%;\n  width: 100%;\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 0;\n}\n.rs .art-surface:focus-visible {\n  outline: 2px solid var(--act);\n  outline-offset: -2px;\n}\n.rs .art-preview .art-surface canvas {\n  display: block;\n  width: 100%;\n  height: auto;\n  max-width: none;\n  margin: 0;\n  border-radius: 0;\n  cursor: default;\n}\n.rs .art-preview .art-surface.actual canvas {\n  width: 1440px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .rs .art-preview .art-expand {\n    transition: none;\n  }\n}\n";
 
 // src/extension.tsx
 function locale() {
@@ -5210,7 +7176,7 @@ app.registerExtension({
           root.style.cssText = "height:100%;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain";
           const shadow = root.attachShadow({ mode: "open" });
           const style = document.createElement("style");
-          style.textContent = [common_default, journal_default, panel_default].join("\n");
+          style.textContent = [common_default, journal_default, panel_default, batch_default, duel_default, profile_default, lab_default].join("\n");
           mount = document.createElement("div");
           shadow.append(style, mount);
           container.append(root);

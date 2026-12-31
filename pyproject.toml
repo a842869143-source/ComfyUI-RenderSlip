@@ -1,7 +1,7 @@
 [project]
 name = "renderslip"
-version = "1.1.0"
-description = "Time ComfyUI workflows, spot cache hits and compare repeat runs. Share a receipt, trend chart or Markdown report without prompts or media."
+version = "1.2.0"
+description = "Track execution time and cache hits in ComfyUI. Compare repeat groups, estimate a batch and share local reports without prompts or media."
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
 dependencies = []

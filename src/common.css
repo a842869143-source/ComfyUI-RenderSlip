@@ -1,19 +1,21 @@
 .rs {
   --ink: #122835;
+  --teal: #127476;
+  --paper-shadow: 0 2px 3px #16334507, 0 12px 28px -18px #1434492a;
   --sheet: #fcfaf3;
   --signal: #ff743d;
   --hot: #af3710;
   --night: #0d202b;
   --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --text: #19303b;
-  --muted: #52646c;
-  --line: #ced6d6;
-  --base: #f3f4f1;
+  --text: #122e3e;
+  --muted: #506570;
+  --line: #d3dfe4;
+  --base: #edf2f4;
   --surface: #fff;
-  --tint: #e5eae6;
+  --tint: #e0e9ed;
   --accent: #a33510;
-  --edge: #bac7c8;
+  --edge: #b7c8d0;
   --focus: #b33c0e;
   --act: #ff783e;
   --danger: #ab261c;
@@ -32,16 +34,18 @@
 }
 .rs.dark {
   color-scheme: dark;
-  --base: #1b2024;
-  --surface: #282e33;
-  --text: #f2f3f1;
-  --muted: #b9c1c4;
-  --line: #394148;
-  --edge: #536068;
-  --tint: #30393f;
+  --base: #111b27;
+  --teal: #74d4cc;
+  --paper-shadow: 0 14px 38px -21px #0005;
+  --surface: #1a2836;
+  --text: #f0f5f9;
+  --muted: #b2c3cf;
+  --line: #304251;
+  --edge: #52697b;
+  --tint: #243745;
   --accent: #ffa277;
   --focus: #ff995c;
-  --act: #ff854c;
+  --act: #ff864c;
   --danger: #ffa598;
   --ok: #6fdaab;
   --dim: #b2babe;

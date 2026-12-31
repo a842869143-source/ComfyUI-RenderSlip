@@ -1,9 +1,9 @@
 {
   "name": "comfyui-renderslip",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "Local ComfyUI run receipts with cache-aware timing, private comparisons and shareable cards.",
+  "description": "Local ComfyUI run receipts, stage timing, group comparisons, batch planning and printable reports.",
   "license": "MIT",
   "engines": {
     "node": ">=22.18"

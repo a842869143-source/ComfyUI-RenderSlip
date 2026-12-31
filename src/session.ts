@@ -1,6 +1,7 @@
 import { limit } from './journal.ts'
 import { Collector } from './collector.ts'
 import type { ComfyAPI } from './collector.ts'
+import type { Timing } from './profile.ts'
 import { clean, isTimed, pack, unpack } from './records.ts'
 import type { Slip, Lang } from './records.ts'
 
@@ -19,6 +20,12 @@ export class Session {
   get live() {
     return this.collector.live
   }
+  // Observation detail lives only until refresh. Keeping it separate from Entry
+  // prevents session storage, file exports and share links from carrying it.
+  private timings = new Map<number, Timing>()
+  profile(key: number) {
+    return this.timings.get(key) ?? null
+  }
   private collector: Collector
   private storage?: StorageArea
   private listeners = new Set<() => void>()
@@ -30,10 +37,14 @@ export class Session {
     this.restore()
     this.collector = new Collector(
       api,
-      (r, n) => {
+      (r, n, timing) => {
         const next = [{ key: n, slip: clean(r) }, ...this.rows].sort((a, b) => b.key - a.key)
         // An explicit baseline uses one slot. Never replace it with a later result.
-        if (next.length > keep) next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1)
+        if (timing) this.timings.set(n, timing)
+        if (next.length > keep) {
+          const [dropped] = next.splice(next.at(-1)?.key === this.baseline ? keep - 1 : keep, 1)
+          this.timings.delete(dropped.key)
+        }
         this.rows = next
         this.notify(true)
       },
@@ -117,10 +128,12 @@ export class Session {
   clear() {
     this.baseline = null
     this.rows = []
+    this.timings.clear()
     this.collector.reset()
     this.notify(true)
   }
   remove(key: number) {
+    this.timings.delete(key)
     if (this.baseline === key) this.baseline = null
     this.rows = this.rows.filter((r) => r.key !== key)
     this.notify(true)
@@ -133,6 +146,7 @@ export class Session {
   }
   dispose() {
     this.listeners.clear()
+    this.timings.clear()
     this.collector.stop()
   }
 }

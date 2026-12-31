@@ -1,6 +1,11 @@
 import icon from '../site/icon.svg'
 
 const paths = {
+  expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
+  groups:
+    'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m5 0h7M9 3l2 3-2 3-2-3 2-3Zm6 6 2 3-2 3-2-3 2-3ZM11.5 15l2.5 3-2.5 3L9 18l2.5-3Z',
+  report: 'M5 3h10l4 4v14H5zM14 3v5h5M8 17v-2m4 2v-6m4 6v-4',
+  spark: 'M2 16h4l3-10 4 14 3-9 2 5h4',
   pin: 'm15 3 6 6-3 1-4 5v4l-9-9h4l5-4 1-3ZM9 15l-6 6',
   chart: 'M3 19.5h18M6 15.5v-5m6 5v-12m6 12V7',
   list: 'M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1',

@@ -1,106 +1,73 @@
 import { render } from 'preact'
-import { useState, useEffect, useMemo, useLayoutEffect, useRef } from 'preact/hooks'
-import { decodeURL, project, redact, renderslip, shareURL } from './records.ts'
+import { useState, useEffect, useMemo, useRef } from 'preact/hooks'
+import { blank, decodeURL, project, redact, renderslip, shareURL } from './records.ts'
 import type { Lang, Slip } from './records.ts'
-import { demoA, demoRows, tr } from './format.ts'
+import { demoRows, tr } from './format.ts'
 import { Share, external } from './Share.tsx'
 import { Brand, Icon } from './icons.tsx'
-import { Comparison, DataTable, Ticket } from './Ticket.tsx'
+import { Comparison, DataTable } from './Ticket.tsx'
 import { ImportReceipt } from './Import.tsx'
-
 import { SessionViewer } from './SessionViewer.tsx'
-import { GroupPreview } from './GroupShare.tsx'
-import { Repeats } from './History.tsx'
-import { entries } from './journal.ts'
-import type { Entry } from './session.ts'
+import { RepeatExample } from './RepeatExample.tsx'
+import { exampleGroups, GroupLab } from './GroupLab.tsx'
+import type { SessionFile } from './GroupLab.tsx'
+import { decodeGroup } from './seriesLink.ts'
+import { SaveReport } from './RunStrip.tsx'
 
-const examples = entries([261920, 264500, 251200, 273110, 268400].map((ms) => ({ ...demoA, ms })))
-function RepeatExample({ lang: l }: { lang: Lang }) {
-  const t = tr(l)
-  const [picked, show] = useState<Entry[]>([])
-  const result = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (picked.length && result.current) {
-      result.current.focus({ preventScroll: true })
-      result.current.scrollIntoView({ block: 'nearest' })
-    }
-  }, [picked])
-  return (
-    <div class="sample-report">
-      <div class="report-column">
-        <Repeats
-          demo
-          rows={examples}
-          lang={l}
-          onPair={(a, b) => show([a, b])}
-          onSelect={(entry) => show([entry])}
-        />
-        {picked.length > 0 && (
-          <div class="example-result" tabIndex={-1} ref={result}>
-            <div class="list-legend">
-              <strong>
-                {picked.length === 2
-                  ? t('First vs last', '首尾两次执行')
-                  : t('Selected run', '所选记录')}
-              </strong>
-              <button class="mini" onClick={() => show([])}>
-                {t('Close', '关闭')}
-                <Icon name="close" size={15} />
-              </button>
-            </div>
-            {picked.length === 1 && <Ticket row={picked[0].slip} demo lang={l} />}
-            {picked.length === 2 && <Comparison rows={picked.map((e) => e.slip)} lang={l} />}
-          </div>
-        )}
-      </div>
-      <div class="guide">
-        <h2>{t('How long does a run usually take?', '同样的设置，通常要跑多久？')}</h2>
-        <p>
-          {t(
-            'These five sample runs have the same recorded settings. The median gives the middle time even when a run takes longer.',
-            '这五条示例的记录条件一致。按用时排序后，取中间那次的用时作为中位数，较慢的记录也会保留。',
-          )}
-        </p>
-        <ol>
-          <li>
-            {t('Run the same workflow with a different seed.', '用同一工作流，更换种子后再运行。')}
-          </li>
-          <li>
-            {t(
-              'Check the output size, steps and video length.',
-              '核对输出尺寸、采样步数和成片时长。',
-            )}
-          </li>
-          <li>
-            {t(
-              'Open Repeats in the sidebar, or open a session JSON here.',
-              '在侧栏点击「复测」，或在本页打开整组 JSON。',
-            )}
-          </li>
-        </ol>
-        <GroupPreview members={examples} lang={l} hide={false} demo />
-        <p class="hint">
-          {t(
-            'Example data only. No performance claim is made about the listed hardware.',
-            '以上均为示例数据，不代表所列显卡的实际性能。',
-          )}
-        </p>
-      </div>
-    </div>
+// Same ten samples as the Groups demo plus the four non-sampling outcomes.
+// A sample session never exposes an importable receipt or session.
+const examples: Slip[] = [
+  ...exampleGroups.slice(0, 3),
+  { ...blank, status: 'cached', kind: 'video', family: 'wan', cached: 5 },
+  ...exampleGroups.slice(3, 5),
+  { ...blank, status: 'oom', family: 'wan', ms: 7230 },
+  {
+    ...blank,
+    status: 'exported',
+    kind: 'video',
+    width: 832,
+    height: 480,
+    duration: 5.063,
+    files: 1,
+    ms: 13987,
+  },
+  ...exampleGroups.slice(5, 8),
+  { ...blank, status: 'review', kind: 'video', family: 'wan', files: 2 },
+  ...exampleGroups.slice(8),
+]
+type View = 'demo' | 'compare' | 'repeats' | 'groups' | 'session'
+type Page = { view?: View; rows: Slip[] | null; batch?: SessionFile; shared?: boolean }
+const demoPage = (view: View): Page => ({ view, rows: demoRows(view === 'compare') })
+function pageState(): Page {
+  const hash = location.hash
+  const slug = hash.slice(1) || 'demo'
+  if (
+    slug === 'demo' ||
+    slug === 'compare' ||
+    slug === 'repeats' ||
+    slug === 'groups' ||
+    slug === 'session'
   )
-}
-function pageState() {
-  const h = window.location.hash
-  const demo = ['', '#demo', '#compare', '#repeats'].includes(h)
-  return { demo, rows: demo ? demoRows(h === '#compare') : decodeURL(h), report: h === '#repeats' }
+    return demoPage(slug)
+  const group = decodeGroup(hash)
+  return group
+    ? { rows: null, batch: { runs: group, group: true }, shared: true }
+    : { rows: decodeURL(hash) }
 }
 function Viewer() {
   const preferred = new URLSearchParams(location.search).get('lang') || navigator.language
   const [lang, setLang] = useState<Lang>(preferred.startsWith('zh') ? 'zh' : 'en')
   const t = tr(lang)
   const zh = lang === 'zh'
-  const [{ demo, rows, report }, change] = useState(pageState)
-  const [batch, setBatch] = useState<Slip[] | null>(null)
+  const [{ view, rows, batch, shared }, change] = useState<Page>(pageState)
+  const demo = !!view,
+    report = view === 'repeats',
+    duel = view === 'groups',
+    tour = view === 'session'
+  const openFile = useRef<HTMLElement>(null)
+  const dragLevel = useRef(0)
+  const [dragging, drag] = useState(false)
+  const isOffline = location.protocol === 'file:'
   const [dark, theme] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
   const [cmdType, setCmd] = useState<'cli' | 'git'>('cli')
   const [mode, open] = useState<'' | 'load' | 'compare'>('')
@@ -115,14 +82,12 @@ function Viewer() {
     const combined = mode === 'compare' && rows?.length === 1 ? [rows[0], imported[0]] : imported
     // An imported file stays in memory. Only an explicit share action creates a link for it.
     history.replaceState(null, '', location.pathname + '?lang=' + lang)
-    setBatch(null)
-    change({ demo: false, rows: combined, report: false })
+    change({ rows: combined })
     open('')
     if (mode !== 'compare') setHidden(false)
   }
   useEffect(() => {
     const update = () => {
-      setBatch(null)
       change(pageState())
       setHidden(false)
       open('')
@@ -144,7 +109,7 @@ function Viewer() {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document
       .querySelector('meta[name=theme-color]')
-      ?.setAttribute('content', dark ? '#161b1e' : '#f3f4ef')
+      ?.setAttribute('content', dark ? '#111b27' : '#edf2f4')
   }, [dark])
   // Only update an existing public receipt. Locally opened files stay out of the address bar.
   useEffect(() => {
@@ -169,22 +134,62 @@ function Viewer() {
   }
   const installURL = zh ? project + '/blob/main/README.zh-CN.md#install' : project + '#install'
   const swap = () => {
-    if (rows) change({ rows: [...rows].reverse(), demo: false, report: false })
+    if (rows) change({ rows: [...rows].reverse() })
   }
-  const showDemo = (pair = false, repeatMode = false) => {
-    setBatch(null)
-    history.replaceState(
-      null,
-      '',
-      location.pathname + '?lang=' + lang + (repeatMode ? '#repeats' : pair ? '#compare' : '#demo'),
-    )
+  const sessionFile = (runs: Slip[], group = false, peer?: Slip[]) => {
+    history.replaceState(null, '', location.pathname + '?lang=' + lang)
     setHidden(false)
+    change({ rows: null, batch: { runs, group, peer } })
     open('')
-    change({ rows: demoRows(pair), demo: true, report: repeatMode })
+    window.scrollTo(0, 0)
+  }
+  const showDemo = (target: View = 'demo') => {
+    history.replaceState(null, '', location.pathname + '?lang=' + lang + '#' + target)
+    open('')
+    setHidden(false)
+    change(demoPage(target))
+  }
+  const loadFiles = () => {
+    open('load')
+    requestAnimationFrame(() => {
+      openFile.current?.scrollIntoView({ block: 'nearest' })
+      openFile.current
+        ?.querySelector<HTMLButtonElement>('.import button')
+        ?.focus({ preventScroll: true })
+    })
   }
   return (
     <div
-      class={'rs viewer ' + (dark ? 'dark' : 'light')}
+      class={'rs viewer ' + (dark ? 'dark' : 'light') + (dragging ? ' drop-visible' : '')}
+      onDragEnter={(e) => {
+        if (batch || mode === 'compare' || !e.dataTransfer?.types.includes('Files')) return
+        e.preventDefault()
+        dragLevel.current++
+        drag(true)
+        open('load')
+      }}
+      onDragLeave={() => {
+        dragLevel.current = Math.max(0, dragLevel.current - 1)
+        if (!dragLevel.current) drag(false)
+      }}
+      onDragOver={(e) => {
+        if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+      }}
+      onDropCapture={(e) => {
+        dragLevel.current = 0
+        drag(false)
+        if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+      }}
+      onDrop={(e) => {
+        const el = openFile.current?.querySelector('form.import')
+        if (el && e.dataTransfer && mode === 'load' && !el.contains(e.target as Node)) {
+          e.preventDefault()
+          e.stopPropagation()
+          el.dispatchEvent(
+            new DragEvent('drop', { dataTransfer: e.dataTransfer, bubbles: true, cancelable: true }),
+          )
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && mode) open('')
       }}
@@ -193,7 +198,7 @@ function Viewer() {
         <a href={'?lang=' + lang} aria-label={t('RenderSlip home', 'RenderSlip 首页')}>
           <Brand />
         </a>
-        <span class="site-host">ComfyUI</span>
+        <span class="site-host">{isOffline ? t('Offline viewer', '离线查看器') : 'ComfyUI'}</span>
         <nav>
           <button
             class="text-action theme"
@@ -227,7 +232,9 @@ function Viewer() {
             <div class="eyebrow">
               <i />
               {batch
-                ? t('Local file', '本地文件')
+                ? shared
+                  ? t('Shared group · Self-reported', '复测分享 · 用户自报')
+                  : t('Local file', '本地文件')
                 : !rows
                   ? t('Link unavailable', '链接不可用')
                   : demo
@@ -236,30 +243,45 @@ function Viewer() {
             </div>
             <h1>
               {batch
-                ? t('Review a session', '查看整组记录')
-                : report
+                ? shared
                   ? t('Repeat runs', '同条件复测')
-                  : !rows
-                    ? t('Invalid receipt', '票根链接无效')
-                    : pair
-                      ? t('Two runs, side by side', '两次执行，逐项对比')
-                      : t('ComfyUI run receipt', 'ComfyUI 执行票根')}
+                  : t('Review a session', '查看整组记录')
+                : tour
+                  ? t('Run timeline', '运行时间线')
+                  : duel
+                    ? t('Compare repeat groups', '两组复测，逐次对比')
+                    : report
+                      ? t('Repeat runs', '同条件复测')
+                      : !rows
+                        ? t('Invalid receipt', '票根链接无效')
+                        : pair
+                          ? t('Two runs, side by side', '两次执行，逐项对比')
+                          : t('ComfyUI run receipt', 'ComfyUI 执行票根')}
             </h1>
           </div>
           {rows && !batch && (
             <div class="view-tools">
               {demo ? (
-                <div class="switcher">
-                  <button aria-pressed={!pair && !report} onClick={() => showDemo(false)}>
+                <div class="switcher" role="group" aria-label={t('Sample views', '示例视图')}>
+                  <button aria-pressed={view === 'demo'} onClick={() => showDemo()}>
+                    <Icon name="timer" size={16} />
                     {t('One run', '单次')}
                   </button>
-                  <button aria-pressed={pair} onClick={() => showDemo(true)}>
+                  <button aria-pressed={pair} onClick={() => showDemo('compare')}>
                     <Icon name="compare" size={16} />
                     {t('Compare', '对比')}
                   </button>
-                  <button aria-pressed={report} onClick={() => showDemo(false, true)}>
+                  <button aria-pressed={report} onClick={() => showDemo('repeats')}>
                     <Icon name="chart" size={16} />
                     {t('Repeats', '复测')}
+                  </button>
+                  <button aria-pressed={duel} onClick={() => showDemo('groups')}>
+                    <Icon name="groups" size={16} />
+                    {t('Groups', '组间对比')}
+                  </button>
+                  <button aria-pressed={tour} onClick={() => showDemo('session')}>
+                    <Icon name="list" size={16} />
+                    {t('History', '历史')}
                   </button>
                 </div>
               ) : pair ? (
@@ -279,7 +301,7 @@ function Viewer() {
               <button
                 class="open"
                 aria-expanded={mode === 'load'}
-                onClick={() => open(mode === 'load' ? '' : 'load')}
+                onClick={() => (mode === 'load' ? open('') : loadFiles())}
               >
                 <Icon name="checkFile" />
                 {t('Open receipt', '打开票根')}
@@ -289,7 +311,14 @@ function Viewer() {
         </section>
         {batch && (
           <div class="batch-page">
-            <SessionViewer lang={lang} runs={batch} onClose={() => showDemo()} />
+            <SessionViewer
+              lang={lang}
+              runs={batch.runs}
+              key={shared ? location.hash : 'local'}
+              peer={batch.peer}
+              startAt={batch.group ? 'repeats' : undefined}
+              onClose={() => showDemo()}
+            />
           </div>
         )}
         {!batch && !rows && (
@@ -304,7 +333,7 @@ function Viewer() {
           </section>
         )}
         {!batch && (mode || !rows) && (
-          <section class="file-panel">
+          <section class="file-panel" ref={openFile}>
             <h2>
               {mode === 'compare'
                 ? t('Add your receipt as B', '添加你的票根作为 B')
@@ -315,17 +344,58 @@ function Viewer() {
               lang={lang}
               single={mode === 'compare'}
               onRead={localFile}
-              onJournal={(runs) => {
-                history.replaceState(null, '', location.pathname + '?lang=' + lang)
-                setHidden(false)
-                setBatch(runs)
-                open('')
-              }}
+              onJournal={sessionFile}
+              onTwo={mode === 'compare' ? undefined : (runs, peer) => sessionFile(runs, false, peer)}
             />
           </section>
         )}
+        {tour && (
+          <div class="batch-page sample-timeline">
+            <SessionViewer lang={lang} runs={examples} demo onClose={() => showDemo()} />
+          </div>
+        )}
         {!batch && report && <RepeatExample lang={lang} />}
-        {!batch && !report && rows && filtered && (
+        {!batch && duel && (
+          <div class="compare-groups">
+            <GroupLab
+              rows={exampleGroups}
+              lang={lang}
+              demo
+              guide={(masked) => (
+                <aside class="guide">
+                  <h2>{t('What do ten more steps cost?', '多跑 10 步，多花多久？')}</h2>
+                  <p>
+                    {t(
+                      'Two sets of five sample runs use 20 and 30 steps. Compare every point on the same time scale, then inspect the settings that changed.',
+                      '这里有两组示例，各 5 次，分别使用 20 步和 30 步。先在同一刻度看用时分布，再核对变化的参数。',
+                    )}
+                  </p>
+                  <div class="guide-sample">
+                    <h3>{t('Try it with your runs', '换成自己的记录')}</h3>
+                    <p>
+                      {t(
+                        'Open two session files together, or open one session and add a group link. Runs stay separated by source.',
+                        '一次打开两份整组 JSON，或打开一份记录后再加一条复测链接。两份数据分开统计。',
+                      )}
+                    </p>
+                  </div>
+                  <button class="full primary demo-upload" onClick={loadFiles}>
+                    <Icon name="folder" />
+                    {t('Compare two session files', '比较两份记录文件')}
+                  </button>
+                  <SaveReport rows={exampleGroups} lang={lang} hidden={masked} demo />
+                  <p class="hint">
+                    {t(
+                      'Illustrative data. A difference does not establish a cause.',
+                      '仅为演示数据，不能据此认定耗时变化的原因。',
+                    )}
+                  </p>
+                </aside>
+              )}
+            />
+          </div>
+        )}
+        {!batch && !tour && !report && !duel && rows && filtered && (
           <>
             <Share input={rows} lang={lang} demo={demo} hide={hide} onHide={setHidden} site>
               <p class="hint secure">
@@ -404,6 +474,12 @@ function Viewer() {
       </main>
       <footer>
         <span>RenderSlip · MIT</span>
+        {!isOffline && (
+          <a {...external(project + '/releases/latest/download/RenderSlip-Viewer.html')}>
+            {t('Offline viewer', '离线查看器')}
+            <Icon name="download" size={15} />
+          </a>
+        )}
         <a {...external(project + '/blob/main/docs/method.md')}>
           {t('Method & privacy', '方法与隐私')}
         </a>

@@ -1,0 +1,183 @@
+.rs .batch-plan {
+  container-type: inline-size;
+}
+.rs .batch-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rs .batch-plan[open] .batch-name,
+.rs .batch-plan summary:hover .batch-name {
+  color: var(--text);
+}
+.rs .batch-teaser {
+  display: none;
+  margin-inline: auto 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+.rs .batch-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.rs .batch-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--tint);
+}
+.rs .batch-modes button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-height: 32px;
+  padding: 4px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.rs .batch-modes button:hover,
+.rs .batch-modes button[aria-pressed='true'] {
+  color: var(--text);
+}
+.rs .batch-modes button[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #1023320d;
+}
+.rs .batch-field,
+.rs .batch-basis,
+.rs .batch-used,
+.rs .batch-error,
+.rs .batch-footer p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rs .batch-field {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: 550;
+}
+.rs .batch-field input {
+  display: block;
+  margin-top: 4px;
+}
+.rs .batch-price {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.rs .batch-controls input,
+.rs .batch-controls select {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--base);
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 6px 9px;
+}
+.rs .batch-controls select {
+  font-size: 13px;
+}
+.rs .batch-controls input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.rs .batch-error {
+  color: var(--danger);
+  margin-block: 5px;
+}
+.rs .batch-results {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rs .batch-results:empty {
+  display: none;
+}
+.rs .batch-primary,
+.rs .batch-stats > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 3px 0;
+}
+.rs .batch-primary {
+  padding-block: 7px;
+  font-weight: 560;
+}
+.rs .batch-estimate {
+  font-size: 21px;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.rs .batch-usage {
+  background: var(--tint);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 1px 0 6px;
+}
+.rs .batch-usage > span {
+  display: block;
+  height: 4px;
+  background: var(--accent);
+}
+.rs .batch-used {
+  margin-bottom: 7px;
+}
+.rs .batch-stats dd {
+  color: var(--text);
+  font-weight: 600;
+}
+.rs .batch-stats .batch-quote {
+  border-top: 1px dashed var(--edge);
+  padding-top: 8px;
+  margin-top: 6px;
+}
+.rs .batch-quote dd {
+  color: var(--accent);
+}
+.rs .batch-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 6px;
+}
+@container (min-width: 364px) {
+  .rs .batch-plan:not([open]) .batch-teaser {
+    display: block;
+  }
+  .rs .batch-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+}
+@container (min-width: 452px) {
+  .rs .batch-body {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+  }
+  .rs .batch-results {
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    padding: 0 0 0 20px;
+  }
+  .rs .batch-estimate {
+    font-size: 23px;
+  }
+  .rs .batch-primary {
+    display: grid;
+    gap: 1px;
+  }
+}

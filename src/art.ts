@@ -1,4 +1,6 @@
 import { analyze } from './analysis.ts'
+import { describeDuel, interval, seconds as seriesTime } from './duel.ts'
+import type { Series } from './duel.ts'
 import { encode } from 'uqr'
 import type { Slip, Lang } from './records.ts'
 import { redact, duration, gpuLabel, isFailed, isTimed, modelLabel, result } from './records.ts'
@@ -410,6 +412,143 @@ export function paintRepeats(
     c.fillStyle = '#f3f4ef'
     c.beginPath()
     c.arc(x, fold, 19, 0, Math.PI * 2)
+    c.fill()
+  }
+  return true
+}
+
+// The comparison card draws the same selected groups as the two rails in the UI.
+// Its only payload is pixels. No links, metadata or source identifiers are embedded.
+export function paintComparison(
+  canvas: HTMLCanvasElement,
+  a: Series,
+  b: Series,
+  lang: Lang,
+  hide: boolean,
+  demo: boolean,
+) {
+  const w = 1440,
+    h = 900,
+    fold = 463
+  canvas.width = w
+  canvas.height = h
+  const c = canvas.getContext('2d')
+  if (!c) return false
+  const t = tr(lang)
+  const { title, change, note, caution, fields } = describeDuel(a, b, lang, hide, demo)
+  const teal = '#77ddd0',
+    ember = '#ff9457'
+  c.fillStyle = paper
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = ink
+  c.fillRect(0, 0, w, fold)
+  logo(c)
+  const tag = demo ? t('SAMPLE DATA', '示例数据') : t('SELF-REPORTED', '用户自报')
+  text(c, 'COMFYUI     /     ' + tag, w - 64, 84, 640, 25, '#ffaf84', 700, 'right', 1)
+  const low = Math.min(a.fastestMs, b.fastestMs)
+  const high = Math.max(a.slowestMs, b.slowestMs)
+  const x0 = 664,
+    x1 = w - 85
+  const x = (ms: number) =>
+    high === low ? (x0 + x1) / 2 : x0 + ((x1 - x0) * (ms - low)) / (high - low)
+  text(c, t('Median time', '用时中位数'), 66, 157, 480, 28, fog, 520)
+  if (low === high) text(c, seriesTime(low, lang), x(low), 157, 330, 25, fog, 500, 'center')
+  else {
+    text(c, seriesTime(low, lang), x0 - 8, 157, 285, 25, fog, 500)
+    text(c, seriesTime(high, lang), x1 + 8, 157, 285, 25, fog, 500, 'right')
+    for (let i = 0; i < 5; i++) {
+      const dx = x0 + ((x1 - x0) * i) / 4
+      line(c, dx, 181, dx, 421, '#334650', i > 0 && i < 4)
+    }
+  }
+  for (const [i, s] of [a, b].entries()) {
+    const y = 227 + i * 143
+    const color = i ? ember : teal
+    const mark = i ? 'B' : 'A'
+    text(c, mark, 65, y + 14, 60, 45, color, 710)
+    text(c, seriesTime(s.medianMs, lang), 137, y + 16, 465, 75, paper, 715, 'left', -2)
+    text(
+      c,
+      s.count + t(' runs', ' 次') + '    /    ' + interval(s, lang),
+      140,
+      y + 62,
+      473,
+      26,
+      fog,
+      500,
+    )
+    line(c, x0, y, x1, y, '#4b626d')
+    line(c, x(s.fastestMs), y, x(s.slowestMs), y, color)
+    const median = x(s.medianMs)
+    c.fillStyle = color
+    c.fillRect(median - 2, y - 39, 4, 78)
+    c.beginPath()
+    c.moveTo(median - 10, y - 47)
+    c.lineTo(median + 10, y - 47)
+    c.lineTo(median, y - 35)
+    c.fill()
+    // Stack close observations; their x position remains exact.
+    const used: number[] = []
+    const offsets = [0, -22, 22, -42, 42]
+    for (const ms of s.times.slice().sort((left, right) => left - right)) {
+      const dx = x(ms)
+      let column = used.findIndex((last) => dx - last > 23)
+      if (column < 0) column = used.length
+      used[column] = dx
+      c.save()
+      c.translate(dx, y + offsets[column % offsets.length])
+      c.beginPath()
+      if (i) {
+        c.rotate(Math.PI / 4)
+        c.rect(-8, -8, 16, 16)
+      } else c.arc(0, 0, 10, 0, Math.PI * 2)
+      c.fillStyle = color
+      c.fill()
+      c.strokeStyle = ink
+      c.lineWidth = 3
+      c.stroke()
+      c.restore()
+    }
+    const r = redact(s.sample, hide)
+    const left = 65 + i * 692
+    const model = [
+      modelLabel(r, lang),
+      r.kind === 'video' ? inputLabel(r, lang) : t('Image', '图片'),
+    ].join('  /  ')
+    text(c, mark, left, 535, 42, 32, i ? '#a4380e' : '#0e6b67', 700)
+    text(c, model, left + 52, 535, 565, 36, ink, 690, 'left', -0.6)
+    text(c, setting(r, lang), left, 595, 610, 31, ink, 590)
+    const device = [gpuLabel(r, lang), r.ram ? t('RAM ', '内存 ') + r.ram + ' GB' : '']
+      .filter(Boolean)
+      .join(' · ')
+    text(c, device, left, 646, 610, 28, muted, 520)
+  }
+  line(c, 720, 504, 720, 653, '#cfd8d6', true)
+  line(c, 65, 688, w - 65, 688, '#cfd8d6')
+  if (change) {
+    text(c, title, 65, 760, 415, 32, muted, 580)
+    text(c, change, w - 65, 764, 853, 57, ink, 710, 'right', -1)
+  } else
+    text(
+      c,
+      t('Different media · No relative change', '输出类型不同 · 不计算用时差'),
+      65,
+      757,
+      1280,
+      42,
+      ink,
+      680,
+    )
+  const differences = fields.filter((f) => f.changed).map((f) => f.label)
+  const footer = differences.length
+    ? t('Different settings', '差异项') + '  /  ' + differences.join(' · ')
+    : note
+  text(c, footer, 65, 817, 1300, 27, muted, 530)
+  text(c, differences.length ? note + ' ' + caution : caution, 65, 861, 1300, 25, muted, 480)
+  for (const edge of [0, w]) {
+    c.fillStyle = '#edf2f4'
+    c.beginPath()
+    c.arc(edge, fold, 18, 0, Math.PI * 2)
     c.fill()
   }
   return true

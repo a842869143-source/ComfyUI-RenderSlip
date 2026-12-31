@@ -7,13 +7,14 @@ import { Icon } from './icons.tsx'
 import { Ribbon } from './Ticket.tsx'
 import { external, save as download } from './Share.tsx'
 import { writeJournal } from './journal.ts'
+import { SaveReport } from './RunStrip.tsx'
 import { csv } from './csv.ts'
 export function Archive({ session: s, input }: { session: Session; input: Entry[] }) {
   const t = tr(s.lang)
   // Keep the reviewed set stable if more jobs finish before export.
   const [snapshot] = useState(() => input.map((r) => r.slip))
   const [only, setOnly] = useState(false)
-  const [hide, setHide] = useState(s.hide)
+  const hide = s.hide
   const rows = only ? snapshot.filter((r) => isSample(r) && r.confirmed) : snapshot
   const counts = new Map<string, number>()
   for (const row of rows) {
@@ -33,7 +34,11 @@ export function Archive({ session: s, input }: { session: Session; input: Entry[
         {t('Only checked sampling runs', '仅导出已核对的采样记录')}
       </label>
       <label class="choice">
-        <input type="checkbox" checked={hide} onChange={(e) => setHide(e.currentTarget.checked)} />
+        <input
+          type="checkbox"
+          checked={hide}
+          onChange={(e) => s.setHidden(e.currentTarget.checked)}
+        />
         {t('Hide device and memory', '隐藏设备和内存')}
       </label>
       <ul>
@@ -75,6 +80,7 @@ export function Archive({ session: s, input }: { session: Session; input: Entry[
         <Icon name="folder" />
         {t('Save session JSON', '保存整组 JSON')}
       </button>
+      <SaveReport rows={rows} lang={s.lang} hidden={hide} />
       <p class="hint">
         {t(
           'Reopen the session JSON in this sidebar or in the viewer. Hidden hardware cannot be restored or used to group repeats.',
@@ -90,7 +96,15 @@ export function Archive({ session: s, input }: { session: Session; input: Entry[
     </div>
   )
 }
-export function Settings({ session: s, onLoad }: { session: Session; onLoad: () => void }) {
+export function Settings({
+  session: s,
+  onLoad,
+  onClear,
+}: {
+  session: Session
+  onLoad: () => void
+  onClear: () => void
+}) {
   const t = tr(s.lang)
   const [deleting, setDeleting] = useState<Entry[] | null>(null)
   const confirm = deleting === s.rows
@@ -153,6 +167,7 @@ export function Settings({ session: s, onLoad }: { session: Session; onLoad: () 
                 class="danger"
                 onClick={() => {
                   s.clear()
+                  onClear()
                   setDeleting(null)
                 }}
               >

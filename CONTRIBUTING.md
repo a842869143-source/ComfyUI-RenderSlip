@@ -19,6 +19,9 @@ Set `BROWSER_CHANNEL=chrome` to use an installed Chrome. If no supported browser
 - `src/records.ts` defines the shared receipt projection and versioned links.
 - `src/Panel.tsx`, `src/Ticket.tsx` and `src/Share.tsx` implement the bilingual interface.
 - `src/analysis.ts` defines comparison and repeat eligibility. `src/journal.ts` holds search, sorting and session-file rules. Keep the on-screen fields and the group report aligned when changing them.
+- `src/profile.ts` separates server markers from optional browser observations. Keep transient timings out of persisted and exported records.
+- `src/overview.ts` and `src/report.ts` power the timeline and printable report. Keep HTML inert and test the offline reader after changing any embedded template.
+- `src/duel.ts` keeps the two source files independent. `src/batch.ts` projects time and cost from complete repeat groups. `src/seriesLink.ts` encodes a single matching group and rejects incomplete links.
 - `src/site.tsx` is the static viewer. `src/art.ts` draws cards on a local canvas.
 - `web/renderslip.js` is the only file ComfyUI needs from the web build. Commit its regenerated version after edits. The build writes the web viewer under `dist/`.
 

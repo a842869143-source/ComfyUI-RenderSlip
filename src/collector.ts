@@ -1,6 +1,8 @@
 import { capture, idOK, isObject, isOOM, machine, missing, terminal } from './capture.ts'
 import type { Signal } from './capture.ts'
 import type { Slip } from './records.ts'
+import { ProgressTrace, timingFor } from './profile.ts'
+import type { Timing } from './profile.ts'
 
 export interface ComfyAPI {
   readonly clientId?: string
@@ -19,6 +21,7 @@ type Job = {
   seq: number
   client?: string
   started: number
+  trace: ProgressTrace
   progress: { step: number; total: number; node?: string } | null
 }
 type Pending = { controller: AbortController; elapsedMs: number }
@@ -67,12 +70,12 @@ export class Collector {
   private listening = false
   private seq = 0
   private api: ComfyAPI
-  private add: (receipt: Slip, seq: number) => void
+  private add: (receipt: Slip, seq: number, timing?: Timing | null) => void
   private onCount: (n: number) => void
   private retry: number[]
   constructor(
     api: ComfyAPI,
-    add: (r: Slip, seq: number) => void,
+    add: (r: Slip, seq: number, timing?: Timing | null) => void,
     onCount: (n: number) => void,
     retry = [0, 120, 280, 600, 1200, 2400],
   ) {
@@ -141,6 +144,7 @@ export class Collector {
         seq: ++this.seq,
         client: this.api.clientId,
         started: performance.now(),
+        trace: new ProgressTrace(),
         progress: null,
       })
       this.count()
@@ -172,6 +176,7 @@ export class Collector {
       return
     }
     if (e.type === 'progress_state') {
+      job.trace.observe(d.nodes, id, elapsed(job))
       // A state snapshot can invalidate an old bar. It cannot supply a new
       // ratio, since it also contains completed and unrelated nodes.
       const node = job.progress?.node
@@ -206,9 +211,10 @@ export class Collector {
       return
     }
     const controller = new AbortController()
-    this.finishing.set(id, { controller, elapsedMs: elapsed(job) })
+    const elapsedMs = elapsed(job)
+    this.finishing.set(id, { controller, elapsedMs })
     this.count()
-    void this.finish(job, controller).finally(() => {
+    void this.finish(job, controller, elapsedMs).finally(() => {
       if (this.finishing.get(id)?.controller === controller) {
         this.finishing.delete(id)
         this.count()
@@ -236,11 +242,12 @@ export class Collector {
       signal.removeEventListener('abort', abort)
     }
   }
-  private async finish(job: Job, controller: AbortController) {
+  private async finish(job: Job, controller: AbortController, elapsedMs: number) {
     const { signal: s, seq, client } = job
     const abort = controller.signal
     const device = this.read('/system_stats', abort).then(machine)
     let receipt: Slip | null = null
+    let timing: Timing | null = null
     try {
       // The server emits its terminal websocket event before committing /history.
       for (const delay of this.retry) {
@@ -261,12 +268,13 @@ export class Collector {
         )
           return
         receipt = capture(data, s, await device, client)
+        if (receipt && !abort.aborted) timing = timingFor(item, s, receipt, job.trace, elapsedMs)
         break
       }
     } catch {
       /* A new or unsupported history format must not break ComfyUI. */
     }
     const safe = receipt ?? missing(s, await device)
-    if (!abort.aborted) this.add(safe, seq)
+    if (!abort.aborted) this.add(safe, seq, timing)
   }
 }

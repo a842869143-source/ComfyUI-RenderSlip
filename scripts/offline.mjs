@@ -24,14 +24,15 @@ export async function packViewer(version) {
     '<link rel="stylesheet" href="./viewer.css" />',
     '<style>' + css + '</style>',
   )
-  const page = once(
-    styled,
+  // The script includes its own HTML report template. Match only the outer document.
+  const attribution =
+    '<!--\nOffline viewer · RenderSlip ' + version + ' · MIT\n' + license + '\n' + notice + '\n-->\n'
+  const credited = once(styled, '</html>', attribution + '</html>')
+  const standalone = once(
+    credited,
     '<script type="module" src="./viewer.js"></script>',
     '<script type="module">' + script + '</script>',
   )
-  const attribution =
-    '<!--\nOffline viewer · RenderSlip ' + version + ' · MIT\n' + license + '\n' + notice + '\n-->\n'
-  const standalone = once(page, '</html>', attribution + '</html>')
   const name = 'RenderSlip-Viewer.html'
   await mkdir('release', { recursive: true })
   await writeFile('release/' + name, standalone)
